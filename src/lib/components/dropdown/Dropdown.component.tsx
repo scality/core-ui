@@ -8,8 +8,19 @@ import { getThemePropSelector } from '../../utils';
 import { Icon } from '../icon/Icon.component';
 import { useSelect } from 'downshift';
 import { FocusVisibleStyle } from '../buttonv2/Buttonv2.component';
-import { flip, offset, Placement, shift } from '@floating-ui/dom';
-import { useFloating, useInteractions, autoUpdate } from '@floating-ui/react';
+import {
+  flip,
+  offset,
+  type Placement,
+  shift,
+  size as sizeMiddleware,
+} from '@floating-ui/dom';
+import {
+  useFloating,
+  useInteractions,
+  autoUpdate,
+  FloatingPortal,
+} from '@floating-ui/react';
 
 export type Item = {
   label: string;
@@ -51,13 +62,11 @@ const DropdownMenuStyled = styled.ul`
   position: absolute;
   margin: 0;
   padding: 0;
-  top: 50px;
   border: 1px solid ${getThemePropSelector('backgroundLevel1')};
   z-index: ${zIndex.dropdown};
   max-height: 200px;
-  min-width: 100%;
   overflow: auto;
-  display: ${(props) => (props.$isOpen ? 'auto' : 'none')};
+  display: ${(props) => (props.$isOpen ? 'block' : 'none')};
 `;
 
 const DropdownMenuItemStyled = styled.li`
@@ -272,7 +281,17 @@ function Dropdown({
   });
 
   const { refs, floatingStyles } = useFloating({
-    middleware: [offset(10), flip(), shift()],
+    middleware: [
+      offset(10),
+      flip(),
+      shift(),
+      // The portal detaches the menu from the trigger, so a CSS percentage can no longer size it.
+      sizeMiddleware({
+        apply({ rects, elements }) {
+          elements.floating.style.minWidth = `${rects.reference.width}px`;
+        },
+      }),
+    ],
     placement: placement,
     whileElementsMounted: autoUpdate,
   });
@@ -318,31 +337,33 @@ function Dropdown({
           </Caret>
         )}
       </TriggerStyled>
-      <DropdownMenuStyled
-        className="menu-item"
-        $isOpen={isOpen}
-        style={floatingStyles}
-        {...getFloatingProps()}
-        {...menuProps}
-        ref={menuRef}
-      >
-        {items.map((item, index) => {
-          return (
-            <DropdownMenuItemStyled
-              className="menu-item-label"
-              key={item.label}
-              {...getItemProps({
-                item,
-                index,
-                onClick: item.onClick,
-              })}
-              $isSelected={index === highlightedIndex}
-            >
-              {item.label}
-            </DropdownMenuItemStyled>
-          );
-        })}
-      </DropdownMenuStyled>
+      <FloatingPortal>
+        <DropdownMenuStyled
+          className="menu-item"
+          $isOpen={isOpen}
+          style={floatingStyles}
+          {...getFloatingProps()}
+          {...menuProps}
+          ref={menuRef}
+        >
+          {items.map((item, index) => {
+            return (
+              <DropdownMenuItemStyled
+                className="menu-item-label"
+                key={item.label}
+                {...getItemProps({
+                  item,
+                  index,
+                  onClick: item.onClick,
+                })}
+                $isSelected={index === highlightedIndex}
+              >
+                {item.label}
+              </DropdownMenuItemStyled>
+            );
+          })}
+        </DropdownMenuStyled>
+      </FloatingPortal>
     </DropdownStyled>
   );
 }

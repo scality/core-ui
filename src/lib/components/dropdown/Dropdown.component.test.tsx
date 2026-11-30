@@ -45,4 +45,27 @@ describe('Dropdown', () => {
       'false',
     );
   });
+
+  it('renders its menu outside the ancestors that would clip it', async () => {
+    const { Wrapper } = getWrapper();
+    render(
+      <Wrapper>
+        <div
+          data-testid="clipping-container"
+          style={{ overflow: 'hidden', height: 40 }}
+        >
+          <Dropdown
+            text="Last 1 hour"
+            items={[{ label: 'Last 7 days', onClick: jest.fn() }]}
+          />
+        </div>
+      </Wrapper>,
+    );
+
+    await userEvent.click(screen.getByText('Last 1 hour'));
+
+    const menu = screen.getByRole('listbox');
+    expect(screen.getByTestId('clipping-container')).not.toContainElement(menu);
+    expect(menu).toBeVisible();
+  });
 });
