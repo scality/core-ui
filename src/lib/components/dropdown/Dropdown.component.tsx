@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { useCallback, useRef } from 'react';
 import styled, { css } from 'styled-components';
 import { zIndex } from '../../style/theme';
 import { spacing } from '../../spacing';
@@ -278,6 +279,20 @@ function Dropdown({
 
   const { getReferenceProps, getFloatingProps } = useInteractions();
 
+  // One stable ref: downshift's merged ref is new on every render, and on React 18 each reattach
+  // sets floating-ui state, which loops when a click lands before the hover update is flushed.
+  const menuProps = getMenuProps();
+  const latestDownshiftMenuRef = useRef(menuProps.ref);
+  latestDownshiftMenuRef.current = menuProps.ref;
+  const setFloating = refs.setFloating;
+  const menuRef = useCallback(
+    (node: HTMLUListElement | null) => {
+      latestDownshiftMenuRef.current(node);
+      setFloating(node);
+    },
+    [setFloating],
+  );
+
   return (
     <DropdownStyled {...rest} ref={refs.setReference}>
       <TriggerStyled
@@ -308,7 +323,8 @@ function Dropdown({
         $isOpen={isOpen}
         style={floatingStyles}
         {...getFloatingProps()}
-        {...getMenuProps({ ref: refs.setFloating })}
+        {...menuProps}
+        ref={menuRef}
       >
         {items.map((item, index) => {
           return (
