@@ -356,6 +356,11 @@ function renderPage({ template, groups, exportedFrom }) {
           `${relative(template)} places a table for "${group}", which has no rows.`,
         );
       }
+      if (placed.has(group)) {
+        throw new Error(
+          `${relative(template)} places the table for "${group}" more than once.`,
+        );
+      }
       placed.add(group);
       return renderTable(groups.get(group), exportedFrom);
     })

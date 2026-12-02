@@ -339,6 +339,22 @@ describe('reading the template and the data', () => {
     expect(output).toContain('places a table for "Inputs"');
   });
 
+  it('names a group the template places twice', () => {
+    const { status, output } = run({
+      entry: write('entry.ts', `export { Alpha } from './alpha';\n`),
+      data: write(
+        'data.json',
+        JSON.stringify({ Buttons: [entryRow('Alpha')] }),
+      ),
+      template: write('template.mdx', templateFor(['Buttons', 'Buttons'])),
+      page: path.join(workspace, 'page.mdx'),
+      write: true,
+    });
+
+    expect(status).toBe(1);
+    expect(output).toContain('places the table for "Buttons" more than once');
+  });
+
   it('refuses a row with no sentence saying what the export is for', () => {
     const { status, output } = run({
       entry: write('entry.ts', `export { Alpha } from './alpha';\n`),
