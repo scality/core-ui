@@ -350,6 +350,9 @@ export const svgSize = {
 } as const;
 export const zIndex = {
   tooltip: 9990,
+  // A menu portalled to <body> competes with modals and drawers there, so it
+  // sits above them to stay visible when opened from inside one.
+  popover: 9500,
   notification: 9000,
   modal: 8500,
   drawer: 8200,
