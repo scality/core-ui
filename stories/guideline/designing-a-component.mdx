@@ -1,0 +1,99 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guidelines/Designing a component or a pattern" />
+
+<style>{`
+  .sbdocs-content h2 { margin-top: 5rem; }
+  .sbdocs-content h3 { margin-top: 3rem; }
+`}</style>
+
+# Designing a component or a pattern
+
+## Who this is for
+
+Anyone who builds something the design system does not show yet: a new component, a new
+composition of components, or a screen pattern. It applies to the person who designs and to
+the person who implements, and to their agents. Reviewers and review agents check a proposal
+against this page.
+
+## 1. Reuse, compose, then build
+
+- Search the Component index first: the [Component index](?path=/docs/component-index--stories)
+  page of the documentation, or `stories/ComponentIndex.mdx` in the package. It lists every
+  export, what it is for, and links to its guideline.
+- If a component covers the need, use it as it is, even if the design shows something slightly
+  different. Raise the difference instead of restyling it.
+- If no component covers it, compose existing components before writing new ones.
+- Never restyle a core-ui component from the outside: no selectors on its internal elements, no
+  override of its look (colors, sizes, borders, states). If you need to, the component lacks an
+  option: report it. Layout primitives such as `Box` and `Stack` are meant to be styled.
+- Something you build in your product follows the same rules as the design system (section 2),
+  and never rebuilds a component core-ui already provides.
+
+## 2. Rules that apply to anything you build
+
+Read these pages before building a screen. They apply to code you write yourself as much as to
+core-ui components.
+
+- [Introduction](?path=/docs/introduction--stories): design principles, including Avoid layout
+  shift
+- [Style/Content](?path=/docs/style-content--stories) (including Voice and tone),
+  [Style/Typography](?path=/docs/style-typography--stories): wording, case, punctuation
+- [Style/Colors](?path=/docs/style-colors--stories): theme tokens, every theme supported; a value
+  outside the palette only where Style/Colors allows it
+- [Style/Format](?path=/docs/style-format--stories): dates, numbers, units
+- [Style/Spacing](?path=/docs/style-spacing--stories),
+  [Templates/Layout2](?path=/docs/templates-layout2--guideline),
+  [Guidelines/Responsive](?path=/docs/guidelines-responsive--stories)
+- The guideline of each component you use:
+  [Button](?path=/docs/components-button--guideline),
+  [Form](?path=/docs/templates-form--guideline),
+  [Modal](?path=/docs/components-feedback-modal--guideline),
+  [Table](?path=/docs/components-data-display-table--guideline),
+  [Guidelines/Chart](?path=/docs/guidelines-chart--stories), and the others
+
+## 3. Define the states before you build
+
+The designer does not cover every state. The person who implements defines them, before writing
+code, with this list.
+
+- **Interaction**: default, hover, focus, active, disabled, and why it is disabled
+- **Data**: loading, empty, no data for the current filters, partial, error
+- **Content**: shortest and longest text, missing value, real data volume, extreme values
+- **Space**: narrowest and widest container, overflow, wrapping
+- **Input**: keyboard only, focus order, accessible name
+- **Themes**: each supported theme
+
+For each state, decide whether it applies. A state you skip is a decision, written down, not an
+oversight. The list covers what you build and the states its container passes to it: a field in
+a form shows how it looks while the form is submitting and when the server rejects its value.
+The states of the form itself belong to the form.
+
+### When there is no design
+
+- Sections 1 to 3 apply the same way.
+- The stories or screenshots of the states are the design: they show what the user sees in each
+  state.
+- Build from existing components and patterns. Anything new follows section 2.
+
+## 4. Make it easy to review
+
+- Each state that applies can be seen by the reviewer: in core-ui, as a story. Interaction
+  states that core-ui components already provide, such as hover, focus and keyboard behavior,
+  need no story: show only the ones you build yourself.
+- The states that do not apply are listed, each with its reason.
+
+Example, a filter dropdown. Stories: Default, Disabled, Loading, NoOptions, Error, LongestValue,
+ManyOptions, Narrow. Not applicable: Partial, because the options are a static list, never
+fetched.
+
+A reviewer looks at each state instead of reproducing it by hand.
+
+## 5. Checklist
+
+- Searched the design system, reused or composed first
+- No core-ui component restyled from the outside
+- Nothing rebuilt that core-ui already provides
+- Rules that apply to anything you build applied
+- Every state in section 3 decided
+- Each state seen, states that do not apply listed with a reason
