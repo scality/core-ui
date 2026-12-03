@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { useToast } from './ToastProvider';
 import { useMutationsHandler } from './useMutationsHandler';
 
@@ -223,6 +223,44 @@ describe('useMutationsHandler', () => {
 
     await waitFor(() => {
       expect(onAllMutationsSuccess).not.toHaveBeenCalled();
+    });
+  });
+
+  it('waits for a dependant TanStack Query v5 mutation still pending before showing the toast', async () => {
+    const showToast = jest.fn();
+    mockUseToast.mockImplementation(() => ({ showToast }));
+    const v5Mutation = (isPending: boolean) => ({
+      mutation: {
+        isPending,
+        isSuccess: !isPending,
+        isError: false,
+        isIdle: false,
+        data: undefined,
+        error: null,
+      },
+      name: 'v5Mutation',
+    });
+
+    const { rerender } = renderHook(
+      ({ isPending }) =>
+        useMutationsHandler({
+          mainMutation,
+          dependantMutations: [v5Mutation(isPending)],
+          messageDescriptionBuilder,
+        }),
+      { initialProps: { isPending: true } },
+    );
+    await act(async () => {});
+    expect(showToast).not.toHaveBeenCalled();
+
+    rerender({ isPending: false });
+
+    await waitFor(() => {
+      expect(showToast).toHaveBeenCalledWith({
+        open: true,
+        status: 'success',
+        message: 'message',
+      });
     });
   });
 });
