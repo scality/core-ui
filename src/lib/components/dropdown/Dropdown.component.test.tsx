@@ -68,4 +68,40 @@ describe('Dropdown', () => {
     expect(screen.getByTestId('clipping-container')).not.toContainElement(menu);
     expect(menu).toBeVisible();
   });
+
+  it('keeps its menu inside the modal dialog it is opened from', async () => {
+    const { Wrapper } = getWrapper();
+    render(
+      <Wrapper>
+        <div role="dialog" aria-modal="true" aria-label="Settings">
+          <Dropdown
+            text="Period"
+            items={[{ label: 'Last 7 days', onClick: jest.fn() }]}
+          />
+        </div>
+      </Wrapper>,
+    );
+
+    await userEvent.click(screen.getByText('Period'));
+
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toContainElement(
+      screen.getByRole('listbox'),
+    );
+  });
+
+  it('logs no error when it mounts', () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const { Wrapper } = getWrapper();
+    render(
+      <Wrapper>
+        <Dropdown
+          text="Period"
+          items={[{ label: 'Last 7 days', onClick: jest.fn() }]}
+        />
+      </Wrapper>,
+    );
+
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
 });

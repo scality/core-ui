@@ -382,6 +382,35 @@ describe('TableV2 responsive columns', () => {
     expect(within(popover).getByText('90')).toBeInTheDocument();
   });
 
+  test('keeps the popover inside the modal dialog the table sits in', async () => {
+    mockWidth = 400;
+    render(
+      <div role="dialog" aria-modal="true" aria-label="Users">
+        <Table
+          status="success"
+          columns={responsiveColumns}
+          data={data}
+          revealDroppedColumns
+        >
+          <Table.SingleSelectableContent
+            rowHeight="h40"
+            separationLineVariant="backgroundLevel3"
+          />
+        </Table>
+      </div>,
+    );
+
+    const triggers = await screen.findAllByRole('button', {
+      name: /show 1 hidden column/i,
+    });
+    await userEvent.click(triggers[0]);
+
+    const popover = within(
+      screen.getByRole('dialog', { name: 'Users' }),
+    ).getByRole('dialog');
+    expect(within(popover).getByText('Age')).toBeInTheDocument();
+  });
+
   test('does not offer the reveal trigger while every column fits', async () => {
     mockWidth = 1000;
     renderRevealTable();

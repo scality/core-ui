@@ -4,7 +4,7 @@ import styled, { css } from 'styled-components';
 import { zIndex } from '../../style/theme';
 import { spacing } from '../../spacing';
 import { fontSize, fontWeight } from '../../style/theme';
-import { getThemePropSelector } from '../../utils';
+import { getPopoverPortalRoot, getThemePropSelector } from '../../utils';
 import { Icon } from '../icon/Icon.component';
 import { useSelect } from 'downshift';
 import { FocusVisibleStyle } from '../buttonv2/Buttonv2.component';
@@ -280,7 +280,7 @@ function Dropdown({
     itemToString: (item) => item?.label || '',
   });
 
-  const { refs, floatingStyles } = useFloating({
+  const { refs, floatingStyles, elements } = useFloating({
     middleware: [
       offset(10),
       flip(),
@@ -298,9 +298,10 @@ function Dropdown({
 
   const { getReferenceProps, getFloatingProps } = useInteractions();
 
+  // The portal mounts the menu after downshift's mount-time ref check, which would log a false error.
+  const menuProps = getMenuProps({}, { suppressRefError: true });
   // One stable ref: downshift's merged ref is new on every render, and on React 18 each reattach
   // sets floating-ui state, which loops when a click lands before the hover update is flushed.
-  const menuProps = getMenuProps();
   const latestDownshiftMenuRef = useRef(menuProps.ref);
   latestDownshiftMenuRef.current = menuProps.ref;
   const setFloating = refs.setFloating;
@@ -337,7 +338,7 @@ function Dropdown({
           </Caret>
         )}
       </TriggerStyled>
-      <FloatingPortal>
+      <FloatingPortal root={getPopoverPortalRoot(elements.domReference)}>
         <DropdownMenuStyled
           className="menu-item"
           $isOpen={isOpen}
