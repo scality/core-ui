@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useCallback, useRef } from 'react';
+import { CSSProperties, useCallback, useRef } from 'react';
 import styled, { css } from 'styled-components';
 import { zIndex } from '../../style/theme';
 import { spacing } from '../../spacing';
@@ -44,6 +44,11 @@ type Props = {
    * case. Overrides the label reference the underlying select would set.
    */
   'aria-label'?: string;
+  /**
+   * Height past which the menu scrolls, `200px` by default. The menu renders
+   * in a portal, so a style on an ancestor of the Dropdown cannot reach it.
+   */
+  menuMaxHeight?: CSSProperties['maxHeight'];
   className?: string;
 };
 const DropdownStyled = styled.div.withConfig({
@@ -64,7 +69,7 @@ const DropdownMenuStyled = styled.ul`
   padding: 0;
   border: 1px solid ${getThemePropSelector('backgroundLevel1')};
   z-index: ${zIndex.popover};
-  max-height: 200px;
+  max-height: ${(props) => props.$maxHeight};
   overflow: auto;
   display: ${(props) => (props.$isOpen ? 'block' : 'none')};
 `;
@@ -264,6 +269,7 @@ function Dropdown({
   caret = true,
   placement = 'bottom',
   'aria-label': ariaLabel,
+  menuMaxHeight = '200px',
   ...rest
 }: Props) {
   // Fall back to the tooltip text for an icon-only trigger so it still has an
@@ -342,6 +348,7 @@ function Dropdown({
         <DropdownMenuStyled
           className="menu-item"
           $isOpen={isOpen}
+          $maxHeight={menuMaxHeight}
           style={floatingStyles}
           {...getFloatingProps()}
           {...menuProps}

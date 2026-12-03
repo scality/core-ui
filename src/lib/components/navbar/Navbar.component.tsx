@@ -332,9 +332,6 @@ const NavbarMenuItem = styled.div`
         text-overflow: ellipsis;
       }
     }
-    .menu-item {
-      max-height: unset;
-    }
   }
 
   .sc-button {
@@ -697,6 +694,7 @@ const getActionRenderer = (
           variant="backgroundLevel1"
           items={items}
           caret={false}
+          menuMaxHeight="none"
           text={condenseToIcon ? condensedText : text}
           {...rest}
           // Applied after `...rest` so the condense-mode name always wins over a
