@@ -1,7 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from 'react-query';
 import { getWrapper } from '../../testUtils';
 import { AttachmentProvider, AttachmentTable } from './AttachmentTable';
 import { AttachmentAction, AttachmentOperation } from './AttachmentTypes';
@@ -37,13 +35,7 @@ beforeAll(() => {
   });
 });
 
-const { Wrapper: ThemeWrapper } = getWrapper();
-const queryClient = new QueryClient();
-const Wrapper = ({ children }: { children: ReactNode }) => (
-  <ThemeWrapper>
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  </ThemeWrapper>
-);
+const { Wrapper } = getWrapper();
 
 const entities = [
   { name: 'User A', id: 'a', type: 'USER' },
@@ -133,6 +125,37 @@ describe('AttachmentTable', () => {
       screen.getByText(/an error occurred while loading the entities/i),
     ).toBeInTheDocument();
     expect(screen.queryByText('First entity')).not.toBeInTheDocument();
+  });
+
+  it('names an attached entity that has no name through useEntityName', () => {
+    const useEntityName = jest.fn(() => ({
+      status: 'success' as const,
+      name: 'Resolved entity',
+    }));
+    render(
+      <AttachmentProvider>
+        <AttachmentTable
+          initiallyAttachedEntities={[
+            { id: '1', name: 'First entity', type: 'entity' },
+            { id: '2', name: '', type: 'entity' },
+          ]}
+          initiallyAttachedEntitiesStatus="success"
+          initialAttachmentOperations={[]}
+          entityName={{ plural: 'entities', singular: 'entity' }}
+          searchEntityPlaceholder="Search"
+          onAttachmentsOperationsChanged={jest.fn()}
+          filteredEntities={{ status: 'idle' }}
+          onEntitySearchChange={jest.fn()}
+          useEntityName={useEntityName}
+        />
+      </AttachmentProvider>,
+      { wrapper: Wrapper },
+    );
+
+    expect(screen.getByText('Resolved entity')).toBeInTheDocument();
+    expect(useEntityName).not.toHaveBeenCalledWith(
+      expect.objectContaining({ id: '1' }),
+    );
   });
 
   it('attaches the suggestion the user picks', async () => {
