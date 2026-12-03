@@ -1,5 +1,4 @@
-import { ComponentType, useState } from 'react';
-import { useMutation, UseMutationOptions } from 'react-query';
+import { ComponentType, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Icon, Modal, SecondaryText } from '../..';
 import { Column, Table } from '../../components/tablev2/Tablev2.component';
@@ -8,6 +7,14 @@ import { AttachmentAction, AttachmentOperation } from './AttachmentTypes';
 
 type AttachmentStatus = 'Waiting for confirmation' | 'Error' | 'Success';
 
+type FlatAttachmentOperation<ENTITY_TYPE, ENTITY> = {
+  action: AttachmentAction;
+  type: ENTITY_TYPE;
+  entityName: string;
+  id: string;
+  completeEntity?: ENTITY;
+};
+
 //The entity is the "thing" you want to attach to the resource, sorry about the naming :(
 export function AttachmentConfirmationModal<
   ENTITY_TYPE,
@@ -15,7 +22,7 @@ export function AttachmentConfirmationModal<
   ENTITY extends Record<string, unknown> = Record<string, unknown>,
 >({
   attachmentOperations,
-  getAttachmentMutationOptions,
+  applyAttachmentOperation,
   resourceType,
   resourceName,
   redirectUrl,
@@ -25,17 +32,10 @@ export function AttachmentConfirmationModal<
   onExit,
 }: {
   attachmentOperations: AttachmentOperation<ENTITY_TYPE, ENTITY>[];
-  getAttachmentMutationOptions: () => UseMutationOptions<
-    unknown,
-    unknown,
-    {
-      action: AttachmentAction;
-      type: ENTITY_TYPE;
-      entityName: string;
-      id: string;
-      completeEntity?: ENTITY;
-    }
-  >;
+  /** Reject the promise to mark the row `Error`; a resolved promise marks it `Success`. */
+  applyAttachmentOperation: (
+    operation: FlatAttachmentOperation<ENTITY_TYPE, ENTITY>,
+  ) => Promise<unknown>;
   resourceName: string;
   resourceType: RESOURCE_TYPE;
   redirectUrl: string;
@@ -60,22 +60,18 @@ export function AttachmentConfirmationModal<
   const [attachmentOperationsStatuses, setAttachmentOperationsStatuses] =
     useState<Record<string, AttachmentStatus>>({});
 
-  const attachmentMutation = useMutation({
-    ...getAttachmentMutationOptions(),
-    onSettled: (_, error, flatEntity) => {
-      setAttachmentOperationsStatuses((statuses) => ({
-        ...statuses,
-        [flatEntity.id]: error ? 'Error' : 'Success',
-      }));
-    },
-  });
+  const operationIdsInFlight = useRef(new Set<string>());
 
-  const attachmentOperationsFlat: {
-    action: AttachmentAction;
-    type: ENTITY_TYPE;
-    entityName: string;
-    id: string;
-  }[] = attachmentOperations.map(
+  const setOperationStatus = (id: string, status: AttachmentStatus) =>
+    setAttachmentOperationsStatuses((statuses) => ({
+      ...statuses,
+      [id]: status,
+    }));
+
+  const attachmentOperationsFlat: FlatAttachmentOperation<
+    ENTITY_TYPE,
+    ENTITY
+  >[] = attachmentOperations.map(
     (attachmentOperation: AttachmentOperation<ENTITY_TYPE, ENTITY>) => {
       return {
         action: attachmentOperation.action,
@@ -89,21 +85,21 @@ export function AttachmentConfirmationModal<
 
   const attach = () => {
     attachmentOperationsFlat.forEach((attachmentOperationFlat) => {
+      const { id } = attachmentOperationFlat;
       if (
-        attachmentOperationsStatuses[attachmentOperationFlat.id] ===
-          'Waiting for confirmation' ||
-        attachmentOperationsStatuses[attachmentOperationFlat.id] === 'Error' ||
-        !attachmentOperationsStatuses[attachmentOperationFlat.id]
+        !operationIdsInFlight.current.has(id) &&
+        attachmentOperationsStatuses[id] !== 'Success'
       ) {
-        setAttachmentOperationsStatuses((attachmentOperationsStatuses) => {
-          return {
-            ...attachmentOperationsStatuses,
-            [attachmentOperationFlat.id]: 'Waiting for confirmation',
-          };
-        });
-        attachmentMutation.mutate({
-          ...attachmentOperationFlat,
-        });
+        operationIdsInFlight.current.add(id);
+        setOperationStatus(id, 'Waiting for confirmation');
+        // A function that throws before returning its promise must still end on an Error row.
+        Promise.resolve()
+          .then(() => applyAttachmentOperation(attachmentOperationFlat))
+          .then(
+            () => setOperationStatus(id, 'Success'),
+            () => setOperationStatus(id, 'Error'),
+          )
+          .finally(() => operationIdsInFlight.current.delete(id));
       }
     });
   };
@@ -300,7 +296,6 @@ export function AttachmentConfirmationModal<
                   label: 'Confirm',
                   icon: 'Arrow-right',
                   onClick: attach,
-                  disabled: attachmentMutation.isLoading,
                 },
               }
             : {
