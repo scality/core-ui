@@ -59,7 +59,7 @@ const Panel = styled.div`
   padding: ${spacing.r4} 0;
   background-color: ${getThemePropSelector('backgroundLevel1')};
   border: 1px solid ${getThemePropSelector('border')};
-  z-index: ${zIndex.dropdown};
+  z-index: ${zIndex.popover};
 `;
 
 const Field = styled.div`
