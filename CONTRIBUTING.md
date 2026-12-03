@@ -34,6 +34,10 @@ git checkout -b <branch-name>
 
 ## Creating a new component
 
+Before writing one, follow the Storybook page `Guidelines/Designing a component or a pattern`.
+
+A component that an application built for its own single use moves into core-ui when a second, real use case needs it. Nothing goes in for a use case that might come later: until the second one exists, the component stays in the application, under the same design rules.
+
 Create a new folder in `src/lib/components` for the component file and test file. Depending on your component, it can be useful to create more files for the style, hooks, or utility functions that it needs. It will make the code more readable and easier to maintain.
 
 Create a matching folder in `stories` for the documentation files. The component folder is lowercase, the stories folder is PascalCase, and the files inside it are lowercase:
