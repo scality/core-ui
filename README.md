@@ -10,22 +10,31 @@ Core-UI is a component library containing all components, layouts, icons and the
 npm install @scality/core-ui
 ```
 
-`react` and `react-dom` are peer dependencies — any version in `^18.0.0 || ^19.0.0`. Install them
-too if your project does not already have them:
+Five packages are peer dependencies, so core-ui uses your application's copy rather than
+bringing its own:
+
+| Package | Versions |
+| --- | --- |
+| `react`, `react-dom` | `^18.0.0 \|\| ^19.0.0` |
+| `styled-components` | `^6.4.3` |
+| `react-router` | `^7.13.0` |
+| `react-hook-form` | `^7.28.1` |
+
+npm 7 and later installs missing peers by itself, but not with `legacy-peer-deps=true`.
+Declare them in your `package.json` either way:
 
 ```sh
-npm install react react-dom
+npm install react react-dom styled-components react-router react-hook-form
 ```
 
 ### Module Federation
 
-An application that composes federated remotes must share `react`, `react-dom` and
-`styled-components` as singletons in its federation config, loaded eagerly if the host
-renders before its remotes. Two copies of React break hooks; two copies of
-styled-components leave the second one with no theme, so those components render
-unstyled. `styled-components` is the one that catches people out: it is a dependency of
-this package rather than a peer, so a plain install needs no action and a federated
-build does.
+An application that composes federated remotes must share all five peers as singletons
+in its federation config, loaded eagerly if the host renders before its remotes. Each
+carries a React context, so a second copy leaves its components without one: two copies
+of React break hooks, a second styled-components has no theme and renders unstyled, a
+second react-router throws `useNavigate() may be used only in the context of a <Router>`,
+and a second react-hook-form makes `useFormContext()` return null.
 
 ## Usage
 
