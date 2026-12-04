@@ -1028,6 +1028,48 @@ export const ResponsiveColumnDropWithReveal = {
   },
 };
 
+export const ResponsiveColumnDropInModal = {
+  render: () => {
+    const [isOpen, setIsOpen] = useState(false);
+    const close = () => setIsOpen(false);
+
+    return (
+      <>
+        <Button
+          label="Open modal"
+          variant="primary"
+          onClick={() => setIsOpen(true)}
+        />
+        <Modal
+          title="Users"
+          isOpen={isOpen}
+          close={close}
+          actions={{
+            cancel: { onClick: close },
+            confirm: { label: 'Done', onClick: close },
+          }}
+        >
+          <div style={{ height: '240px' }}>
+            <Table
+              status="success"
+              columns={responsiveColumns}
+              data={data}
+              defaultSortingKey={'health'}
+              getRowId={getRowId}
+              revealDroppedColumns
+            >
+              <Table.SingleSelectableContent
+                rowHeight="h40"
+                separationLineVariant="backgroundLevel3"
+              />
+            </Table>
+          </div>
+        </Modal>
+      </>
+    );
+  },
+};
+
 const tightRowColumns: Column<Entry>[] = [
   {
     Header: 'First Name',

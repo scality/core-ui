@@ -16,7 +16,7 @@ import {
 } from '@floating-ui/react';
 import { spacing } from '../../spacing';
 import { fontFamily, zIndex } from '../../style/theme';
-import { getThemePropSelector } from '../../utils';
+import { getPopoverPortalRoot, getThemePropSelector } from '../../utils';
 import { Icon } from '../icon/Icon.component';
 import { Text } from '../text/Text.component';
 import { useTableContext } from './Tablev2.component';
@@ -59,7 +59,7 @@ const Panel = styled.div`
   padding: ${spacing.r4} 0;
   background-color: ${getThemePropSelector('backgroundLevel1')};
   border: 1px solid ${getThemePropSelector('border')};
-  z-index: ${zIndex.dropdown};
+  z-index: ${zIndex.popover};
 `;
 
 const Field = styled.div`
@@ -73,7 +73,7 @@ const Field = styled.div`
 const DroppedColumnsCell = ({ row }: { row: Row<object> }) => {
   const { droppedColumnIds } = useTableContext();
   const [isOpen, setIsOpen] = useState(false);
-  const { refs, floatingStyles, context } = useFloating({
+  const { refs, floatingStyles, context, elements } = useFloating({
     open: isOpen,
     onOpenChange: setIsOpen,
     placement: 'bottom-end',
@@ -110,7 +110,7 @@ const DroppedColumnsCell = ({ row }: { row: Row<object> }) => {
         <Icon name="Chevron-down" />
       </TriggerButton>
       {isOpen && (
-        <FloatingPortal>
+        <FloatingPortal root={getPopoverPortalRoot(elements.domReference)}>
           <FloatingFocusManager context={context} modal={false}>
             <Panel
               ref={refs.setFloating}

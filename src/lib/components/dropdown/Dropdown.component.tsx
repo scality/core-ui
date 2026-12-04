@@ -1,15 +1,26 @@
 // @ts-nocheck
-import { useCallback, useRef } from 'react';
+import { CSSProperties, useCallback, useRef } from 'react';
 import styled, { css } from 'styled-components';
 import { zIndex } from '../../style/theme';
 import { spacing } from '../../spacing';
 import { fontSize, fontWeight } from '../../style/theme';
-import { getThemePropSelector } from '../../utils';
+import { getPopoverPortalRoot, getThemePropSelector } from '../../utils';
 import { Icon } from '../icon/Icon.component';
 import { useSelect } from 'downshift';
 import { FocusVisibleStyle } from '../buttonv2/Buttonv2.component';
-import { flip, offset, Placement, shift } from '@floating-ui/dom';
-import { useFloating, useInteractions, autoUpdate } from '@floating-ui/react';
+import {
+  flip,
+  offset,
+  type Placement,
+  shift,
+  size as sizeMiddleware,
+} from '@floating-ui/dom';
+import {
+  useFloating,
+  useInteractions,
+  autoUpdate,
+  FloatingPortal,
+} from '@floating-ui/react';
 
 export type Item = {
   label: string;
@@ -33,6 +44,11 @@ type Props = {
    * case. Overrides the label reference the underlying select would set.
    */
   'aria-label'?: string;
+  /**
+   * Height past which the menu scrolls, `200px` by default. The menu renders
+   * in a portal, so a style on an ancestor of the Dropdown cannot reach it.
+   */
+  menuMaxHeight?: CSSProperties['maxHeight'];
   className?: string;
 };
 const DropdownStyled = styled.div.withConfig({
@@ -51,13 +67,11 @@ const DropdownMenuStyled = styled.ul`
   position: absolute;
   margin: 0;
   padding: 0;
-  top: 50px;
   border: 1px solid ${getThemePropSelector('backgroundLevel1')};
-  z-index: ${zIndex.dropdown};
-  max-height: 200px;
-  min-width: 100%;
+  z-index: ${zIndex.popover};
+  max-height: ${(props) => props.$maxHeight};
   overflow: auto;
-  display: ${(props) => (props.$isOpen ? 'auto' : 'none')};
+  display: ${(props) => (props.$isOpen ? 'block' : 'none')};
 `;
 
 const DropdownMenuItemStyled = styled.li`
@@ -255,6 +269,7 @@ function Dropdown({
   caret = true,
   placement = 'bottom',
   'aria-label': ariaLabel,
+  menuMaxHeight = '200px',
   ...rest
 }: Props) {
   // Fall back to the tooltip text for an icon-only trigger so it still has an
@@ -266,22 +281,36 @@ function Dropdown({
     getMenuProps,
     getItemProps,
     highlightedIndex,
+    inputValue,
   } = useSelect({
     items,
     itemToString: (item) => item?.label || '',
+    // Items are actions, not a value: reopening the menu must not highlight the last one run.
+    selectedItem: null,
   });
 
-  const { refs, floatingStyles } = useFloating({
-    middleware: [offset(10), flip(), shift()],
+  const { refs, floatingStyles, elements } = useFloating({
+    middleware: [
+      offset(10),
+      flip(),
+      shift(),
+      // The portal detaches the menu from the trigger, so a CSS percentage can no longer size it.
+      sizeMiddleware({
+        apply({ rects, elements }) {
+          elements.floating.style.minWidth = `${rects.reference.width}px`;
+        },
+      }),
+    ],
     placement: placement,
     whileElementsMounted: autoUpdate,
   });
 
   const { getReferenceProps, getFloatingProps } = useInteractions();
 
+  // The portal mounts the menu after downshift's mount-time ref check, which would log a false error.
+  const menuProps = getMenuProps({}, { suppressRefError: true });
   // One stable ref: downshift's merged ref is new on every render, and on React 18 each reattach
   // sets floating-ui state, which loops when a click lands before the hover update is flushed.
-  const menuProps = getMenuProps();
   const latestDownshiftMenuRef = useRef(menuProps.ref);
   latestDownshiftMenuRef.current = menuProps.ref;
   const setFloating = refs.setFloating;
@@ -300,7 +329,22 @@ function Dropdown({
         $size={size}
         className="trigger"
         title={title}
-        {...getToggleButtonProps()}
+        {...getToggleButtonProps({
+          // downshift selects the highlighted item on these keys but never calls its onClick.
+          // During a typeahead search, downshift reads Space as a character, not a choice.
+          onKeyDown: (event) => {
+            const choosesItem =
+              event.key === 'Enter' || (event.key === ' ' && !inputValue);
+            if (
+              isOpen &&
+              highlightedIndex >= 0 &&
+              choosesItem &&
+              !event.repeat
+            ) {
+              items[highlightedIndex]?.onClick(event);
+            }
+          },
+        })}
         {...getReferenceProps()}
         {...(triggerAriaLabel
           ? { 'aria-label': triggerAriaLabel, 'aria-labelledby': undefined }
@@ -318,31 +362,34 @@ function Dropdown({
           </Caret>
         )}
       </TriggerStyled>
-      <DropdownMenuStyled
-        className="menu-item"
-        $isOpen={isOpen}
-        style={floatingStyles}
-        {...getFloatingProps()}
-        {...menuProps}
-        ref={menuRef}
-      >
-        {items.map((item, index) => {
-          return (
-            <DropdownMenuItemStyled
-              className="menu-item-label"
-              key={item.label}
-              {...getItemProps({
-                item,
-                index,
-                onClick: item.onClick,
-              })}
-              $isSelected={index === highlightedIndex}
-            >
-              {item.label}
-            </DropdownMenuItemStyled>
-          );
-        })}
-      </DropdownMenuStyled>
+      <FloatingPortal root={getPopoverPortalRoot(elements.domReference)}>
+        <DropdownMenuStyled
+          className="menu-item"
+          $isOpen={isOpen}
+          $maxHeight={menuMaxHeight}
+          style={floatingStyles}
+          {...getFloatingProps()}
+          {...menuProps}
+          ref={menuRef}
+        >
+          {items.map((item, index) => {
+            return (
+              <DropdownMenuItemStyled
+                className="menu-item-label"
+                key={item.label}
+                {...getItemProps({
+                  item,
+                  index,
+                  onClick: item.onClick,
+                })}
+                $isSelected={index === highlightedIndex}
+              >
+                {item.label}
+              </DropdownMenuItemStyled>
+            );
+          })}
+        </DropdownMenuStyled>
+      </FloatingPortal>
     </DropdownStyled>
   );
 }
