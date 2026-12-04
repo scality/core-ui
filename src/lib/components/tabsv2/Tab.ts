@@ -12,6 +12,11 @@ export type TabProps = {
   exact?: boolean;
   strict?: boolean;
   sensitive?: boolean;
+  /**
+   * Removes the tab's padding, for content that draws to the tab's frame, such
+   * as a table. A tab-layout `Form` does not need it: the tab detects one and
+   * drops its padding itself.
+   */
   withoutPadding?: boolean;
 };
 
