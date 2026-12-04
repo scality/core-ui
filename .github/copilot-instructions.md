@@ -6,7 +6,7 @@ Library, and Storybook for the documentation. Its callers are separate applicati
 from npm, so anything reaching `src/lib/index.ts` or `src/lib/next.ts` is a public API that cannot
 be changed back quietly.
 
-The conventions below are the ones this repository actually holds itself to. They live in
+The conventions below are the ones this repository holds itself to. They live in
 `CLAUDE.md` and `CONTRIBUTING.md`; this file is the reviewer's copy.
 
 | Area | What to check |
@@ -24,8 +24,7 @@ The conventions below are the ones this repository actually holds itself to. The
 
 ## Where CI is blind
 
-These are worth more attention than anything the build already enforces, because nothing else will
-catch them.
+These are worth more attention than anything the build already enforces.
 
 **Type suppressions defeat the typecheck gate.** Biome reports `noExplicitAny` and the
 `@ts-ignore` rule as warnings by its own defaults, so they can never fail the lint job. A
@@ -40,60 +39,52 @@ written in a test asserts nothing.
 
 **The Biome warn list is a backlog, not a preference.** The rules under `linter.rules` in
 `biome.json` are set to `warn` only because the repository still violates them; any other rule
-Biome raises as an error fails the build. New code must not add occurrences of a listed rule — the
-list exists to be emptied, and a line is deleted once its occurrences are gone.
-`useHookAtTopLevel` is already an error.
+Biome raises as an error fails the build. New code must not add occurrences of a listed rule.
 
 **A `biome-ignore` has to be one line**, directly above the line Biome points at — for a hook rule
 that is the hook call, not its dependency array. A second line of prose below it breaks the
-suppression: Biome then reports the original diagnostic *and* an unused suppression. If the rule it
-was meant to suppress is one on the warn list, the build still passes and the only trace is in the
-log; if the rule is error-level, the lint job fails.
+suppression: Biome then reports the original diagnostic *and* an unused suppression. On a warn-list
+rule the build still passes, so the only trace is in the log.
 
 ## The published surface
 
 `index.ts` is the stable surface; `next.ts` holds a newer version of an existing component so a
 redesign ships without breaking the one in use. A redesign landing in `index.ts` is a finding.
 
-A component reachable only through a path under `dist/` is not part of the curated surface. The
-`exports` map does publish `./dist/*`, so such an import resolves and keeps working — but nothing
-promises that file's path or its shape, and of those paths only `dist/next` is an entry point in
-its own right. If a change expects callers to use a symbol, that symbol belongs on an entry point.
+A symbol reachable only through `dist/…` resolves, but nothing promises its path or shape. If
+callers are meant to use it, it belongs on an entry point.
 
 Every exported component carries a JSDoc first sentence saying **what it is for** — when a reader
 should reach for it rather than its neighbour, not what it renders. It is what IDE hover and the
 Storybook props table show, and for most callers it is the only description they will ever read.
-A new or renamed export without one is a finding; an older export that still lacks one is not this
-branch's problem.
+A new or renamed export without one is a finding; an older export that still lacks one is not a
+finding.
 
 `stories/ComponentIndex.mdx` is generated from `stories/ComponentIndex.data.json`, which holds the
 rows, and `stories/ComponentIndex.template.md`, which holds the prose. A contributor edits one of
 those two; editing the page directly is lost work, since the next generation overwrites it and
-`npm run check:component-index` fails until they agree. A diff that edits the `.mdx` by hand is
-a finding on its own.
+`npm run check:component-index` fails until they agree.
 
 ## Tests
 
 One test file per source module, never one per feature. `<Source>.test.ts(x)` sits beside
 `<Source>.ts(x)`; a new behaviour goes in a nested `describe` inside the file that already covers
-the module. Two files covering one component both pass CI, so nothing flags the split and the next
+the module. Two files covering one component both pass CI, and the next
 contributor tests the same component in two places.
 
 Tests assert what a user can observe — a role, a label, text, what a click does. A test that reads
-a style declaration back out asserts that the code says what it says, and is worth deleting rather
-than keeping.
+a style declaration back out asserts that the code says what it says, and is worth deleting.
 
 ## Stories and documentation
 
-Stories and guidelines that the branch adds live in `stories/<PascalCase>/` with lowercase
-filenames inside (`stories/Modal/modal.stories.tsx`, `stories/Modal/modal.guideline.mdx`). Much of
-the existing tree still sits flat at `stories/`, and that is not a finding: the layout binds what a
-branch adds, not what it leaves alone. Documentation that is not about a single component goes in
-`stories/guideline/`, titled `Guidelines/<Name>`, and is the right shape when the subject is a
-choice between sibling components or a behaviour crossing components that are not alternatives.
+Stories and guidelines a branch adds go in `stories/<PascalCase>/`, with lowercase filenames
+(`stories/Modal/modal.stories.tsx`, `stories/Modal/modal.guideline.mdx`). Files already flat at
+`stories/` are not a finding. Documentation that is not about a single component goes in
+`stories/guideline/`, titled `Guidelines/<Name>`: use it for a choice between sibling components or
+a behaviour spanning several components.
 
 A guideline page's `<Meta>` needs `name="Guideline"`. Without it the page takes the props table's
-place in the sidebar, and the component loses the page it was meant to gain.
+place in the sidebar.
 
 Story files import `Meta` and `StoryObj` from `@storybook/react-webpack5`, never
 `@storybook/react` — only the former is a dependency here. MDX pages import from
@@ -121,6 +112,6 @@ Branches are prefixed `feature/`, `improvement/` or `bugfix/`.
 
 ## What not to report
 
-Formatting, import order and anything Biome or `tsc` already fails the build on: the gates run on
-every pull request and saying it again adds noise. Report a suppression that *disables* one of
+Formatting, import order and anything Biome or `tsc` already fails the build on: saying it again
+is noise. Report a suppression that *disables* one of
 those gates instead.
