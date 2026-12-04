@@ -281,9 +281,12 @@ function Dropdown({
     getMenuProps,
     getItemProps,
     highlightedIndex,
+    inputValue,
   } = useSelect({
     items,
     itemToString: (item) => item?.label || '',
+    // Items are actions, not a value: reopening the menu must not highlight the last one run.
+    selectedItem: null,
   });
 
   const { refs, floatingStyles, elements } = useFloating({
@@ -326,7 +329,22 @@ function Dropdown({
         $size={size}
         className="trigger"
         title={title}
-        {...getToggleButtonProps()}
+        {...getToggleButtonProps({
+          // downshift selects the highlighted item on these keys but never calls its onClick.
+          // During a typeahead search, downshift reads Space as a character, not a choice.
+          onKeyDown: (event) => {
+            const choosesItem =
+              event.key === 'Enter' || (event.key === ' ' && !inputValue);
+            if (
+              isOpen &&
+              highlightedIndex >= 0 &&
+              choosesItem &&
+              !event.repeat
+            ) {
+              items[highlightedIndex]?.onClick(event);
+            }
+          },
+        })}
         {...getReferenceProps()}
         {...(triggerAriaLabel
           ? { 'aria-label': triggerAriaLabel, 'aria-labelledby': undefined }
