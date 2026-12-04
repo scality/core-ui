@@ -77,6 +77,7 @@ export type { TextProps } from './components/text/Text.component';
 export { Card } from './components/card/Card.component';
 export { PrettyBytes } from './components/prettybytes/PrettyBytes.component';
 export { Icon } from './components/icon/Icon.component';
+export type { IconColor, IconName } from './components/icon/Icon.component';
 export {
   Routes,
   RoutePatternProvider,
@@ -102,5 +103,10 @@ export { InputList } from './components/inputlist/InputList.component';
 export { InlineInput } from './components/inlineinput/InlineInput';
 export { UnsuccessfulResult } from './components/UnsuccessfulResult.component';
 export { CoreUiThemeProvider } from './components/coreuithemeprovider/CoreUiThemeProvider';
-export type { CoreUITheme, ThemeColor, ThemeColorToken } from './style/theme';
+export type {
+  CoreUITheme,
+  CoreUIThemeName,
+  ThemeColor,
+  ThemeColorToken,
+} from './style/theme';
 export { formatISONumber } from './utils';
