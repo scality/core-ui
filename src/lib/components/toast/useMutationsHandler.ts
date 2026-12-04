@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect } from 'react';
-import { UseMutationOptions, UseMutationResult } from 'react-query';
+import { isMutationPending, MinimalMutationResult } from '../../mutation';
 import { ToastContextState, useToast } from './ToastProvider';
 
 export type MutationConfig<T> = {
@@ -17,11 +17,9 @@ declare type GetResults<T> =
 declare type GetDescriptionBuilder<T> =
   T extends MutationConfig<MinimalMutationResult<infer TData, infer TError>>
     ? DescriptionBuilder<TData, TError>
-    : T extends MutationConfig<UseMutationOptions<infer TData, infer TError>>
+    : T extends MinimalMutationResult<infer TData, infer TError>
       ? DescriptionBuilder<TData, TError>
-      : T extends MinimalMutationResult<infer TData, infer TError>
-        ? DescriptionBuilder<TData, TError>
-        : never;
+      : never;
 
 /**
  * MutationResults reducer recursively maps type param to results
@@ -55,15 +53,10 @@ declare type DescriptionBuilders<T extends any[]> = T extends []
     ? [GetDescriptionBuilder<Head>, ...DescriptionBuilders<Tail>]
     : T extends [infer Head]
       ? [GetDescriptionBuilder<Head>]
-      : T extends UseMutationOptions<
-            infer TMutationFnData,
-            infer TError,
-            infer TData
+      : T extends MutationConfig<
+            MinimalMutationResult<infer TData, infer TError>
           >[]
-        ? DescriptionBuilder<
-            unknown extends TData ? TMutationFnData : TData,
-            TError
-          >[]
+        ? DescriptionBuilder<TData, TError>[]
         : DescriptionBuilder[];
 
 type Props<MainMutationType, T extends any[]> = {
@@ -85,10 +78,7 @@ type Props<MainMutationType, T extends any[]> = {
   | { onAllMutationsSuccess?: () => void; onMainMutationSuccess?: never }
 );
 
-export type MinimalMutationResult<TData, TError> = Pick<
-  UseMutationResult<TData, TError, unknown, unknown>,
-  'isError' | 'isIdle' | 'isSuccess' | 'isLoading' | 'error' | 'data'
->;
+export type { MinimalMutationResult };
 
 /**
  * Reports the outcome of a mutation, and of the mutations that depend on it, as
@@ -113,8 +103,8 @@ export const useMutationsHandler = <
   const handleMutationsCompletion = useCallback(async () => {
     const results = await Promise.all(mutations.map((m) => m.mutation));
 
-    const loadingMutations = mutations.filter(
-      (_, index) => results[index].isLoading,
+    const loadingMutations = mutations.filter((_, index) =>
+      isMutationPending(results[index]),
     );
     const successMutations = mutations.filter(
       (_, index) => results[index].isSuccess,
