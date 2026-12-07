@@ -167,17 +167,23 @@ function Card({
         aria-pressed={onClick && !disabled ? active : null}
         tabIndex={onClick && !disabled ? 0 : null}
         onClick={!disabled ? onClick : undefined}
-        onKeyDown={(event) => {
-          if (
-            !disabled &&
-            (event.key === ' ' ||
-              event.key === 'Enter' ||
-              event.key === 'Spacebar')
-          ) {
-            event.preventDefault();
-            onClick();
-          }
-        }}
+        onKeyDown={
+          onClick && !disabled
+            ? (event) => {
+                if (event.target !== event.currentTarget) {
+                  return;
+                }
+                if (
+                  event.key === ' ' ||
+                  event.key === 'Enter' ||
+                  event.key === 'Spacebar'
+                ) {
+                  event.preventDefault();
+                  onClick();
+                }
+              }
+            : undefined
+        }
         {...rest}
       >
         {children}
