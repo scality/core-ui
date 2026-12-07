@@ -143,6 +143,22 @@ export const ToastWithProgressBar = {
   },
 };
 
+const longUnbrokenUrl = `https://example.com/${'abcdefghij'.repeat(20)}`;
+
+export const LongUnbrokenMessage = {
+  render: () => (
+    <div style={{ height: '30vh' }}>
+      <Toast
+        open
+        message={<BasicText>{longUnbrokenUrl}</BasicText>}
+        onClose={() => {}}
+        status="info"
+        autoDismiss={false}
+      />
+    </div>
+  ),
+};
+
 export const CustomToast: {
   args?: Omit<ToastProps, 'open' | 'onClose'>;
 } = Template.bind({});
