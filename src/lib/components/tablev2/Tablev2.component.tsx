@@ -233,6 +233,7 @@ export const useTableContext = <
   return tableProps as TableContextType<DATA_ROW>; //Todo figure out a way to transfer the type to the context provider
 };
 
+/** Placeholder a table cell shows when its value is missing, with an optional tooltip explaining why. */
 export const EmptyCell = ({
   tooltipContent,
   mr = 4,
