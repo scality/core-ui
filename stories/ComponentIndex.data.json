@@ -241,6 +241,16 @@
       "docs": "components-data-display-table--guideline"
     },
     {
+      "export": "EmptyCell",
+      "use": "Placeholder a table cell shows when its value is missing, with an optional tooltip explaining why.",
+      "docs": null
+    },
+    {
+      "export": "TableItemCount",
+      "use": "Total-count label a table toolbar shows beside its search, for a toolbar built without Table.Search.",
+      "docs": null
+    },
+    {
       "export": "EmptyTable",
       "use": "The row a table shows in place of its body when it has none.",
       "docs": null
