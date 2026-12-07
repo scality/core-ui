@@ -8310,6 +8310,11 @@
           "snippet": "const ToastWithProgressBar = () => {\n    const [open, setOpen] = useState(false);\n\n    const handleClick = () => {\n      setOpen(true);\n    };\n\n    return (\n        <div style={{ height: '30vh' }}>\n            {!open && <Button label={'Open simple toast'} onClick={handleClick} />}\n            <Toast\n                open={open}\n                message={<BasicText>{\"I'm a toast\"}</BasicText>}\n                onClose={() => setOpen(false)}\n                status=\"info\"\n                withProgressBar />\n        </div>\n    );\n};"
         },
         {
+          "id": "components-feedback-toast--long-unbroken-message",
+          "name": "Long Unbroken Message",
+          "snippet": "const LongUnbrokenMessage = () => (\n  <div style={{ height: '30vh' }}>\n    <Toast\n      open\n      message={<BasicText>{longUnbrokenUrl}</BasicText>}\n      onClose={() => {}}\n      status=\"info\"\n      autoDismiss={false}\n    />\n  </div>\n);"
+        },
+        {
           "id": "components-feedback-toast--custom-toast",
           "name": "Custom Toast",
           "snippet": "const CustomToast = (args: Omit<ToastProps, 'open' | 'onClose'>) => {\n    const [open, setOpen] = useState(false);\n    const color = useGetBackgroundColor(args.status || 'info');\n    const iconName =\n      args.status === 'error'\n        ? 'Times-circle'\n        : args.status === 'warning'\n          ? 'Exclamation-circle'\n          : args.status === 'success'\n            ? 'Check-circle'\n            : 'Info-circle';\n\n    return (\n        <div style={{ height: '30vh' }}>\n            {!open && (\n              <Button label={'Open my custom toast'} onClick={() => setOpen(true)} />\n            )}\n            <Toast\n                open={open}\n                onClose={() => setOpen(false)}\n                icon={<Icon name={iconName} color={color} />}\n                message={<BasicText>{\"I'm a custom toast\"}</BasicText>}\n                status=\"info\" />\n        </div>\n    );\n};"
@@ -12967,6 +12972,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5540
+    "durationMs": 5349
   }
 }

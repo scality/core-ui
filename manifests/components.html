@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">402 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/402 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">34 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">403 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/403 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">34 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.5s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.3s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -22322,7 +22322,7 @@ Wrap adjacent badges (or a badge next to a label) in a gapped parent, e.g. `&lt;
       <div class="badges">
         <label for="c-66-components-feedback-toast-props" class="badge ok as-toggle">11 prop types</label>
         
-        <label for="c-66-components-feedback-toast-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-66-components-feedback-toast-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -22447,6 +22447,26 @@ import { BasicText } from '../src/lib';</code></pre>
         &lt;/div&gt;
     );
 };</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Long Unbroken Message</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const LongUnbrokenMessage = () =&gt; (
+  &lt;div style={{ height: &#39;30vh&#39; }}&gt;
+    &lt;Toast
+      open
+      message={&lt;BasicText&gt;{longUnbrokenUrl}&lt;/BasicText&gt;}
+      onClose={() =&gt; {}}
+      status=&quot;info&quot;
+      autoDismiss={false}
+    /&gt;
+  &lt;/div&gt;
+);</code></pre>
               
             </div>
             <div class="note ok">
