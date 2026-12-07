@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">403 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/403 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">34 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">404 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/404 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">34 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>3.9s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>4.2s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -1340,7 +1340,7 @@ withDefaultIcon?: boolean = false</code></pre>
       <div class="badges">
         <label for="c-3-components-data-display-charts-barchart-props" class="badge ok as-toggle">17 prop types</label>
         
-        <label for="c-3-components-data-display-charts-barchart-stories" class="badge ok as-toggle">23 stories</label>
+        <label for="c-3-components-data-display-charts-barchart-stories" class="badge ok as-toggle">24 stories</label>
         
         
       </div>
@@ -1494,6 +1494,54 @@ yAxisScale?: &quot;log&quot; | &quot;linear&quot; = &#39;linear&#39;</code></pre
           type={{ type: &#39;category&#39; }}
           bars={exampleData}
           title=&quot;Playground&quot;
+        /&gt;
+        &lt;ChartLegend shape=&quot;rectangle&quot; direction=&quot;horizontal&quot; /&gt;
+      &lt;/Stack&gt;
+    &lt;/ChartLegendWrapper&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All Zero Values</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AllZeroValues = () =&gt; {
+  const theme = useTheme() as CoreUITheme;
+  const allZeroData = [
+    {
+      label: &#39;Success&#39;,
+      data: [
+        [&#39;category1&#39;, 0],
+        [&#39;category2&#39;, 0],
+        [&#39;category3&#39;, 0],
+      ],
+    },
+    {
+      label: &#39;Failed&#39;,
+      data: [
+        [&#39;category1&#39;, 0],
+        [&#39;category2&#39;, 0],
+        [&#39;category3&#39;, 0],
+      ],
+    },
+  ] as const;
+  return (
+    &lt;ChartLegendWrapper
+      colorSet={{
+        Success: theme.statusHealthy,
+        Failed: theme.statusCritical,
+      }}
+      sortOrder=&quot;status&quot;
+    &gt;
+      &lt;Stack direction=&quot;vertical&quot; gap=&quot;r16&quot;&gt;
+        &lt;Barchart
+          type={{ type: &#39;category&#39; }}
+          bars={allZeroData}
+          title=&quot;All Zero Values&quot;
         /&gt;
         &lt;ChartLegend shape=&quot;rectangle&quot; direction=&quot;horizontal&quot; /&gt;
       &lt;/Stack&gt;

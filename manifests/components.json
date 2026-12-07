@@ -2506,6 +2506,11 @@
           "snippet": "const Playground = () => {\n  const theme = useTheme() as CoreUITheme;\n  const exampleData = [\n    {\n      label: 'Success',\n      data: [\n        ['category1', 0.001],\n        ['category2', 0.005],\n        ['category3', 0.002],\n      ],\n    },\n    {\n      label: 'Failed',\n      data: [\n        ['category1', 0.01],\n        ['category2', 0.05],\n        ['category3', 0.02],\n      ],\n    },\n  ] as const;\n  return (\n    <ChartLegendWrapper\n      colorSet={{\n        Success: theme.statusHealthy,\n        Failed: theme.statusCritical,\n      }}\n      sortOrder=\"status\"\n    >\n      <Stack direction=\"vertical\" gap=\"r16\">\n        <Barchart\n          type={{ type: 'category' }}\n          bars={exampleData}\n          title=\"Playground\"\n        />\n        <ChartLegend shape=\"rectangle\" direction=\"horizontal\" />\n      </Stack>\n    </ChartLegendWrapper>\n  );\n};"
         },
         {
+          "id": "components-data-display-charts-barchart--all-zero-values",
+          "name": "All Zero Values",
+          "snippet": "const AllZeroValues = () => {\n  const theme = useTheme() as CoreUITheme;\n  const allZeroData = [\n    {\n      label: 'Success',\n      data: [\n        ['category1', 0],\n        ['category2', 0],\n        ['category3', 0],\n      ],\n    },\n    {\n      label: 'Failed',\n      data: [\n        ['category1', 0],\n        ['category2', 0],\n        ['category3', 0],\n      ],\n    },\n  ] as const;\n  return (\n    <ChartLegendWrapper\n      colorSet={{\n        Success: theme.statusHealthy,\n        Failed: theme.statusCritical,\n      }}\n      sortOrder=\"status\"\n    >\n      <Stack direction=\"vertical\" gap=\"r16\">\n        <Barchart\n          type={{ type: 'category' }}\n          bars={allZeroData}\n          title=\"All Zero Values\"\n        />\n        <ChartLegend shape=\"rectangle\" direction=\"horizontal\" />\n      </Stack>\n    </ChartLegendWrapper>\n  );\n};"
+        },
+        {
           "id": "components-data-display-charts-barchart--time-7-days",
           "name": "Time 7 Days",
           "snippet": "const Time7Days = () => {\n  const theme = useTheme() as CoreUITheme;\n  return (\n    <ChartLegendWrapper\n      colorSet={{\n        Success: theme.statusHealthy,\n        Failed: theme.statusCritical,\n      }}\n      sortOrder=\"status\"\n    >\n      <Stack direction=\"vertical\" gap=\"r16\">\n        <Barchart\n          title=\"Time 7 Days\"\n          type={{\n            type: 'time',\n            timeRange: {\n              startDate: new Date(\n                new Date(Date.now()).setHours(0, 0, 0, 0) -\n                  7 * 24 * 60 * 60 * 1000,\n              ),\n              endDate: new Date(\n                new Date(Date.now()).setHours(0, 0, 0, 0) -\n                  1 * 24 * 60 * 60 * 1000,\n              ),\n              interval: 24 * 60 * 60 * 1000,\n            },\n          }}\n          bars={timeData7Days}\n        />\n        <ChartLegend shape=\"line\" />\n      </Stack>\n    </ChartLegendWrapper>\n  );\n};"
@@ -12972,6 +12977,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 3853
+    "durationMs": 4183
   }
 }
