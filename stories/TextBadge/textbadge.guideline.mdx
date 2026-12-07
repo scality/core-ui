@@ -21,6 +21,10 @@ The badge has no outer margin. The parent provides the spacing between a badge a
 
 <Canvas of={Stories.Default} />
 
+In column layouts, such as a vertical `Stack`, the badge sizes to its content instead of stretching to the container width.
+
+<Canvas of={Stories.InColumnContainer} />
+
 ### Migration
 
 Wrap adjacent badges (or a badge next to a label) in a gapped parent, e.g. `<Stack gap="r8">`.
