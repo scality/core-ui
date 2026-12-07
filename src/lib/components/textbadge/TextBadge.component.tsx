@@ -39,6 +39,7 @@ const StyledTextBadge = styled.span<{
             : theme.textReverse
       };
       ${$customColor ? `border: 1px solid ${$customColor.borderColor ?? $customColor.text};` : ''}
+      width: fit-content;
       padding: 2px ${spacing.r4};
       border-radius: 4px;
       font-size: 0.9rem;
