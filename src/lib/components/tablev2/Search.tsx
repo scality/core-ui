@@ -57,6 +57,10 @@ const TableItemCountContainer = styled(BasicText)`
   margin-right: ${spacing.r8};
   min-width: ${COUNT_MIN_WIDTH};
 `;
+/**
+ * Total-count label a table toolbar shows beside its search, for a toolbar built without Table.Search.
+ * `locale` is required ('en' | 'fr').
+ */
 export const TableItemCount = ({
   entity,
   count,
