@@ -95,6 +95,8 @@ const ContentContainer = styled.div`
   flex: 1;
   flex-grow: 1;
   gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 0px 16px;
   position: relative;
 `;
