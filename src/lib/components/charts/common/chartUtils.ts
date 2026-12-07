@@ -625,6 +625,9 @@ export function getUnitLabel(
   };
 }
 
+const getTopDomain = (value: number, topValue: number): number =>
+  value > 0 ? value * 1.1 : topValue;
+
 /**
  * Computes unit label and normalizes chart data based on unit range.
  * This is shared logic used by both Barchart and LineTimeSerieChart.
@@ -654,7 +657,7 @@ export const normalizeChartDataWithUnits = <T extends Record<string, any>>(
       unitLabel: undefined,
       topValue,
       rechartsData: data,
-      topDomain: maxValue * 1.1,
+      topDomain: getTopDomain(maxValue, topValue),
       valueBase: 1,
     };
   }
@@ -663,7 +666,7 @@ export const normalizeChartDataWithUnits = <T extends Record<string, any>>(
   const { valueBase, unitLabel } = getUnitLabel(unitRange, maxValue);
   const basedValue = maxValue / valueBase;
   const topValue = getRoundReferenceValue(basedValue);
-  const topDomain = basedValue * 1.1;
+  const topDomain = getTopDomain(basedValue, topValue);
   // Normalize all numeric values by dividing by valueBase
   const rechartsData = data.map((dataPoint) => {
     const normalizedDataPoint: Record<string, number | string> = {

@@ -426,6 +426,63 @@ describe('normalizeChartDataWithUnits', () => {
     });
   });
 
+  describe('topDomain', () => {
+    const zeroData = [
+      { category: 'A', value: 0 },
+      { category: 'B', value: 0 },
+    ];
+    const unitRange: UnitRange = [
+      { threshold: 0, label: 'B' },
+      { threshold: 1024, label: 'KiB' },
+    ];
+
+    it('should floor topDomain to topValue for all-zero data without unitRange', () => {
+      const result = normalizeChartDataWithUnits(
+        zeroData,
+        0,
+        undefined,
+        'category',
+      );
+
+      expect(result.topValue).toBe(1);
+      expect(result.topDomain).toBe(1);
+    });
+
+    it('should floor topDomain to topValue for all-zero data with unitRange', () => {
+      const result = normalizeChartDataWithUnits(
+        zeroData,
+        0,
+        unitRange,
+        'category',
+      );
+
+      expect(result.topDomain).toBeGreaterThan(0);
+      expect(result.topDomain).toBeGreaterThanOrEqual(result.topValue);
+    });
+
+    it('should keep 10% headroom for positive data without unitRange', () => {
+      const result = normalizeChartDataWithUnits(
+        [{ category: 'A', value: 100 }],
+        100,
+        undefined,
+        'category',
+      );
+
+      expect(result.topDomain).toBe(100 * 1.1);
+    });
+
+    it('should keep 10% headroom for positive data with unitRange', () => {
+      const result = normalizeChartDataWithUnits(
+        [{ category: 'A', value: 2048 }],
+        2048,
+        unitRange,
+        'category',
+      );
+
+      expect(result.topDomain).toBe((2048 / 1024) * 1.1);
+    });
+  });
+
   describe('valueBase', () => {
     it('should expose the value base used for normalization', () => {
       const data = [{ category: 'A', value: 2000 }];

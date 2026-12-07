@@ -74,6 +74,48 @@ export const Playground: Story = {
   },
 };
 
+export const AllZeroValues: Story = {
+  render: () => {
+    const theme = useTheme() as CoreUITheme;
+    const allZeroData = [
+      {
+        label: 'Success',
+        data: [
+          ['category1', 0],
+          ['category2', 0],
+          ['category3', 0],
+        ],
+      },
+      {
+        label: 'Failed',
+        data: [
+          ['category1', 0],
+          ['category2', 0],
+          ['category3', 0],
+        ],
+      },
+    ] as const;
+    return (
+      <ChartLegendWrapper
+        colorSet={{
+          Success: theme.statusHealthy,
+          Failed: theme.statusCritical,
+        }}
+        sortOrder="status"
+      >
+        <Stack direction="vertical" gap="r16">
+          <Barchart
+            type={{ type: 'category' }}
+            bars={allZeroData}
+            title="All Zero Values"
+          />
+          <ChartLegend shape="rectangle" direction="horizontal" />
+        </Stack>
+      </ChartLegendWrapper>
+    );
+  },
+};
+
 const timeData7Days = [
   {
     label: 'Success',
