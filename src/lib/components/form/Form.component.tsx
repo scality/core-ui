@@ -458,8 +458,10 @@ const FormGroup = ({
   );
 };
 
+type FormSectionChild = ReactElement<FormGroupProps> | null | undefined | false;
+
 type FormSectionProps = {
-  children: ReactElement<FormGroupProps> | ReactElement<FormGroupProps>[];
+  children: FormSectionChild | FormSectionChild[];
   title?: { name: string; icon?: IconName; helpTooltip?: string };
   /**
    * Caps the label column at this width: labels wider than it wrap rather than
@@ -480,7 +482,9 @@ type FormSectionProps = {
 
 /**
  * A block of related `FormGroup`s inside a `Form`, whose labels share one column
- * so every row lines up.
+ * so every row lines up. Children are expected to be `FormGroup`s; `null`,
+ * `undefined` or `false` entries from conditional rendering are allowed and
+ * ignored.
  */
 const FormSection = ({
   children,
