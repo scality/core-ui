@@ -51,9 +51,9 @@ function AsyncEntityName<ENTITY_TYPE, ENTITY extends Record<string, unknown>>({
 }) {
   const { status, name } = useEntityName(entity);
   if (status === 'error') {
-    return <>An error occured while loading {entityTypeLabel} name</>;
+    return <>An error occurred while loading {entityTypeLabel} name</>;
   }
-  if (status === 'loading' || status === 'idle') {
+  if (status === 'loading' || status === 'pending' || status === 'idle') {
     return <>Loading...</>;
   }
   if (!name) {
@@ -67,12 +67,18 @@ export type AttachmentTableProps<
   ENTITY extends Record<string, unknown> = Record<string, unknown>,
 > = {
   initiallyAttachedEntities: AttachableEntity<ENTITY_TYPE, ENTITY>[];
-  initiallyAttachedEntitiesStatus: 'idle' | 'loading' | 'success' | 'error';
+  /** `pending` is react-query v5's name for v3's `loading`. */
+  initiallyAttachedEntitiesStatus:
+    | 'idle'
+    | 'loading'
+    | 'pending'
+    | 'success'
+    | 'error';
   initialAttachmentOperations: AttachmentOperation<ENTITY_TYPE, ENTITY>[];
   entityName: { plural: string; singular: string };
   /** Called only for rows whose `name` is empty, so it may fetch. */
   useEntityName?: (entity: AttachableEntity<ENTITY_TYPE, ENTITY>) => {
-    status: 'idle' | 'loading' | 'error' | 'success';
+    status: 'idle' | 'loading' | 'pending' | 'error' | 'success';
     name?: string;
   };
   searchEntityPlaceholder: string;
@@ -548,7 +554,11 @@ export const AttachmentTable = <
        `100%` both ways, so `Table` keeps the box it had. */
     <Box container height="100%" width="100%">
       <Table
-        status={initiallyAttachedEntitiesStatus}
+        status={
+          initiallyAttachedEntitiesStatus === 'pending'
+            ? 'loading'
+            : initiallyAttachedEntitiesStatus
+        }
         entityName={{ en: entityName }}
         columns={[
           {
@@ -692,7 +702,7 @@ export const AttachmentTable = <
               {isOpen && filteredEntities.status === 'error' && (
                 <li>
                   <Text color="statusCritical">
-                    An error occured while searching
+                    An error occurred while searching
                   </Text>
                 </li>
               )}
