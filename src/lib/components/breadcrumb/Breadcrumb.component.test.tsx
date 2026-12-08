@@ -11,9 +11,15 @@ describe('Breadcrumb', () => {
     render(
       <Breadcrumb
         paths={[
-          <a key="home">Home</a>,
-          <a key="section">Section</a>,
-          <a key="detail">Detail</a>,
+          <a key="home" href="/home">
+            Home
+          </a>,
+          <a key="section" href="/section">
+            Section
+          </a>,
+          <a key="detail" href="/detail">
+            Detail
+          </a>,
         ]}
       />,
       { wrapper: Wrapper },
