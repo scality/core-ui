@@ -1114,14 +1114,21 @@ describe('TableV2 auto-scroll to the selected row', () => {
     selectedId,
     autoScrollToSelected = true,
     onRowSelected = noop,
+    getRowId,
   }: {
     rows: ReturnType<typeof buildRows>;
     selectedId?: string;
     autoScrollToSelected?: boolean;
     onRowSelected?: (row: unknown) => void;
+    getRowId?: (row: { firstName: string }) => string;
   }) => (
     <div>
-      <Table status="success" columns={rowColumns} data={rows}>
+      <Table
+        status="success"
+        columns={rowColumns}
+        data={rows}
+        getRowId={getRowId as TableProps['getRowId']}
+      >
         <Table.SingleSelectableContent
           rowHeight="h40"
           separationLineVariant="backgroundLevel3"
@@ -1181,6 +1188,29 @@ describe('TableV2 auto-scroll to the selected row', () => {
     rerender(renderTable({ rows: buildRows(150), selectedId: '80' }));
     await advance(100);
     expect(scrollToItem).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the selected row when a re-sort moves it to another position', async () => {
+    const rows = buildRows(100);
+    const getRowId = (row: { firstName: string }) => row.firstName;
+    const { rerender } = render(
+      renderTable({ rows, selectedId: 'Person 80', getRowId }),
+    );
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+    expect(scrollToItem).toHaveBeenLastCalledWith(80, 'smart');
+
+    rerender(
+      renderTable({
+        rows: [...rows].reverse(),
+        selectedId: 'Person 80',
+        getRowId,
+      }),
+    );
+    await advance(100);
+
+    expect(scrollToItem).toHaveBeenCalledTimes(2);
+    expect(scrollToItem).toHaveBeenLastCalledWith(19, 'smart');
   });
 
   it('does not scroll again when the parent re-renders', async () => {

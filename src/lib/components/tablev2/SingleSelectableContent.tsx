@@ -72,25 +72,32 @@ export function SingleSelectableContent<
   }, [rowHeight, setRowHeight]);
 
   /**
-   * Last selectedId that was actually scrolled to. A new `rows` identity (refetch, appended
-   * page, re-render of a consuming application) must not scroll again to an id already handled.
+   * Last selectedId and row index that were actually scrolled to. A new `rows` identity (refetch,
+   * appended page, re-render of a consuming application) must not scroll again while the selected
+   * row stays at the same position; a re-sort that moves it scrolls once more.
    */
-  const autoScrolledIdRef = useRef<string | undefined>(undefined);
+  const autoScrolledRef = useRef<{ id: string; index: number } | undefined>(
+    undefined,
+  );
 
   useEffect(() => {
     if (!autoScrollToSelected) {
-      autoScrolledIdRef.current = undefined;
+      autoScrolledRef.current = undefined;
       return;
     }
-    if (!selectedId || autoScrolledIdRef.current === selectedId) return;
+    if (!selectedId) return;
 
     const selectedIndex = rows.findIndex((row) => row.id === selectedId);
     if (selectedIndex < 0) return;
 
+    const handled = autoScrolledRef.current;
+    if (handled && handled.id === selectedId && handled.index === selectedIndex)
+      return;
+
     const timer = setTimeout(() => {
       if (!listRef.current) return;
       listRef.current.scrollToItem(selectedIndex, 'smart');
-      autoScrolledIdRef.current = selectedId;
+      autoScrolledRef.current = { id: selectedId, index: selectedIndex };
     }, 100);
 
     return () => clearTimeout(timer);
