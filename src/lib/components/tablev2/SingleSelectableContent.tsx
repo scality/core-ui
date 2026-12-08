@@ -71,15 +71,26 @@ export function SingleSelectableContent<
     setRowHeight(rowHeight);
   }, [rowHeight, setRowHeight]);
 
+  /**
+   * Last selectedId that was actually scrolled to. A new `rows` identity (refetch, appended
+   * page, re-render of a consuming application) must not scroll again to an id already handled.
+   */
+  const autoScrolledIdRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
-    if (!autoScrollToSelected || !selectedId || !listRef.current) return;
+    if (!autoScrollToSelected) {
+      autoScrolledIdRef.current = undefined;
+      return;
+    }
+    if (!selectedId || autoScrolledIdRef.current === selectedId) return;
 
     const selectedIndex = rows.findIndex((row) => row.id === selectedId);
     if (selectedIndex < 0) return;
 
     const timer = setTimeout(() => {
       if (!listRef.current) return;
-      listRef.current.scrollToItem(selectedIndex, 'center');
+      listRef.current.scrollToItem(selectedIndex, 'smart');
+      autoScrolledIdRef.current = selectedId;
     }, 100);
 
     return () => clearTimeout(timer);
