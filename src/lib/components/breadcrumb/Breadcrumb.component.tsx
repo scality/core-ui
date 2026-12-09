@@ -83,7 +83,8 @@ const withBreadcrumbSeparator = (lastIndex) => (acc, item, index) => {
  * The trail back up from where the user is, showing a position in a hierarchy
  * rather than switching between peers — that is Tabs. Pass each level as an
  * element of `paths`; the last is styled as the current page, in the plain text
- * colour and without the hover underline the others carry.
+ * colour and without the hover underline the others carry. The last item is
+ * also exposed to assistive technology as the current page.
  */
 const Breadcrumb = ({ paths = [], ...rest }: Props) => {
   const lastIndex = paths.length - 1;
@@ -94,6 +95,7 @@ const Breadcrumb = ({ paths = [], ...rest }: Props) => {
           key={`sc-breadcrumb_item_${index}`}
           className="sc-breadcrumb_item"
           $active={index === lastIndex}
+          aria-current={index === lastIndex ? 'page' : undefined}
         >
           {item}
         </BreadcrumbItem>
