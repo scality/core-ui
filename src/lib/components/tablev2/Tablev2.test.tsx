@@ -1191,6 +1191,28 @@ describe('TableV2 auto-scroll to the selected row', () => {
   });
 
   it('follows the selected row when a re-sort moves it to another position', async () => {
+    const rows = buildRows(100).map((row, index) => ({
+      ...row,
+      lastName: `Surname ${String(99 - index).padStart(2, '0')}`,
+    }));
+    const getRowId = (row: { firstName: string }) => row.firstName;
+    render(renderTable({ rows, selectedId: 'Person 80', getRowId }));
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+    expect(scrollToItem).toHaveBeenLastCalledWith(80, 'smart');
+
+    userEvent.click(screen.getByRole('columnheader', { name: /last name/i }));
+    await advance(100);
+
+    const sortedIndex = [...rows]
+      .sort((a, b) => a.lastName.localeCompare(b.lastName))
+      .findIndex((row) => row.firstName === 'Person 80');
+    expect(sortedIndex).not.toBe(80);
+    expect(scrollToItem).toHaveBeenCalledTimes(2);
+    expect(scrollToItem).toHaveBeenLastCalledWith(sortedIndex, 'smart');
+  });
+
+  it('does not scroll again when a row is inserted above the selection', async () => {
     const rows = buildRows(100);
     const getRowId = (row: { firstName: string }) => row.firstName;
     const { rerender } = render(
@@ -1198,19 +1220,17 @@ describe('TableV2 auto-scroll to the selected row', () => {
     );
     await advance(100);
     expect(scrollToItem).toHaveBeenCalledTimes(1);
-    expect(scrollToItem).toHaveBeenLastCalledWith(80, 'smart');
 
     rerender(
       renderTable({
-        rows: [...rows].reverse(),
+        rows: [{ firstName: 'Newest', lastName: 'Doe' }, ...rows],
         selectedId: 'Person 80',
         getRowId,
       }),
     );
     await advance(100);
 
-    expect(scrollToItem).toHaveBeenCalledTimes(2);
-    expect(scrollToItem).toHaveBeenLastCalledWith(19, 'smart');
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
   });
 
   it('does not scroll again when the parent re-renders', async () => {
