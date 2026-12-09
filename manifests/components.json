@@ -735,11 +735,11 @@
       "name": "Breadcrumb",
       "path": "./stories/breadcrumb.stories.tsx",
       "jsDocTags": {},
-      "description": "The trail back up from where the user is, showing a position in a hierarchy\nrather than switching between peers — that is Tabs. Pass each level as an\nelement of `paths`; the last is styled as the current page, in the plain text\ncolour and without the hover underline the others carry.",
+      "description": "The trail back up from where the user is, showing a position in a hierarchy\nrather than switching between peers — that is Tabs. Pass each level as an\nelement of `paths`; the last is styled as the current page, in the plain text\ncolour and without the hover underline the others carry. The last item is\nalso exposed to assistive technology as the current page.",
       "reactDocgenTypescript": {
         "tags": {},
         "filePath": "/home/runner/work/core-ui/core-ui/src/lib/components/breadcrumb/Breadcrumb.component.tsx",
-        "description": "The trail back up from where the user is, showing a position in a hierarchy\nrather than switching between peers — that is Tabs. Pass each level as an\nelement of `paths`; the last is styled as the current page, in the plain text\ncolour and without the hover underline the others carry.",
+        "description": "The trail back up from where the user is, showing a position in a hierarchy\nrather than switching between peers — that is Tabs. Pass each level as an\nelement of `paths`; the last is styled as the current page, in the plain text\ncolour and without the hover underline the others carry. The last item is\nalso exposed to assistive technology as the current page.",
         "displayName": "Breadcrumb",
         "methods": [],
         "props": {
@@ -12977,6 +12977,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 4238
+    "durationMs": 5253
   }
 }
