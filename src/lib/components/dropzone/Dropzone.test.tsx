@@ -191,6 +191,24 @@ describe('Dropzone', () => {
     ).toBeInTheDocument();
   });
 
+  it('gives one reason per file, the type first, when a file fails two checks', async () => {
+    const { container } = render(
+      <Dropzone
+        variant="inline"
+        accept={{ 'image/png': ['.png'] }}
+        maxSize={1}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    userEvent.upload(fileInput(container), textFile('notes.txt'));
+
+    expect(
+      await screen.findByText('notes.txt is not an accepted file type'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/too large/)).not.toBeInTheDocument();
+  });
+
   it('takes the reason from labels when one is given', async () => {
     const { container } = render(
       <Dropzone
@@ -212,7 +230,7 @@ describe('Dropzone', () => {
     'inline',
     'large',
   ] as const)('places "or" on its own between the label and the button in the %s variant', (variant) => {
-    render(
+    const { container } = render(
       <Dropzone
         variant={variant}
         labels={{ label: 'Drop the certificate here', buttonLabel: 'Browse' }}
@@ -220,14 +238,10 @@ describe('Dropzone', () => {
       { wrapper: Wrapper },
     );
 
-    const label = screen.getByText('Drop the certificate here');
-    const or = screen.getByText('OR');
-    const button = screen.getByRole('button', { name: 'Browse' });
-    expect(
-      label.compareDocumentPosition(or) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      or.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(screen.getByText('OR')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Browse' })).toBeInTheDocument();
+    expect(container.textContent).toMatch(
+      /Drop the certificate here\s*OR\s*Browse/,
+    );
   });
 });
