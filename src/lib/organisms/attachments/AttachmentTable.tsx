@@ -31,7 +31,6 @@ import {
   AttachmentOperation,
   AttachmentAction,
 } from './AttachmentTypes';
-import { useQuery, UseQueryOptions } from 'react-query';
 import { EmptyCell } from '../../components/tablev2/Tablev2.component';
 import { tableRowHeight } from '../../components/tablev2/TableUtils';
 
@@ -39,17 +38,49 @@ type AttachableEntityWithPendingStatus<ENTITY_TYPE> = {
   isPending?: boolean;
 } & AttachableEntity<ENTITY_TYPE>;
 
+function AsyncEntityName<ENTITY_TYPE, ENTITY extends Record<string, unknown>>({
+  entity,
+  useEntityName,
+  entityTypeLabel,
+}: {
+  entity: AttachableEntity<ENTITY_TYPE, ENTITY>;
+  useEntityName: NonNullable<
+    AttachmentTableProps<ENTITY_TYPE, ENTITY>['useEntityName']
+  >;
+  entityTypeLabel: string;
+}) {
+  const { status, name } = useEntityName(entity);
+  if (status === 'error') {
+    return <>An error occurred while loading {entityTypeLabel} name</>;
+  }
+  if (status === 'loading' || status === 'pending' || status === 'idle') {
+    return <>Loading...</>;
+  }
+  if (!name) {
+    return <EmptyCell />;
+  }
+  return <ConstrainedText text={name} lineClamp={2} />;
+}
+
 export type AttachmentTableProps<
   ENTITY_TYPE,
   ENTITY extends Record<string, unknown> = Record<string, unknown>,
 > = {
   initiallyAttachedEntities: AttachableEntity<ENTITY_TYPE, ENTITY>[];
-  initiallyAttachedEntitiesStatus: 'idle' | 'loading' | 'success' | 'error';
+  /** `pending` is react-query v5's name for v3's `loading`. */
+  initiallyAttachedEntitiesStatus:
+    | 'idle'
+    | 'loading'
+    | 'pending'
+    | 'success'
+    | 'error';
   initialAttachmentOperations: AttachmentOperation<ENTITY_TYPE, ENTITY>[];
   entityName: { plural: string; singular: string };
-  getNameQuery?: (
-    entity: AttachableEntity<ENTITY_TYPE, ENTITY>,
-  ) => UseQueryOptions<unknown, unknown, string>;
+  /** Called only for rows whose `name` is empty, so it may fetch. */
+  useEntityName?: (entity: AttachableEntity<ENTITY_TYPE, ENTITY>) => {
+    status: 'idle' | 'loading' | 'pending' | 'error' | 'success';
+    name?: string;
+  };
   searchEntityPlaceholder: string;
   onAttachmentsOperationsChanged: (
     attachmentOperations: AttachmentOperation<ENTITY_TYPE, ENTITY>[],
@@ -222,7 +253,7 @@ export const AttachmentTable = <
   onAttachmentsOperationsChanged,
   entityName,
   searchEntityPlaceholder,
-  getNameQuery,
+  useEntityName,
   filteredEntities,
   onEntitySearchChange,
 }: AttachmentTableProps<ENTITY_TYPE, ENTITY>) => {
@@ -523,7 +554,11 @@ export const AttachmentTable = <
        `100%` both ways, so `Table` keeps the box it had. */
     <Box container height="100%" width="100%">
       <Table
-        status={initiallyAttachedEntitiesStatus}
+        status={
+          initiallyAttachedEntitiesStatus === 'pending'
+            ? 'loading'
+            : initiallyAttachedEntitiesStatus
+        }
         entityName={{ en: entityName }}
         columns={[
           {
@@ -541,32 +576,19 @@ export const AttachmentTable = <
               value: string;
               row: { original: AttachableEntity<ENTITY_TYPE, ENTITY> };
             }) => {
-              const { data: asyncName, status } = useQuery({
-                ...(getNameQuery
-                  ? getNameQuery(entity)
-                  : { queryKey: ['fakeQuery'], queryFn: () => value }),
-                enabled: !value,
-              });
-
               if (value) {
                 return <ConstrainedText text={value} lineClamp={2} />;
               }
-              if (status === 'error') {
-                return (
-                  <>An error occured while loading {entityName.singular} name</>
-                );
+              if (!useEntityName) {
+                return <EmptyCell />;
               }
-              if (status === 'loading' || status === 'idle') {
-                return <>Loading...</>;
-              }
-              if (status === 'success') {
-                if (!asyncName) {
-                  return <EmptyCell />;
-                }
-                return <ConstrainedText text={asyncName} lineClamp={2} />;
-              }
-
-              return <EmptyCell />;
+              return (
+                <AsyncEntityName
+                  entity={entity}
+                  useEntityName={useEntityName}
+                  entityTypeLabel={entityName.singular}
+                />
+              );
             },
           },
           {
@@ -680,7 +702,7 @@ export const AttachmentTable = <
               {isOpen && filteredEntities.status === 'error' && (
                 <li>
                   <Text color="statusCritical">
-                    An error occured while searching
+                    An error occurred while searching
                   </Text>
                 </li>
               )}

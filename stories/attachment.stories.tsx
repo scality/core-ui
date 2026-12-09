@@ -121,10 +121,9 @@ export const ConfirmationModal = {
           <p>Click “Save” to open the attachment confirmation modal.</p>
           <AttachmentConfirmationModal
             attachmentOperations={attachmentOperations}
-            getAttachmentMutationOptions={() => ({
-              mutationFn: () =>
-                new Promise<void>((resolve) => setTimeout(resolve, 800)),
-            })}
+            applyAttachmentOperation={() =>
+              new Promise<void>((resolve) => setTimeout(resolve, 800))
+            }
             resourceType="storage-account"
             resourceName="my-storage-account"
             redirectUrl="/"
