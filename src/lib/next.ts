@@ -4,6 +4,10 @@ export { ButtonGroup } from './components/buttongroup/ButtonGroup.component';
 export type { ButtonGroupProps } from './components/buttongroup/ButtonGroup.component';
 export { Tabs, Tab } from './components/tabsv2/Tabsv2.component';
 export { Table, EmptyCell } from './components/tablev2/Tablev2.component';
+export type {
+  CellProps,
+  Column,
+} from './components/tablev2/Tablev2.component';
 export { TableItemCount } from './components/tablev2/Search';
 
 // Keep MetricsTimeSpanProvider for backward compatibility (still used in external projects)
