@@ -68,7 +68,7 @@ const DropdownMenuStyled = styled.ul`
   margin: 0;
   padding: 0;
   border: 1px solid ${getThemePropSelector('backgroundLevel1')};
-  z-index: ${zIndex.popover};
+  z-index: ${zIndex.dropdown};
   max-height: ${(props) => props.$maxHeight};
   overflow: auto;
   display: ${(props) => (props.$isOpen ? 'block' : 'none')};

@@ -168,14 +168,14 @@ export const formatISONumber = (
 };
 
 /**
- * Screen readers treat content outside an `aria-modal` dialog as inert, so a
- * popover portals inside the nearest one, or to `<body>` (undefined) outside
- * one. Null until the trigger mounts makes `FloatingPortal` wait, since it
- * picks its container once.
+ * Matches the dialog role, not `aria-modal`: a `Drawer` without overlay sets
+ * `aria-modal` only when it has one. Null until the trigger mounts makes
+ * `FloatingPortal` wait, since it picks its container once.
  */
 export const getPopoverPortalRoot = (
   trigger: Element | null | undefined,
 ): HTMLElement | null | undefined =>
   trigger
-    ? (trigger.closest<HTMLElement>('[aria-modal="true"]') ?? undefined)
+    ? (trigger.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ??
+      undefined)
     : null;

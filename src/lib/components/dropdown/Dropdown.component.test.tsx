@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getWrapper } from '../../testUtils';
+import { Drawer } from '../drawer/Drawer.component';
 import { Dropdown } from './Dropdown.component';
 
 describe('Dropdown', () => {
@@ -175,6 +176,48 @@ describe('Dropdown', () => {
     await userEvent.click(screen.getByText('Period'));
 
     expect(screen.getByRole('dialog', { name: 'Settings' })).toContainElement(
+      screen.getByRole('listbox'),
+    );
+  });
+
+  it('keeps its menu inside a Drawer that has no overlay', async () => {
+    const { Wrapper } = getWrapper();
+    render(
+      <Wrapper>
+        <Drawer isOpen close={jest.fn()} title="Filters">
+          <Dropdown
+            text="Period"
+            items={[{ label: 'Last 7 days', onClick: jest.fn() }]}
+          />
+        </Drawer>
+      </Wrapper>,
+    );
+
+    await userEvent.click(screen.getByText('Period'));
+
+    expect(screen.getByRole('dialog', { name: 'Filters' })).toContainElement(
+      screen.getByRole('listbox'),
+    );
+  });
+
+  it('portals its menu into the nearest dialog when dialogs are nested', async () => {
+    const { Wrapper } = getWrapper();
+    render(
+      <Wrapper>
+        <div role="dialog" aria-modal="true" aria-label="Settings">
+          <div role="dialog" aria-label="Advanced">
+            <Dropdown
+              text="Period"
+              items={[{ label: 'Last 7 days', onClick: jest.fn() }]}
+            />
+          </div>
+        </div>
+      </Wrapper>,
+    );
+
+    await userEvent.click(screen.getByText('Period'));
+
+    expect(screen.getByRole('dialog', { name: 'Advanced' })).toContainElement(
       screen.getByRole('listbox'),
     );
   });
