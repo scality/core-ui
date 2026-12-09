@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Table, TableProps } from './Tablev2.component';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createPortal } from 'react-dom';
+import { FixedSizeList } from 'react-window';
 
 jest.mock('./TableUtils', () => ({
   ...jest.requireActual('./TableUtils'),
@@ -11,11 +12,24 @@ jest.mock('./TableUtils', () => ({
   convertRemToPixels: () => 12,
 }));
 
-jest.mock('react-virtualized-auto-sizer', () => ({ children }) => {
-  return children({
-    height: 600,
-    width: 600,
-  });
+let mockDeferAutoSizerChildren = false;
+
+jest.mock('react-virtualized-auto-sizer', () => {
+  const { createElement, useEffect, useState } = require('react');
+  const size = { height: 600, width: 600 };
+
+  const DeferredChildren = ({ children }) => {
+    const [isMeasured, setIsMeasured] = useState(false);
+    useEffect(() => {
+      setIsMeasured(true);
+    }, []);
+    return isMeasured ? children(size) : null;
+  };
+
+  return ({ children }) =>
+    mockDeferAutoSizerChildren
+      ? createElement(DeferredChildren, { children })
+      : children(size);
 });
 
 const data = [
@@ -1078,5 +1092,215 @@ describe('TableV2', () => {
       const output = screen.getByTestId('render-function-output');
       expect(within(output).getByText(/no volumes found/i)).toBeInTheDocument();
     });
+  });
+});
+
+describe('TableV2 auto-scroll to the selected row', () => {
+  const rowColumns: TableProps['columns'] = [
+    { Header: 'First Name', accessor: 'firstName' },
+    { Header: 'Last Name', accessor: 'lastName' },
+  ];
+
+  const buildRows = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({
+      firstName: `Person ${index}`,
+      lastName: 'Doe',
+    }));
+
+  const noop = () => {};
+
+  const renderTable = ({
+    rows,
+    selectedId,
+    autoScrollToSelected = true,
+    onRowSelected = noop,
+    getRowId,
+  }: {
+    rows: ReturnType<typeof buildRows>;
+    selectedId?: string;
+    autoScrollToSelected?: boolean;
+    onRowSelected?: (row: unknown) => void;
+    getRowId?: (row: { firstName: string }) => string;
+  }) => (
+    <div>
+      <Table
+        status="success"
+        columns={rowColumns}
+        data={rows}
+        getRowId={getRowId as TableProps['getRowId']}
+      >
+        <Table.SingleSelectableContent
+          rowHeight="h40"
+          separationLineVariant="backgroundLevel3"
+          selectedId={selectedId}
+          onRowSelected={onRowSelected}
+          autoScrollToSelected={autoScrollToSelected}
+        />
+      </Table>
+    </div>
+  );
+
+  const advance = (ms: number) => act(() => jest.advanceTimersByTime(ms));
+
+  let scrollToItem: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    scrollToItem = jest.spyOn(FixedSizeList.prototype, 'scrollToItem');
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+    mockDeferAutoSizerChildren = false;
+  });
+
+  it('scrolls to the selected row when the list mounts after the table', async () => {
+    mockDeferAutoSizerChildren = true;
+    render(renderTable({ rows: buildRows(100), selectedId: '80' }));
+
+    await advance(100);
+
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Person 80')).toBeInTheDocument();
+  });
+
+  it('aligns the initial scroll so that it moves the view only as far as needed', async () => {
+    render(renderTable({ rows: buildRows(100), selectedId: '80' }));
+
+    await advance(100);
+
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+    expect(scrollToItem).toHaveBeenCalledWith(80, 'smart');
+  });
+
+  it('does not scroll again when the data is refreshed or extended', async () => {
+    const { rerender } = render(
+      renderTable({ rows: buildRows(100), selectedId: '80' }),
+    );
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+
+    rerender(renderTable({ rows: buildRows(100), selectedId: '80' }));
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+
+    rerender(renderTable({ rows: buildRows(150), selectedId: '80' }));
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the selected row when a re-sort moves it to another position', async () => {
+    const rows = buildRows(100).map((row, index) => ({
+      ...row,
+      lastName: `Surname ${String(99 - index).padStart(2, '0')}`,
+    }));
+    const getRowId = (row: { firstName: string }) => row.firstName;
+    render(renderTable({ rows, selectedId: 'Person 80', getRowId }));
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+    expect(scrollToItem).toHaveBeenLastCalledWith(80, 'smart');
+
+    userEvent.click(screen.getByRole('columnheader', { name: /last name/i }));
+    await advance(100);
+
+    const sortedIndex = [...rows]
+      .sort((a, b) => a.lastName.localeCompare(b.lastName))
+      .findIndex((row) => row.firstName === 'Person 80');
+    expect(sortedIndex).not.toBe(80);
+    expect(scrollToItem).toHaveBeenCalledTimes(2);
+    expect(scrollToItem).toHaveBeenLastCalledWith(sortedIndex, 'smart');
+  });
+
+  it('does not scroll again when a row is inserted above the selection', async () => {
+    const rows = buildRows(100);
+    const getRowId = (row: { firstName: string }) => row.firstName;
+    const { rerender } = render(
+      renderTable({ rows, selectedId: 'Person 80', getRowId }),
+    );
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+
+    rerender(
+      renderTable({
+        rows: [{ firstName: 'Newest', lastName: 'Doe' }, ...rows],
+        selectedId: 'Person 80',
+        getRowId,
+      }),
+    );
+    await advance(100);
+
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not scroll again when the parent re-renders', async () => {
+    const Parent = () => {
+      const [, setCount] = useState(0);
+      return (
+        <>
+          <button onClick={() => setCount((count) => count + 1)}>
+            re-render
+          </button>
+          {renderTable({ rows: buildRows(100), selectedId: '80' })}
+        </>
+      );
+    };
+    render(<Parent />);
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+
+    userEvent.click(screen.getByRole('button', { name: 're-render' }));
+    await advance(100);
+
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the view in place when a visible row is clicked', async () => {
+    const rows = buildRows(100);
+    const Controlled = () => {
+      const [selectedId, setSelectedId] = useState('80');
+      return renderTable({
+        rows,
+        selectedId,
+        onRowSelected: (row) => setSelectedId((row as { id: string }).id),
+      });
+    };
+    render(<Controlled />);
+    await advance(100);
+
+    userEvent.click(screen.getByText('Person 75'));
+    await advance(100);
+
+    expect(screen.getByText('Person 35')).toBeInTheDocument();
+    expect(screen.getByText('Person 75')).toBeInTheDocument();
+  });
+
+  it('follows a selection set from outside to an off-screen row', async () => {
+    const rows = buildRows(100);
+    const { rerender } = render(renderTable({ rows, selectedId: '80' }));
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+
+    rerender(renderTable({ rows, selectedId: '95' }));
+    await advance(100);
+
+    expect(scrollToItem).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Person 95')).toBeInTheDocument();
+  });
+
+  it('scrolls again when auto-scroll is turned off and back on', async () => {
+    const rows = buildRows(100);
+    const { rerender } = render(renderTable({ rows, selectedId: '80' }));
+    await advance(100);
+    expect(scrollToItem).toHaveBeenCalledTimes(1);
+
+    rerender(
+      renderTable({ rows, selectedId: '80', autoScrollToSelected: false }),
+    );
+    await advance(100);
+    rerender(renderTable({ rows, selectedId: '80' }));
+    await advance(100);
+
+    expect(scrollToItem).toHaveBeenCalledTimes(2);
   });
 });

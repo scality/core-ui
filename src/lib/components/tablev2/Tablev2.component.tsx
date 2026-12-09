@@ -16,6 +16,7 @@ import {
   IdType,
   Row,
   SortByFn,
+  SortingRule,
   TableBodyPropGetter,
   TableBodyProps,
   useBlockLayout,
@@ -192,6 +193,7 @@ type TableContextType<
   rowHeight: TableHeightKeyType;
   setRowHeight: (rowHeight: TableHeightKeyType) => void;
   selectedRowIds: Record<string, boolean>;
+  sortBy: SortingRule<DATA_ROW>[];
   selectedFlatRows: Row<DATA_ROW>[];
   preGlobalFilteredRows: Row<DATA_ROW>[];
   setGlobalFilter: (filterValue: string) => void;
@@ -379,7 +381,7 @@ function Table<
     allColumns,
     selectedFlatRows,
     getTableBodyProps,
-    state: { selectedRowIds },
+    state: { selectedRowIds, sortBy },
     preGlobalFilteredRows,
     setGlobalFilter,
     setFilter,
@@ -557,6 +559,7 @@ function Table<
     prepareRow,
     getTableBodyProps,
     selectedRowIds,
+    sortBy,
     selectedFlatRows,
     preGlobalFilteredRows,
     setGlobalFilter,

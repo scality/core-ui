@@ -64,26 +64,51 @@ export function SingleSelectableContent<
   const { headerRef } = useSyncedScroll<DATA_ROW>();
   const { hasScrollbar } = useTableScrollbar();
   const listRef = useRef<FixedSizeList<Row<DATA_ROW>[]>>(null);
-  const { headerGroups, prepareRow, rows, setRowHeight } =
+  const { headerGroups, prepareRow, rows, setRowHeight, sortBy } =
     useTableContext<DATA_ROW>();
 
   useEffect(() => {
     setRowHeight(rowHeight);
   }, [rowHeight, setRowHeight]);
 
+  const sortSignature = useMemo(
+    () =>
+      sortBy.map(({ id, desc }) => `${id}:${desc ? 'desc' : 'asc'}`).join(','),
+    [sortBy],
+  );
+
+  /**
+   * Last selectedId and sort order that were actually scrolled to. Rows inserted or removed above
+   * the selection (a refetch, an appended page, a newest-first list refreshing) shift its index
+   * without the user asking for anything, so the index is not part of the key; only a change of
+   * sort order re-opens the scroll.
+   */
+  const autoScrolledRef = useRef<{ id: string; sort: string } | undefined>(
+    undefined,
+  );
+
   useEffect(() => {
-    if (!autoScrollToSelected || !selectedId || !listRef.current) return;
+    if (!autoScrollToSelected) {
+      autoScrolledRef.current = undefined;
+      return;
+    }
+    if (!selectedId) return;
+
+    const handled = autoScrolledRef.current;
+    if (handled && handled.id === selectedId && handled.sort === sortSignature)
+      return;
 
     const selectedIndex = rows.findIndex((row) => row.id === selectedId);
     if (selectedIndex < 0) return;
 
     const timer = setTimeout(() => {
       if (!listRef.current) return;
-      listRef.current.scrollToItem(selectedIndex, 'center');
+      listRef.current.scrollToItem(selectedIndex, 'smart');
+      autoScrolledRef.current = { id: selectedId, sort: sortSignature };
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [autoScrollToSelected, selectedId, rows]);
+  }, [autoScrollToSelected, selectedId, rows, sortSignature]);
 
   /**
    * `prepareRow` and `onRowSelected` change identity on every render. We read them through refs
