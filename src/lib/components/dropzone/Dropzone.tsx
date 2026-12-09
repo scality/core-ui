@@ -62,6 +62,8 @@ export function Dropzone({
   const { getRootProps, getInputProps, isDragActive, fileRejections } =
     useDropzone({
       ...dropzoneOptions,
+      // react-dropzone defaults multiple to true, which would accept several files while onDrop below keeps only one.
+      multiple: dropzoneOptions.multiple ?? false,
       onDrop: (acceptedFiles, rejectedFiles, e) => {
         const { multiple } = dropzoneOptions;
 
