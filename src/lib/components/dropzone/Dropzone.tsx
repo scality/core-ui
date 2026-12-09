@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { DropzoneOptions, useDropzone } from 'react-dropzone';
+import {
+  DropzoneOptions,
+  ErrorCode,
+  FileRejection,
+  useDropzone,
+} from 'react-dropzone';
 import styled from 'styled-components';
 import { spacing, Stack, Wrap } from '../../spacing';
 
@@ -37,11 +42,31 @@ const FileListItem = styled(Wrap)`
 
 const defaultDropzoneLabels = {
   doesnt_meet_our_requirements: "doesn't meet our requirements",
+  invalidType: 'is not an accepted file type',
+  tooLarge: 'is too large',
+  tooSmall: 'is too small',
+  tooManyFiles: 'exceeds the number of files allowed',
   or: 'OR',
   label: 'Drag and drop files and folders here',
   buttonLabel: 'Add files',
   buttonAddMoreLabel: 'Add more files',
 };
+
+const reasonLabelByCode: Record<string, keyof typeof defaultDropzoneLabels> = {
+  [ErrorCode.FileInvalidType]: 'invalidType',
+  [ErrorCode.FileTooLarge]: 'tooLarge',
+  [ErrorCode.FileTooSmall]: 'tooSmall',
+  [ErrorCode.TooManyFiles]: 'tooManyFiles',
+};
+
+const rejectionReason = (
+  rejection: FileRejection,
+  labels: typeof defaultDropzoneLabels,
+) =>
+  labels[
+    reasonLabelByCode[rejection.errors[0]?.code] ??
+      'doesnt_meet_our_requirements'
+  ];
 
 /**
  * How a form takes files rather than typed values: a drop target with a button
@@ -53,11 +78,22 @@ export function Dropzone({
   variant,
   ...dropzoneOptions
 }: DropzoneOptions & {
+  /**
+   * `inline` puts the texts and the button on one line, wrapping when narrow, for
+   * a form row. `large` stacks and centres them, for a page or step whose main
+   * task is providing files.
+   */
   variant: 'inline' | 'large';
+  /**
+   * Overrides the default English texts. Each rejection reason (`invalidType`,
+   * `tooLarge`, `tooSmall`, `tooManyFiles`, and `doesnt_meet_our_requirements` for
+   * any other check) follows the refused file's name: "notes.txt is too large".
+   */
   labels?: Partial<typeof defaultDropzoneLabels>;
+  /** Receives every file the zone holds, after a drop, a pick or a removal. */
   onChange?: (files: File[]) => void;
 }) {
-  labels = { ...defaultDropzoneLabels, ...labels };
+  const allLabels = { ...defaultDropzoneLabels, ...labels };
   const [acceptedFiles, setAcceptedFiles] = useState<File[]>([]);
   const { getRootProps, getInputProps, isDragActive, fileRejections } =
     useDropzone({
@@ -130,7 +166,7 @@ export function Dropzone({
                 }
                 variant="secondary"
                 type="button"
-                label={labels.buttonAddMoreLabel}
+                label={allLabels.buttonAddMoreLabel}
                 onClick={onClick}
               />
               <FileList>
@@ -154,17 +190,18 @@ export function Dropzone({
             <Stack
               direction={variant === 'large' ? 'vertical' : 'horizontal'}
               gap={'f16'}
+              style={variant === 'inline' ? { flexWrap: 'wrap' } : undefined}
             >
               <Text>
                 <Icon name="Upload" size="3x" />
               </Text>
-              <Text>{labels.label}</Text>
-              {variant === 'large' && <Text>{labels.or}</Text>}
+              <Text>{allLabels.label}</Text>
+              <Text>{allLabels.or}</Text>
               <Button
                 icon={
                   variant === 'large' ? <Icon name="Create-add" /> : undefined
                 }
-                label={labels.buttonLabel}
+                label={allLabels.buttonLabel}
                 variant="secondary"
                 type="button"
                 onClick={onClick}
@@ -175,9 +212,12 @@ export function Dropzone({
       </DropzoneContainer>
       <Text variant="Smaller" isEmphazed color="statusCritical">
         {fileRejections.length > 0 ? (
-          fileRejections.map((rejection) => rejection.file.name) +
-          ' ' +
-          labels.doesnt_meet_our_requirements
+          fileRejections
+            .map(
+              (rejection) =>
+                `${rejection.file.name} ${rejectionReason(rejection, allLabels)}`,
+            )
+            .join(', ')
         ) : (
           <>&nbsp;</>
         )}

@@ -47,3 +47,15 @@ export const OnlyAcceptsImage = {
     },
   },
 };
+
+export const InANarrowContainer = {
+  args: {
+    variant: 'inline',
+    multiple: false,
+    labels: {
+      label: 'Drag and drop the certificate here',
+      buttonLabel: 'Browse',
+    },
+  },
+  decorators: [(story) => <div style={{ width: '320px' }}>{story()}</div>],
+};
