@@ -102,3 +102,28 @@ export const LongLabelWraps = {
     );
   },
 };
+
+export const InColumnContainer = {
+  render: ({}) => {
+    return (
+      <Wrapper>
+        <Title>In a column container</Title>
+        <div style={{ width: '240px' }}>
+          <Stack direction="vertical" gap="r8">
+            <TextBadge text="Plain" />
+            <TextBadge text="Healthy" variant="statusHealthy" />
+            <TextBadge
+              text="Removable"
+              variant="infoSecondary"
+              onRemove={() => alert('remove badge')}
+            />
+            <TextBadge
+              text="A very long badge label that wraps onto several lines"
+              variant="infoSecondary"
+            />
+          </Stack>
+        </div>
+      </Wrapper>
+    );
+  },
+};
