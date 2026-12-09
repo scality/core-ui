@@ -10065,7 +10065,7 @@
           },
           "initiallyAttachedEntitiesStatus": {
             "defaultValue": null,
-            "description": "",
+            "description": "`pending` is react-query v5's name for v3's `loading`.",
             "name": "initiallyAttachedEntitiesStatus",
             "declarations": [
               {
@@ -10076,7 +10076,7 @@
             "required": true,
             "type": {
               "name": "enum",
-              "raw": "\"error\" | \"loading\" | \"idle\" | \"success\"",
+              "raw": "\"error\" | \"loading\" | \"idle\" | \"success\" | \"pending\"",
               "value": [
                 {
                   "value": "\"error\""
@@ -10089,6 +10089,9 @@
                 },
                 {
                   "value": "\"success\""
+                },
+                {
+                  "value": "\"pending\""
                 }
               ]
             }
@@ -10123,10 +10126,10 @@
               "name": "{ plural: string; singular: string; }"
             }
           },
-          "getNameQuery": {
+          "useEntityName": {
             "defaultValue": null,
-            "description": "",
-            "name": "getNameQuery",
+            "description": "Called only for rows whose `name` is empty, so it may fetch.",
+            "name": "useEntityName",
             "declarations": [
               {
                 "fileName": "core-ui/src/lib/organisms/attachments/AttachmentTable.tsx",
@@ -10135,7 +10138,7 @@
             ],
             "required": false,
             "type": {
-              "name": "((entity: AttachableEntity<ENTITY_TYPE, ENTITY>) => UseQueryOptions<unknown, unknown, string, QueryKey>)"
+              "name": "((entity: AttachableEntity<ENTITY_TYPE, ENTITY>) => { status: \"error\" | \"loading\" | \"idle\" | \"success\" | \"pending\"; name?: string; })"
             }
           },
           "searchEntityPlaceholder": {
@@ -10215,7 +10218,7 @@
         {
           "id": "components-attachmenttable--confirmation-modal",
           "name": "Confirmation Modal",
-          "snippet": "const ConfirmationModal = () => {\n  const theme = useTheme();\n  // Enough rows to exceed the modal body height: the table must scroll\n  // internally, the modal itself must not gain a scrollbar.\n  const attachmentOperations: AttachmentOperation<string>[] = Array.from(\n    { length: 24 },\n    (_, index) => ({\n      action:\n        index % 4 === 0 ? AttachmentAction.REMOVE : AttachmentAction.ADD,\n      entity: {\n        name: `bucket-${String(index + 1).padStart(2, '0')}`,\n        id: `id-${index + 1}`,\n        type: 'Bucket',\n      },\n    }),\n  );\n  return (\n    <MemoryRouter>\n      <Box\n        style={{ height: '100%', backgroundColor: theme.backgroundLevel4 }}\n        p={'2rem'}\n      >\n        <p>Click “Save” to open the attachment confirmation modal.</p>\n        <AttachmentConfirmationModal\n          attachmentOperations={attachmentOperations}\n          getAttachmentMutationOptions={() => ({\n            mutationFn: () =>\n              new Promise<void>((resolve) => setTimeout(resolve, 800)),\n          })}\n          resourceType=\"storage-account\"\n          resourceName=\"my-storage-account\"\n          redirectUrl=\"/\"\n          EntityIcon={ConfirmationEntityIcon}\n        />\n      </Box>\n    </MemoryRouter>\n  );\n};"
+          "snippet": "const ConfirmationModal = () => {\n  const theme = useTheme();\n  // Enough rows to exceed the modal body height: the table must scroll\n  // internally, the modal itself must not gain a scrollbar.\n  const attachmentOperations: AttachmentOperation<string>[] = Array.from(\n    { length: 24 },\n    (_, index) => ({\n      action:\n        index % 4 === 0 ? AttachmentAction.REMOVE : AttachmentAction.ADD,\n      entity: {\n        name: `bucket-${String(index + 1).padStart(2, '0')}`,\n        id: `id-${index + 1}`,\n        type: 'Bucket',\n      },\n    }),\n  );\n  return (\n    <MemoryRouter>\n      <Box\n        style={{ height: '100%', backgroundColor: theme.backgroundLevel4 }}\n        p={'2rem'}\n      >\n        <p>Click “Save” to open the attachment confirmation modal.</p>\n        <AttachmentConfirmationModal\n          attachmentOperations={attachmentOperations}\n          applyAttachmentOperation={() =>\n            new Promise<void>((resolve) => setTimeout(resolve, 800))\n          }\n          resourceType=\"storage-account\"\n          resourceName=\"my-storage-account\"\n          redirectUrl=\"/\"\n          EntityIcon={ConfirmationEntityIcon}\n        />\n      </Box>\n    </MemoryRouter>\n  );\n};"
         },
         {
           "id": "components-attachmenttable--narrow-panel",
@@ -12054,7 +12057,7 @@
           },
           "changeMutation": {
             "defaultValue": null,
-            "description": "",
+            "description": "A react-query v3 or TanStack Query v5 `useMutation` result.",
             "name": "changeMutation",
             "declarations": [
               {
@@ -12064,7 +12067,7 @@
             ],
             "required": true,
             "type": {
-              "name": "UseMutationResult<unknown, unknown, InlineInputForm, unknown>"
+              "name": "MinimalMutationResult & { mutate(variables: InlineInputForm, options?: { onSuccess?: (() => void) | undefined; onError?: (() => void) | undefined; } | undefined): void; }"
             }
           },
           "check": {
@@ -12977,6 +12980,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5253
+    "durationMs": 5040
   }
 }

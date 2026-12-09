@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.3s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.0s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -901,19 +901,25 @@ The default style of the accordion container only includes padding.
 
 filteredEntities: { status: &quot;idle&quot;; } | { status: &quot;error&quot; | &quot;loading&quot;; data?: { number: number; entities: AttachableEntity&lt;ENTITY_TYPE, ENTITY&gt;[]; } | undefined; } | { status: &quot;success&quot;; data: { number: number; entities: AttachableEntity&lt;ENTITY_TYPE, ENTITY&gt;[]; }; }
 
-getNameQuery?: ((entity: AttachableEntity&lt;ENTITY_TYPE, ENTITY&gt;) =&gt; UseQueryOptions&lt;unknown, unknown, string, QueryKey&gt;)
-
 initialAttachmentOperations: AttachmentOperation&lt;ENTITY_TYPE, ENTITY&gt;[]
 
 initiallyAttachedEntities: AttachableEntity&lt;ENTITY_TYPE, ENTITY&gt;[]
 
-initiallyAttachedEntitiesStatus: &quot;error&quot; | &quot;loading&quot; | &quot;idle&quot; | &quot;success&quot;
+/**
+ * `pending` is react-query v5&#39;s name for v3&#39;s `loading`.
+ */
+initiallyAttachedEntitiesStatus: &quot;error&quot; | &quot;loading&quot; | &quot;idle&quot; | &quot;success&quot; | &quot;pending&quot;
 
 onAttachmentsOperationsChanged: (attachmentOperations: AttachmentOperation&lt;ENTITY_TYPE, ENTITY&gt;[]) =&gt; void
 
 onEntitySearchChange: (search?: string | undefined) =&gt; void
 
-searchEntityPlaceholder: string</code></pre>
+searchEntityPlaceholder: string
+
+/**
+ * Called only for rows whose `name` is empty, so it may fetch.
+ */
+useEntityName?: ((entity: AttachableEntity&lt;ENTITY_TYPE, ENTITY&gt;) =&gt; { status: &quot;error&quot; | &quot;loading&quot; | &quot;idle&quot; | &quot;success&quot; | &quot;pending&quot;; name?: string; })</code></pre>
           </div>
         </div>
     
@@ -1042,10 +1048,9 @@ import { MemoryRouter } from 'react-router';</code></pre>
         &lt;p&gt;Click “Save” to open the attachment confirmation modal.&lt;/p&gt;
         &lt;AttachmentConfirmationModal
           attachmentOperations={attachmentOperations}
-          getAttachmentMutationOptions={() =&gt; ({
-            mutationFn: () =&gt;
-              new Promise&lt;void&gt;((resolve) =&gt; setTimeout(resolve, 800)),
-          })}
+          applyAttachmentOperation={() =&gt;
+            new Promise&lt;void&gt;((resolve) =&gt; setTimeout(resolve, 800))
+          }
           resourceType=&quot;storage-account&quot;
           resourceName=&quot;my-storage-account&quot;
           redirectUrl=&quot;/&quot;
@@ -12961,7 +12966,10 @@ to submit.</div>
             </div>
             <pre><code>Component: src/lib/index.ts::InlineInput</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>changeMutation: UseMutationResult&lt;unknown, unknown, InlineInputForm, unknown&gt;
+            <pre><code>/**
+ * A react-query v3 or TanStack Query v5 `useMutation` result.
+ */
+changeMutation: MinimalMutationResult &amp; { mutate(variables: InlineInputForm, options?: { onSuccess?: (() =&gt; void) | undefined; onError?: (() =&gt; void) | undefined; } | undefined): void; }
 
 check?: ((value: string) =&gt; CheckResult)
 
@@ -26431,7 +26439,7 @@ For the placeholder inside the control, a contextual phrase is acceptable. Avoid
       </div>
     </div>
     <div class="meta" title="./stories/Hooks/useMutationsHandler.mdx">hooks-usemutationshandler--stories · ./stories/Hooks/useMutationsHandler.mdx</div>
-    <div># useMutationsHandler The `useMutationsHandler` hook is a powerful utility designed to man...</div>
+    <div># useMutationsHandler The `useMutationsHandler` hook handles the results of multiple mutat...</div>
   </div>
 
   <!-- Hidden toggles must be siblings BEFORE .panels -->
@@ -26445,7 +26453,7 @@ For the placeholder inside the control, a contextual phrase is acceptable. Avoid
           <div class="mdx-content">
             <pre><code># useMutationsHandler
 
-The `useMutationsHandler` hook is a powerful utility designed to manage and handle the results of multiple mutations using `react-query`.
+The `useMutationsHandler` hook handles the results of multiple mutations, from react-query v3 or TanStack Query v5.
 It provides a unified way to handle success and error states, display toast notifications,
 and manage side effects after mutation completions.
 
