@@ -1,6 +1,6 @@
 import { KeyboardEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
-import { UseMutationResult } from 'react-query';
+import { isMutationPending, MinimalMutationResult } from '../../mutation';
 import { spacing, Stack } from '../../spacing';
 import { fontFamily } from '../../style/theme';
 import { Input, InputProps } from '../inputv2/inputv2';
@@ -25,7 +25,13 @@ type ConfirmationModalRenderArgs = {
 
 export type InlineInputProps = {
   defaultValue?: string;
-  changeMutation: UseMutationResult<unknown, unknown, InlineInputForm, unknown>;
+  /** A react-query v3 or TanStack Query v5 `useMutation` result. */
+  changeMutation: MinimalMutationResult & {
+    mutate(
+      variables: InlineInputForm,
+      options?: { onSuccess?: () => void; onError?: () => void },
+    ): void;
+  };
   check?: (value: string) => CheckResult;
   confirmationModal?: (args: ConfirmationModalRenderArgs) => ReactNode;
   editTooltip?: string;
@@ -113,7 +119,7 @@ export const InlineInput = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const { showToast } = useToast();
 
-  const isLoading = changeMutation.isLoading;
+  const isLoading = isMutationPending(changeMutation);
   const validation = check
     ? check(pendingValue)
     : ({ hasError: false } as const);

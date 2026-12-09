@@ -1,5 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from 'react-query';
 import { getWrapper } from '../../testUtils';
 import { AttachmentProvider, AttachmentTable } from './AttachmentTable';
 import { AttachmentAction, AttachmentOperation } from './AttachmentTypes';
@@ -35,7 +37,13 @@ beforeAll(() => {
   });
 });
 
-const { Wrapper } = getWrapper();
+const { Wrapper: ThemeWrapper } = getWrapper();
+const queryClient = new QueryClient();
+const Wrapper = ({ children }: { children: ReactNode }) => (
+  <ThemeWrapper>
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  </ThemeWrapper>
+);
 
 const entities = [
   { name: 'User A', id: 'a', type: 'USER' },

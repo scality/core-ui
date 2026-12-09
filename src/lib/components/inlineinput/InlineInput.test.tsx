@@ -552,6 +552,31 @@ describe('InlineInput', () => {
       expect(trigger).toHaveAttribute('role', 'button');
     });
 
+    it('disables the trigger while a TanStack Query v5 mutation is pending', () => {
+      const pendingMutation = {
+        isPending: true,
+        isError: false,
+        isSuccess: false,
+        isIdle: false,
+        error: null,
+        mutate: jest.fn(),
+      };
+
+      render(
+        <InlineInput
+          id="test"
+          defaultValue="test"
+          changeMutation={pendingMutation}
+        />,
+        { wrapper: Wrapper },
+      );
+
+      expect(screen.getByLabelText(/edit/i)).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    });
+
     it('marks the trigger as aria-disabled while the confirmation modal is open', async () => {
       renderInlineInput(({ changeMutation }) => (
         <InlineInput
