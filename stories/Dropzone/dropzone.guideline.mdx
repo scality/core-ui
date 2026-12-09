@@ -1,0 +1,89 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+
+import * as Stories from './dropzone.stories';
+
+<Meta of={Stories} name="Guideline" />
+
+# Dropzone
+
+A drop area that takes files from the user, with a button for picking them instead.
+
+## When to use
+
+✅ The form needs a file it will read or upload: a certificate, a key, a configuration file.
+
+✅ The user is likely to have the file at hand on their desktop and to drag it in.
+
+## When not to use
+
+❌ The value is short text the user can paste, such as a token or a single line of
+configuration: use an `Input`.
+
+❌ The value is longer text the user may paste or type, such as a certificate copied from
+another tool: use a `TextArea`, or offer it next to the Dropzone.
+
+❌ The user edits JSON in place: use the `Editor`.
+
+## Style
+
+The zone is outlined by a dashed border that takes the selection colour while files are
+dragged over it. In a narrow container, the label, "or" and the button stack vertically
+instead of squeezing onto one line.
+
+<Canvas of={Stories.InANarrowContainer} />
+
+A refused file is named in critical text below the zone, with the reason it was refused: a
+type outside `accept`, too many files, or a file too large. The line is kept empty otherwise
+so the form does not shift when the message appears.
+
+## Usage
+
+**Do** set `multiple` explicitly, so a reader of the screen's code knows whether it takes one
+file or several.
+
+**Do** name the expected file in `labels.label` and keep `labels.buttonLabel` short: "Drag
+and drop the certificate here", then "Browse". Leave "or" out of the label: the zone places it
+between the two, on its own so the layout can stack.
+
+<Canvas of={Stories.ImportACertificate} />
+
+**Do** list the extensions next to the MIME type in `accept`. Browsers leave some files, such
+as `.pem`, without a type, and a MIME type alone rejects them.
+
+**Do** let the user paste files: a paste into the focused zone adds them like a drop.
+
+**Do** read the files from `onChange`. It receives the list the zone holds, after a drop, a
+pick or a removal. `onDrop` only sees the files of one drop.
+
+**Don't** use the zone to upload as soon as a file is dropped. It holds files until the form
+is submitted, and shows no progress.
+
+## Variations
+
+### `variant`
+
+- `inline`: the zone sits in a form row, with the label and the button on one line. Use it
+  in forms and modals.
+- `large`: the label, "OR" and the button are stacked and centred. Use it when providing files
+  is the main task of the page or step.
+
+<Canvas of={Stories.LargeSingleFile} />
+
+### `multiple`
+
+- `false`: one file. The zone shows its name and a button to remove it. A second drop is
+  ignored until the first file is removed.
+- `true`: several files. The zone lists them and turns its button into "Add more files".
+
+<Canvas of={Stories.InlineMultipleFiles} />
+
+## Open questions — needs design direction
+
+- Does the `large` variant have a use case? Every screen found uses `inline` with a single
+  file.
+
+## Playground
+
+<Canvas of={Stories.Playground} />
+
+<Controls of={Stories.Playground} />

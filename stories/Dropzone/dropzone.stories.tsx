@@ -1,12 +1,31 @@
 import React from 'react';
-import { Dropzone } from '../src/lib/components/dropzone/Dropzone';
-import { Wrapper } from './common';
+import { Dropzone } from '../../src/lib/components/dropzone/Dropzone';
+import { Wrapper } from '../common';
 export default {
   title: 'Components/Inputs/Dropzone',
   component: Dropzone,
   decorators: [
     (story) => <Wrapper style={{ minHeight: '10vh' }}>{story()}</Wrapper>,
   ],
+};
+
+export const Playground = {
+  args: {
+    variant: 'inline',
+    multiple: false,
+  },
+};
+
+export const ImportACertificate = {
+  args: {
+    variant: 'inline',
+    multiple: false,
+    accept: { 'application/x-pem-file': ['.pem', '.crt'] },
+    labels: {
+      label: 'Drag and drop the certificate here',
+      buttonLabel: 'Browse',
+    },
+  },
 };
 
 export const InlineSingleFile = {
