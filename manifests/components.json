@@ -12806,6 +12806,11 @@
           "id": "components-textbadge--long-label-wraps",
           "name": "Long Label Wraps",
           "snippet": "const LongLabelWraps = ({}) => {\n  return (\n    <Wrapper>\n      <Title>Long label wraps</Title>\n      <div style={{ width: '240px' }}>\n        <TextBadge\n          text=\"A very long badge label that wraps onto several lines\"\n          variant=\"infoSecondary\"\n        />\n      </div>\n    </Wrapper>\n  );\n};"
+        },
+        {
+          "id": "components-textbadge--in-column-container",
+          "name": "In Column Container",
+          "snippet": "const InColumnContainer = ({}) => {\n  return (\n    <Wrapper>\n      <Title>In a column container</Title>\n      <div style={{ width: '240px' }}>\n        <Stack direction=\"vertical\" gap=\"r8\">\n          <TextBadge text=\"Plain\" />\n          <TextBadge text=\"Healthy\" variant=\"statusHealthy\" />\n          <TextBadge\n            text=\"Removable\"\n            variant=\"infoSecondary\"\n            onRemove={() => alert('remove badge')}\n          />\n          <TextBadge\n            text=\"A very long badge label that wraps onto several lines\"\n            variant=\"infoSecondary\"\n          />\n        </Stack>\n      </div>\n    </Wrapper>\n  );\n};"
         }
       ],
       "import": "import { IconHelp, Stack, Text, TextBadge, Title, Wrapper } from '@scality/core-ui';",
@@ -12815,7 +12820,7 @@
           "name": "Guideline",
           "path": "./stories/TextBadge/textbadge.guideline.mdx",
           "title": "Components/TextBadge",
-          "content": "import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';\n\nimport * as Stories from './textbadge.stories.tsx';\n\n<Meta name=\"Guideline\" of={Stories} />\n\n# TextBadge\n\nA short label or count shown inline next to text: tags, counters, status labels.\n\n## Usage\n\nUse it when the value should stand apart from the surrounding text.\nTo tint running text by status, prefer `StatusText`.\n\n<Controls of={Stories.Playground} />\n\n## Spacing\n\nThe badge has no outer margin. The parent provides the spacing between a badge and its siblings.\n\n<Canvas of={Stories.Default} />\n\n### Migration\n\nWrap adjacent badges (or a badge next to a label) in a gapped parent, e.g. `<Stack gap=\"r8\">`.\n",
+          "content": "import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';\n\nimport * as Stories from './textbadge.stories.tsx';\n\n<Meta name=\"Guideline\" of={Stories} />\n\n# TextBadge\n\nA short label or count shown inline next to text: tags, counters, status labels.\n\n## Usage\n\nUse it when the value should stand apart from the surrounding text.\nTo tint running text by status, prefer `StatusText`.\n\n<Controls of={Stories.Playground} />\n\n## Spacing\n\nThe badge has no outer margin. The parent provides the spacing between a badge and its siblings.\n\n<Canvas of={Stories.Default} />\n\nIn column layouts, such as a vertical `Stack`, the badge sizes to its content instead of stretching to the container width.\n\n<Canvas of={Stories.InColumnContainer} />\n\n### Migration\n\nWrap adjacent badges (or a badge next to a label) in a gapped parent, e.g. `<Stack gap=\"r8\">`.\n",
           "summary": "# TextBadge A short label or count shown inline next to text: tags, counters, status label..."
         }
       }
@@ -12980,6 +12985,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5262
+    "durationMs": 5645
   }
 }

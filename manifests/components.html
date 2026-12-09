@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">404 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/404 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">34 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">405 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/405 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">34 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.3s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.6s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -22136,7 +22136,7 @@ EOF`}
       <div class="badges">
         <label for="c-65-components-textbadge-props" class="badge ok as-toggle">6 prop types</label>
         
-        <label for="c-65-components-textbadge-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-65-components-textbadge-stories" class="badge ok as-toggle">5 stories</label>
         <label for="c-65-components-textbadge-docs" class="badge ok as-toggle">1 doc</label>
         
       </div>
@@ -22318,6 +22318,37 @@ variant?: TextBadgeVariant = infoPrimary</code></pre>
 };</code></pre>
               
             </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">In Column Container</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const InColumnContainer = ({}) =&gt; {
+  return (
+    &lt;Wrapper&gt;
+      &lt;Title&gt;In a column container&lt;/Title&gt;
+      &lt;div style={{ width: &#39;240px&#39; }}&gt;
+        &lt;Stack direction=&quot;vertical&quot; gap=&quot;r8&quot;&gt;
+          &lt;TextBadge text=&quot;Plain&quot; /&gt;
+          &lt;TextBadge text=&quot;Healthy&quot; variant=&quot;statusHealthy&quot; /&gt;
+          &lt;TextBadge
+            text=&quot;Removable&quot;
+            variant=&quot;infoSecondary&quot;
+            onRemove={() =&gt; alert(&#39;remove badge&#39;)}
+          /&gt;
+          &lt;TextBadge
+            text=&quot;A very long badge label that wraps onto several lines&quot;
+            variant=&quot;infoSecondary&quot;
+          /&gt;
+        &lt;/Stack&gt;
+      &lt;/div&gt;
+    &lt;/Wrapper&gt;
+  );
+};</code></pre>
+              
+            </div>
         </div>
     
         <div class="panel panel-docs">
@@ -22352,6 +22383,10 @@ To tint running text by status, prefer `StatusText`.
 The badge has no outer margin. The parent provides the spacing between a badge and its siblings.
 
 &lt;Canvas of={Stories.Default} /&gt;
+
+In column layouts, such as a vertical `Stack`, the badge sizes to its content instead of stretching to the container width.
+
+&lt;Canvas of={Stories.InColumnContainer} /&gt;
 
 ### Migration
 
