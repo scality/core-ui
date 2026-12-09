@@ -56,6 +56,52 @@ describe('Dropzone', () => {
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
 
+  it('removes one file from a list and keeps the others', async () => {
+    const onChange = jest.fn();
+    const { container } = render(
+      <Dropzone variant="inline" multiple onChange={onChange} />,
+      { wrapper: Wrapper },
+    );
+
+    userEvent.upload(fileInput(container), [
+      textFile('first.txt'),
+      textFile('second.txt'),
+      textFile('third.txt'),
+    ]);
+    userEvent.click(
+      await screen.findByRole('button', { name: 'Remove second.txt' }),
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByText('second.txt')).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText('first.txt')).toBeInTheDocument();
+    expect(screen.getByText('third.txt')).toBeInTheDocument();
+    expect(onChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ name: 'first.txt' }),
+      expect.objectContaining({ name: 'third.txt' }),
+    ]);
+  });
+
+  it('keeps the file already held when a single-file zone receives another', async () => {
+    const onChange = jest.fn();
+    const { container } = render(
+      <Dropzone variant="inline" multiple={false} onChange={onChange} />,
+      { wrapper: Wrapper },
+    );
+
+    userEvent.upload(fileInput(container), textFile('first.txt'));
+    expect(await screen.findByText('first.txt')).toBeInTheDocument();
+    userEvent.upload(fileInput(container), textFile('second.txt'));
+
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(2));
+    expect(screen.getByText('first.txt')).toBeInTheDocument();
+    expect(screen.queryByText('second.txt')).not.toBeInTheDocument();
+    expect(onChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ name: 'first.txt' }),
+    ]);
+  });
+
   it('shows a requirements error for a file outside accept', async () => {
     const onChange = jest.fn();
     const { container } = render(
