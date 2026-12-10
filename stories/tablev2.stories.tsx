@@ -1095,3 +1095,161 @@ export const RevealTriggerInATightRow = {
     );
   },
 };
+
+const manyRows: Entry[] = Array.from({ length: 500 }, (_, index) => ({
+  id: index + 1,
+  firstName: `Firstname ${index + 1}`,
+  lastName: `Lastname ${index + 1}`,
+  age: 20 + (index % 40),
+  health: ['healthy', 'warning', 'critical'][index % 3],
+}));
+
+const RowsTable = ({
+  data,
+  visibleRows,
+  multiSelectable,
+}: {
+  data: Entry[];
+  visibleRows?: number;
+  multiSelectable?: boolean;
+}) => (
+  <Table
+    status="success"
+    columns={columns}
+    data={data}
+    defaultSortingKey={'health'}
+    getRowId={getRowId}
+    visibleRows={visibleRows}
+  >
+    {multiSelectable ? (
+      <Table.MultiSelectableContent
+        rowHeight="h40"
+        separationLineVariant="backgroundLevel3"
+      />
+    ) : (
+      <Table.SingleSelectableContent
+        rowHeight="h40"
+        separationLineVariant="backgroundLevel3"
+      />
+    )}
+  </Table>
+);
+
+const AfterTheTable = () => (
+  <Box padding="1rem">Content rendered after the table.</Box>
+);
+
+export const SizedByItsRows = {
+  render: () => {
+    return (
+      <>
+        <Title>A plain div, which resolves no height</Title>
+        <div>
+          <RowsTable data={data} />
+          <AfterTheTable />
+        </div>
+
+        <Title>A plain div, multi-selectable content</Title>
+        <div>
+          <RowsTable data={data} multiSelectable />
+          <AfterTheTable />
+        </div>
+
+        <Title>Same, with 500 rows: ten are shown and the body scrolls</Title>
+        <div>
+          <RowsTable data={manyRows} />
+          <AfterTheTable />
+        </div>
+
+        <Title>
+          A failed request keeps its rows loaded: the body is as tall as the
+          message, not as tall as the rows behind it
+        </Title>
+        <div>
+          <Table
+            columns={columns}
+            data={manyRows}
+            defaultSortingKey={'health'}
+            getRowId={getRowId}
+            error={new Error('Request failed')}
+            entityName={{ en: { singular: 'user', plural: 'users' } }}
+          >
+            <Table.SingleSelectableContent
+              rowHeight="h40"
+              separationLineVariant="backgroundLevel3"
+            />
+          </Table>
+          <AfterTheTable />
+        </div>
+
+        <Title>A container 400px tall: the table fills it</Title>
+        <div
+          style={{ height: '400px', display: 'flex', flexDirection: 'column' }}
+        >
+          <div style={{ flex: 1, minHeight: 0 }}>
+            <RowsTable data={manyRows} />
+          </div>
+          <AfterTheTable />
+        </div>
+      </>
+    );
+  },
+};
+
+export const VisibleRows = {
+  render: () => {
+    return (
+      <>
+        <Title>visibleRows=3 of 500, in a div that resolves no height</Title>
+        <div>
+          <RowsTable data={manyRows} visibleRows={3} />
+          <AfterTheTable />
+        </div>
+
+        <Title>visibleRows=3 of 500, in a container 400px tall</Title>
+        <div
+          style={{ height: '400px', display: 'flex', flexDirection: 'column' }}
+        >
+          <div style={{ flex: 1, minHeight: 0 }}>
+            <RowsTable data={manyRows} visibleRows={3} />
+          </div>
+          <AfterTheTable />
+        </div>
+
+        <Title>visibleRows=data.length shows the whole table</Title>
+        <div>
+          <RowsTable data={data} visibleRows={data.length} />
+          <AfterTheTable />
+        </div>
+      </>
+    );
+  },
+};
+
+export const InAModal = {
+  render: () => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+      <>
+        <Title>A modal sizes itself around its content</Title>
+        <Button
+          variant="secondary"
+          label="Open the modal"
+          onClick={() => setIsOpen(true)}
+        />
+        <Modal
+          isOpen={isOpen}
+          close={() => setIsOpen(false)}
+          title="Users"
+          wide
+          actions={{
+            confirm: { label: 'Close', onClick: () => setIsOpen(false) },
+          }}
+        >
+          <RowsTable data={data} />
+        </Modal>
+      </>
+    );
+  },
+};

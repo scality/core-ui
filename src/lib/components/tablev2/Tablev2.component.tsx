@@ -176,6 +176,21 @@ type TableBaseProps<
    * container).
    */
   scrollFade?: boolean;
+  /**
+   * How many rows to show. An explicit request, so a container that resolves a
+   * height does not overrule it; `data.length` asks for the whole table. The
+   * body scrolls past this many rows.
+   *
+   * Two limits still apply. The table never grows past its container, so a
+   * container shorter than the rows asked for wins and the body scrolls; and
+   * the count is capped by how many rows there are to show, searching included,
+   * so no empty strip opens under the last one. A count below one shows one.
+   *
+   * Left unset, the table fills a container that resolves a height and falls
+   * back to ten rows in one that does not. Every row asked for is mounted, so
+   * a large number costs what it says.
+   */
+  visibleRows?: number;
   //To call it from the Cell renderer to update the original data
 } & UpdateTableData<DATA_ROW>;
 
@@ -192,6 +207,7 @@ type TableContextType<
   ) => TableBodyProps;
   rowHeight: TableHeightKeyType;
   setRowHeight: (rowHeight: TableHeightKeyType) => void;
+  visibleRows?: number;
   selectedRowIds: Record<string, boolean>;
   sortBy: SortingRule<DATA_ROW>[];
   selectedFlatRows: Row<DATA_ROW>[];
@@ -308,6 +324,7 @@ function Table<
   entityName,
   revealDroppedColumns = false,
   scrollFade = true,
+  visibleRows,
 }: TableProps<DATA_ROW>) {
   useEffect(() => {
     if (status !== undefined && !isTableStatus(status)) {
@@ -580,6 +597,7 @@ function Table<
     hasScrollbar,
     droppedColumnIds,
     scrollFade,
+    visibleRows,
   };
   return (
     <TableContext.Provider
@@ -587,6 +605,7 @@ function Table<
       value={contextValue}
     >
       <TableWrapper
+        $hasExplicitRowCount={visibleRows !== undefined}
         role="grid"
         className="table"
         ref={hasResponsiveColumns ? responsiveRef : undefined}
