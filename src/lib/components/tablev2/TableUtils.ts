@@ -141,6 +141,46 @@ export const tableRowHeight = {
   h64: '4.572', //3 line
 };
 
+/**
+ * Rows shown when neither a container height nor `visibleRows` sizes the table.
+ * Capped because an uncapped body is as tall as its data, and react-window
+ * mounts every row that fits.
+ */
+export const DEFAULT_VISIBLE_ROWS = 10;
+
+/**
+ * Shared by the wrapper's `height: auto` switch and the row-count resolver, so
+ * they cannot disagree. Not `!== undefined`: `calc(NaN * 1rem)` is valid CSS
+ * that computes to 0, with no declaration dropped.
+ */
+export const isExplicitRowCount = (
+  visibleRows?: number,
+): visibleRows is number => Number.isFinite(visibleRows);
+
+/**
+ * Rows the body is sized for. A view other than `rows` has the stand-in message
+ * in their place, and it is one row tall.
+ */
+export const resolveShownRowCount = ({
+  view,
+  rowCount,
+  visibleRows,
+}: {
+  view: TableView;
+  /** Rows left once search and filters apply. */
+  rowCount: number;
+  visibleRows?: number;
+}): number => {
+  if (view !== 'rows') {
+    return 1;
+  }
+  const cap = isExplicitRowCount(visibleRows)
+    ? visibleRows
+    : DEFAULT_VISIBLE_ROWS;
+
+  return Math.max(1, Math.min(rowCount, cap));
+};
+
 type TableMessagesType = 'error' | 'loading' | 'idle' | 'noResult';
 
 export const translatedMessages = (

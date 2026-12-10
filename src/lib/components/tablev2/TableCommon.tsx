@@ -19,6 +19,7 @@ import {
 } from 'react-window';
 import {
   convertRemToPixels,
+  resolveShownRowCount,
   TableHeightKeyType,
   TableLocalType,
   tableRowHeight,
@@ -279,6 +280,24 @@ export const TruncatableHeaderLabel = ({
       </Tooltip>
     </HeaderLabelFrame>
   );
+};
+
+/**
+ * Own height, because a percentage against an `auto` parent resolves to `auto`
+ * and the virtualised list adds no content height: the body would measure 0 and
+ * mount no row.
+ */
+export const useTableBodyHeight = (rowHeight: TableHeightKeyType): string => {
+  const { rows, view, visibleRows } = useTableContext();
+  const shownRows = resolveShownRowCount({
+    view,
+    rowCount: rows.length,
+    visibleRows,
+  });
+
+  // 2px: 1px VirtualizedList takes off the measured height, and 1px for the
+  // browser resolving rem in layout units where convertRemToPixels uses a double.
+  return `calc(${shownRows} * ${tableRowHeight[rowHeight]}rem + 2px)`;
 };
 
 export const useTableScrollbar = () => {

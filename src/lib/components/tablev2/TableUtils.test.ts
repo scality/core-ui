@@ -1,6 +1,9 @@
 import {
   compareHealth,
+  DEFAULT_VISIBLE_ROWS,
+  isExplicitRowCount,
   resolveLegacyTableView,
+  resolveShownRowCount,
   resolveTableView,
 } from './TableUtils';
 it('should return 0 for the equal status', () => {
@@ -123,5 +126,53 @@ describe('resolveLegacyTableView', () => {
         visibleRowCount,
       }),
     ).toBe(view);
+  });
+});
+
+describe('isExplicitRowCount', () => {
+  it.each([
+    ['a count', 3, true],
+    ['zero', 0, true],
+    ['nothing', undefined, false],
+    ['NaN', Number.NaN, false],
+    ['Infinity', Number.POSITIVE_INFINITY, false],
+  ])('sizes on %s', (_name, visibleRows, expected) => {
+    expect(isExplicitRowCount(visibleRows)).toBe(expected);
+  });
+});
+
+describe('resolveShownRowCount', () => {
+  it.each([
+    ['no visibleRows: the default cap', 500, undefined, DEFAULT_VISIBLE_ROWS],
+    ['fewer rows than the cap: every row', 3, undefined, 3],
+    ['visibleRows under the data: that many', 500, 3, 3],
+    ['visibleRows over the data: the data', 4, 50, 4],
+    ['visibleRows of zero: one row', 500, 0, 1],
+    ['a negative visibleRows: one row', 500, -5, 1],
+    ['NaN: the default cap', 500, Number.NaN, DEFAULT_VISIBLE_ROWS],
+    [
+      'Infinity: the default cap',
+      500,
+      Number.POSITIVE_INFINITY,
+      DEFAULT_VISIBLE_ROWS,
+    ],
+    ['no rows at all: one row', 0, undefined, 1],
+  ])('shows %s', (_name, rowCount, visibleRows, expected) => {
+    expect(resolveShownRowCount({ view: 'rows', rowCount, visibleRows })).toBe(
+      expected,
+    );
+  });
+
+  // The rows stay loaded behind an error or a reload, but the stand-in message
+  // is what the body holds, and it is one row tall.
+  it.each([
+    'idle',
+    'loader',
+    'error',
+    'empty',
+  ] as const)('sizes the %s view as one row however many rows are loaded', (view) => {
+    expect(resolveShownRowCount({ view, rowCount: 500, visibleRows: 50 })).toBe(
+      1,
+    );
   });
 });
