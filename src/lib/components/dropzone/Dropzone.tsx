@@ -5,9 +5,10 @@ import {
   FileRejection,
   useDropzone,
 } from 'react-dropzone';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { spacing, Stack, Wrap } from '../../spacing';
 
+import { Box } from '../box/Box';
 import { Button } from '../buttonv2/Buttonv2.component';
 import { Icon } from '../icon/Icon.component';
 import { Text } from '../text/Text.component';
@@ -25,6 +26,26 @@ const DropzoneContainer = styled.div<{
   box-sizing: border-box;
   display: flex;
   ${(props) => (props.$variant === 'large' ? `text-align: center;` : ``)}
+`;
+
+/** Width the default inline line needs: icon, label, "or" and button side by side, 29.3rem. */
+const INLINE_STACKS_BELOW = '30rem';
+
+const ContentStack = styled(Stack)<{ $stacksWhenNarrow: boolean }>`
+  ${(props) =>
+    props.$stacksWhenNarrow &&
+    css`
+      flex-wrap: wrap;
+
+      @container responsive (max-width: ${INLINE_STACKS_BELOW}) {
+        /* The doubled class outranks the row Stack lays out from its own prop. */
+        && {
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+        }
+      }
+    `}
 `;
 
 const FileList = styled.div`
@@ -79,9 +100,10 @@ export function Dropzone({
   ...dropzoneOptions
 }: DropzoneOptions & {
   /**
-   * `inline` puts the texts and the button on one line, wrapping when narrow, for
-   * a form row. `large` stacks and centres them, for a page or step whose main
-   * task is providing files.
+   * `inline` puts the texts and the button on one line for a form row, and
+   * stacks them centred once the zone is too narrow to hold that line. `large`
+   * stacks and centres them at every width, for a page or step whose main task
+   * is providing files.
    */
   variant: 'inline' | 'large';
   /**
@@ -144,7 +166,8 @@ export function Dropzone({
         $variant={variant}
       >
         <input {...getInputProps()} />
-        <div style={{ flex: '1' }}>
+        {/* Declares the `responsive` container that ContentStack's width query reads. */}
+        <Box container flex="1">
           {!multiple && acceptedFiles.length === 1 ? (
             <FileListItem>
               <Text>{acceptedFiles[0].name}</Text>
@@ -187,10 +210,10 @@ export function Dropzone({
               </FileList>
             </Stack>
           ) : (
-            <Stack
+            <ContentStack
               direction={variant === 'large' ? 'vertical' : 'horizontal'}
               gap={'f16'}
-              style={variant === 'inline' ? { flexWrap: 'wrap' } : undefined}
+              $stacksWhenNarrow={variant === 'inline'}
             >
               <Text>
                 <Icon name="Upload" size="3x" />
@@ -206,9 +229,9 @@ export function Dropzone({
                 type="button"
                 onClick={onClick}
               />
-            </Stack>
+            </ContentStack>
           )}
-        </div>
+        </Box>
       </DropzoneContainer>
       <Text variant="Smaller" isEmphazed color="statusCritical">
         {fileRejections.length > 0 ? (
