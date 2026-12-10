@@ -7,7 +7,7 @@ import {
 import userEvent from '@testing-library/user-event';
 import React, { useState, useRef } from 'react';
 import { Option, Select, SelectRef } from '../selectv2/Selectv2.component';
-import { GroupTypeBase, OptionTypeBase } from 'react-select';
+import type { GroupBase } from 'react-select';
 
 const render = (args) => {
   return testingRender(args);
@@ -60,13 +60,11 @@ describe('SelectV2', () => {
   const selectors = {
     option: (name: string | RegExp) => screen.getByRole('option', { name }),
     options: () => screen.queryAllByRole('option'),
-    select: (withSearch?: boolean, name?: string) => {
-      if (withSearch) {
-        return screen.getByRole('combobox', { name });
-      }
-      return screen.getByRole('listbox', { name });
-    },
-    input: () => screen.getByRole('textbox'),
+    select: () => screen.getByRole('combobox'),
+    control: () =>
+      screen
+        .getByRole('combobox')
+        .closest('.sc-select__control') as HTMLElement,
     noOptions: () => screen.getByText(/No options/i),
     highlightedText: () => screen.getByRole('mark'),
   };
@@ -89,13 +87,13 @@ describe('SelectV2', () => {
     expect(options).toHaveLength(0);
 
     // should open on click
-    await act(() => userEvent.click(select));
+    await act(() => userEvent.click(selectors.control()));
     simpleOptions.forEach((opt) => {
       const option = selectors.option(opt.props.label);
       expect(option).toBeInTheDocument();
     });
 
-    await act(() => userEvent.click(select));
+    await act(() => userEvent.click(selectors.control()));
     options = selectors.options();
     expect(options).toHaveLength(0);
   });
@@ -145,9 +143,7 @@ describe('SelectV2', () => {
     userEvent.tab();
     const select = selectors.select();
     expect(select).not.toHaveFocus();
-    // use input instead of select because select will still trigger the open/close action
-    // despite select container not being clickable and input being disabled
-    const input = selectors.input();
+    const input = selectors.select();
     await act(() => userEvent.click(input));
     const options = selectors.options();
     expect(options).toHaveLength(0);
@@ -169,9 +165,9 @@ describe('SelectV2', () => {
   it('should filter and highlight on search', async () => {
     render(<SelectWrapper>{optionsWithScrollSearchBar} </SelectWrapper>);
     await waitFor(() => screen.queryAllByRole('img', { hidden: true }));
-    const select = selectors.select(true);
+    const select = selectors.select();
     await act(() => userEvent.click(select));
-    const input = selectors.input();
+    const input = selectors.select();
 
     userEvent.type(input, '2');
     const options = selectors.options();
@@ -183,13 +179,13 @@ describe('SelectV2', () => {
   it('should unfocus the search input when the select is closed', async () => {
     render(<SelectWrapper>{optionsWithScrollSearchBar} </SelectWrapper>);
     await waitFor(() => screen.queryAllByRole('img', { hidden: true }));
-    const select = selectors.select(true);
+    const select = selectors.select();
     await act(() => userEvent.click(select));
-    let input = selectors.input();
+    let input = selectors.select();
     expect(input).toHaveFocus();
     const option = selectors.option(/Item 1/);
     await act(() => userEvent.click(option));
-    input = selectors.input();
+    input = selectors.select();
     expect(input).not.toHaveFocus();
   });
 
@@ -198,9 +194,9 @@ describe('SelectV2', () => {
       <SelectWrapper value="1">{optionsWithScrollSearchBar}</SelectWrapper>,
     );
     expect(screen.getByText(/Item 1/)).toBeVisible();
-    const select = selectors.select(true);
+    const select = selectors.select();
     await act(() => userEvent.click(select));
-    const input = selectors.input();
+    const input = selectors.select();
     userEvent.type(input, '2');
     expect(screen.queryByText(/Item 1/)).not.toBeInTheDocument();
     const options = selectors.options();
@@ -210,13 +206,12 @@ describe('SelectV2', () => {
   it('should select/unselect option with keyboard', async () => {
     render(<SelectWrapper />);
     await waitFor(() => screen.queryAllByRole('img', { hidden: true }));
-    const select = selectors.select();
     userEvent.tab();
     act(() => userEvent.keyboard('{ArrowDown}'));
 
     // should select first option
     await act(() => userEvent.keyboard('{Enter}'));
-    expect(select).toHaveTextContent('Item 0');
+    expect(selectors.control()).toHaveTextContent('Item 0');
 
     // should select second option
     userEvent.tab();
@@ -224,7 +219,7 @@ describe('SelectV2', () => {
     await act(() => userEvent.keyboard('{ArrowDown}'));
 
     await act(() => userEvent.keyboard('{Enter}'));
-    expect(select).toHaveTextContent('Item 1');
+    expect(selectors.control()).toHaveTextContent('Item 1');
   });
 
   it('should not trigger implicit form submission when Enter is pressed on a closed Select', async () => {
@@ -253,14 +248,14 @@ describe('SelectV2', () => {
     );
     await waitFor(() => screen.queryAllByRole('img', { hidden: true }));
 
-    const select = selectors.select(true);
+    const select = selectors.select();
     await act(() => userEvent.click(select));
-    const input = selectors.input();
+    const input = selectors.select();
     await act(() => userEvent.type(input, 'Item 9'));
     await act(() => userEvent.keyboard('{Enter}'));
 
     // Enter still selects the highlighted option, it just doesn't submit the form
-    expect(select).toHaveTextContent('Item 9');
+    expect(selectors.control()).toHaveTextContent('Item 9');
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -274,7 +269,7 @@ describe('SelectV2', () => {
         {optionsWithScrollSearchBar}
       </SelectWrapper>,
     );
-    const select = selectors.select(true);
+    const select = selectors.select();
     await act(() => userEvent.click(select));
     const option = selectors.option(/Item 9/);
     expect(screen.queryByRole('option', { name: /Item 1/i })).toBeNull();
@@ -285,8 +280,7 @@ describe('SelectV2', () => {
     render(<SelectReset>{simpleOptions}</SelectReset>);
     const button = screen.getByText(/reset/);
     await act(() => userEvent.click(button));
-    const select = selectors.select();
-    expect(select).toHaveTextContent('Select...');
+    expect(selectors.control()).toHaveTextContent('Select...');
   });
 
   it('should not be possible to select an option if it is disabled', async () => {
@@ -357,12 +351,7 @@ describe('SelectV2', () => {
 
     render(<MyWrapper />);
 
-    // If you only have one select, you can use the role, otherwise, you should use the label
-    // screen.getByLabelText(/select account/i)
-    // In a normal select, we should have a label span attach to it.
-    // It's not our case here, so it makes thing difficult to select the right select
-    // I workaround this by using setting the aria-label to the select container (cf: test below)
-    const singleSelect = screen.getByRole('listbox');
+    const singleSelect = screen.getByRole('combobox');
     await act(() => userEvent.click(singleSelect));
 
     await act(() =>
@@ -370,7 +359,7 @@ describe('SelectV2', () => {
     );
   });
 
-  it('should be testable if we have several select', async () => {
+  it('tells several selects apart by their labels', async () => {
     const MyWrapperWith2Select = () => {
       const [value, setValue] = useState('');
       const [value2, setValue2] = useState('');
@@ -392,6 +381,7 @@ describe('SelectV2', () => {
       ];
       return (
         <div>
+          <label htmlFor="select-account">Account</label>
           <Select
             id="select-account"
             value={value}
@@ -407,6 +397,7 @@ describe('SelectV2', () => {
               </Select.Option>
             ))}
           </Select>
+          <label htmlFor="select-user">User</label>
           <Select
             id="select-user"
             value={value2}
@@ -428,20 +419,24 @@ describe('SelectV2', () => {
 
     render(<MyWrapperWith2Select />);
 
-    await act(() => userEvent.click(screen.getByLabelText(/select account/i)));
+    await act(() =>
+      userEvent.click(screen.getByRole('combobox', { name: 'Account' })),
+    );
 
     await act(() =>
       userEvent.click(screen.getByRole('option', { name: /account 1/i })),
     );
 
-    await act(() => userEvent.click(screen.getByLabelText(/select user/i)));
+    await act(() =>
+      userEvent.click(screen.getByRole('combobox', { name: 'User' })),
+    );
 
     await act(() =>
       userEvent.click(screen.getByRole('option', { name: /user 1/i })),
     );
   });
 
-  it('should be testable even if we have several select with the same value, the placeholder should be different', async () => {
+  it('tells apart several selects offering the same options by their labels', async () => {
     const MyWrapperWith2Select = () => {
       const [value, setValue] = useState('');
       const [value2, setValue2] = useState('');
@@ -463,6 +458,7 @@ describe('SelectV2', () => {
       ];
       return (
         <div style={{ display: 'flex' }}>
+          <label htmlFor="select-account">Account</label>
           <Select
             id="select-account"
             value={value}
@@ -478,6 +474,7 @@ describe('SelectV2', () => {
               </Select.Option>
             ))}
           </Select>
+          <label htmlFor="select-account2">Second account</label>
           <Select
             id="select-account2"
             value={value2}
@@ -499,18 +496,15 @@ describe('SelectV2', () => {
 
     render(<MyWrapperWith2Select />);
 
-    await act(() => userEvent.click(screen.getByLabelText(/select account/i)));
     await act(() =>
-      userEvent.click(screen.getByLabelText(/Select Second Account/i)),
+      userEvent.click(screen.getByRole('combobox', { name: 'Account' })),
+    );
+    await act(() =>
+      userEvent.click(screen.getByRole('combobox', { name: 'Second account' })),
     );
 
     /**
      * This is possible because only 1 select can be open at a time
-     * If for some reason, you have multiple select open at the same time, you can select the select by its label
-     * and check the option from it parent like this :
-     * const select = screen.getByLabelText(/select account/i);
-     * const selectContainer = select?.parentElement?.parentElement;
-     * const option = within(selectContainer).getByRole('option', { name: /account 1/i });
      */
     await act(() =>
       userEvent.click(screen.getByRole('option', { name: /account 1/i })),
@@ -521,9 +515,7 @@ describe('SelectV2', () => {
     it('should expose focus method via ref', async () => {
       const RefTestComponent = () => {
         const selectRef =
-          useRef<
-            SelectRef<OptionTypeBase, boolean, GroupTypeBase<OptionTypeBase>>
-          >(null);
+          useRef<SelectRef<unknown, boolean, GroupBase<unknown>>>(null);
         const [value, setValue] = useState<string>('');
 
         return (
@@ -543,20 +535,18 @@ describe('SelectV2', () => {
       };
 
       render(<RefTestComponent />);
-      expect(selectors.input()).not.toHaveFocus();
+      expect(selectors.select()).not.toHaveFocus();
 
       await act(() =>
         userEvent.click(screen.getByRole('button', { name: /Focus/i })),
       );
-      expect(selectors.input()).toHaveFocus();
+      expect(selectors.select()).toHaveFocus();
     });
 
     it('should expose openMenu and closeMenu methods via ref', async () => {
       const RefTestComponent = () => {
         const selectRef =
-          useRef<
-            SelectRef<OptionTypeBase, boolean, GroupTypeBase<OptionTypeBase>>
-          >(null);
+          useRef<SelectRef<unknown, boolean, GroupBase<unknown>>>(null);
         const [value, setValue] = useState<string>('');
 
         return (
@@ -604,26 +594,14 @@ describe('SelectV2', () => {
       const RefTestComponent = () => {
         const [value, setValue] = useState('');
         const selectRef =
-          useRef<
-            SelectRef<OptionTypeBase, boolean, GroupTypeBase<OptionTypeBase>>
-          >(null);
+          useRef<SelectRef<unknown, boolean, GroupBase<unknown>>>(null);
 
         return (
           <div>
-            <button
-              onClick={() => {
-                selectRef.current?.setValue('0');
-                setValue('0');
-              }}
-            >
+            <button onClick={() => selectRef.current?.setValue('0')}>
               Set Value
             </button>
-            <button
-              onClick={() => {
-                selectRef.current?.clearValue();
-                setValue('');
-              }}
-            >
+            <button onClick={() => selectRef.current?.clearValue()}>
               Clear
             </button>
             <Select
@@ -644,29 +622,26 @@ describe('SelectV2', () => {
 
       render(<RefTestComponent />);
 
-      let select;
-      await act(() => {
-        select = selectors.select();
-      });
-      expect(select).toHaveTextContent('Select with ref');
+      await waitFor(() => screen.queryAllByRole('img', { hidden: true }));
+      expect(selectors.control()).toHaveTextContent('Select with ref');
 
       await act(() =>
         userEvent.click(screen.getByRole('button', { name: /Set Value/i })),
       );
-      expect(select).toHaveTextContent('Item 0');
+      expect(handleChange).toHaveBeenLastCalledWith('0');
+      expect(selectors.control()).toHaveTextContent('Item 0');
 
       await act(() =>
         userEvent.click(screen.getByRole('button', { name: /Clear/i })),
       );
-      expect(select).toHaveTextContent('Select with ref');
+      expect(handleChange).toHaveBeenLastCalledWith('');
+      expect(selectors.control()).toHaveTextContent('Select with ref');
     });
 
     it('should expose blur method via ref', async () => {
       const RefTestComponent = () => {
         const selectRef =
-          useRef<
-            SelectRef<OptionTypeBase, boolean, GroupTypeBase<OptionTypeBase>>
-          >(null);
+          useRef<SelectRef<unknown, boolean, GroupBase<unknown>>>(null);
         const [value, setValue] = useState<string>('');
 
         return (
@@ -691,12 +666,12 @@ describe('SelectV2', () => {
       await act(() =>
         userEvent.click(screen.getByRole('button', { name: /Focus/i })),
       );
-      expect(selectors.input()).toHaveFocus();
+      expect(selectors.select()).toHaveFocus();
 
       await act(() =>
         userEvent.click(screen.getByRole('button', { name: /Blur/i })),
       );
-      expect(selectors.input()).not.toHaveFocus();
+      expect(selectors.select()).not.toHaveFocus();
     });
   });
   describe('option groups', () => {
@@ -718,12 +693,9 @@ describe('SelectV2', () => {
       );
     };
 
-    // Past NOPT_SEARCH options the trigger becomes a combobox rather than a
-    // listbox, and the virtualised case is deliberately over that threshold.
     const openMenu = async () => {
       await waitFor(() => screen.queryAllByRole('img', { hidden: true }));
-      const trigger =
-        screen.queryByRole('listbox') ?? screen.getByRole('combobox');
+      const trigger = screen.getByRole('combobox');
       await act(() => userEvent.click(trigger));
     };
 
@@ -806,7 +778,7 @@ describe('SelectV2', () => {
       act(() => userEvent.keyboard('{ArrowDown}'));
       await act(() => userEvent.keyboard('{Enter}'));
 
-      expect(selectors.select()).toHaveTextContent('Paris');
+      expect(selectors.control()).toHaveTextContent('Paris');
     });
 
     it('gives every option its own row once the menu virtualises', async () => {
