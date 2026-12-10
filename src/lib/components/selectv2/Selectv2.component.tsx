@@ -11,6 +11,8 @@ import {
   useImperativeHandle,
   ReactNode,
   Ref,
+  type FocusEventHandler,
+  type KeyboardEvent,
   useMemo,
   useCallback,
   useId,
@@ -18,9 +20,10 @@ import {
 import { ScrollbarWrapper, Tooltip } from '../../index';
 import {
   components,
-  GroupTypeBase,
-  OptionTypeBase,
-  ValueContainerProps,
+  type GroupBase,
+  type OnChangeValue,
+  type SelectInstance,
+  type ValueContainerProps,
 } from 'react-select';
 import { Icon } from '../icon/Icon.component';
 import { SelectStyle } from './SelectStyle';
@@ -30,7 +33,6 @@ import { spacing } from '../../spacing';
 import { convertSizeToRem } from '../inputv2/inputv2';
 import { useFieldContext } from '../form/Form.component';
 import { ConstrainedText } from '../constrainedtext/Constrainedtext.component';
-import ReactSelect from 'react-select/src/Select';
 
 // more than NOPT_SEARCH options enable search
 const NOPT_SEARCH = 8;
@@ -60,7 +62,10 @@ function useOptions() {
     throw new Error(
       'useOptions cannot be rendered outside the Select component',
     );
-  return Object.values(optionContext.options);
+  return useMemo(
+    () => Object.values(optionContext.options),
+    [optionContext.options],
+  );
 }
 
 export function Option({
@@ -205,9 +210,7 @@ const InternalOption = (width, isDefaultVariant) => (props) => {
     // remove onMouseMove & onMouseOver so that options are not focused on hover
     onMouseMove: undefined,
     onMouseOver: undefined,
-    role: 'option',
     'aria-disabled': props.isDisabled,
-    'aria-selected': props.isSelected,
     // role="group" has to contain the options it heads, which the flattened
     // rows below rule out -- so each option names its heading instead.
     'aria-describedby': props.data.groupLabel
@@ -383,25 +386,27 @@ const MenuList = (props) => {
     return (
       <>
         {descriptions}
-        {/* @ts-ignore */}
-        <List
-          ref={listRef}
-          className="sc-select__menu-list"
-          height={optionHeight * itemsPerScrollWindow + optionHeight / 2}
-          itemCount={rows.length}
-          itemSize={optionHeight}
-          initialScrollOffset={initialOffset}
-          // css prop willChange used by react-window causes display issues with tooltip
-          style={{ willChange: undefined }}
-        >
-          {({ index, style }) => {
-            return (
-              <div className="react-window-option" style={style}>
-                {rows[index]}
-              </div>
-            );
-          }}
-        </List>
+        <div {...props.innerProps}>
+          {/* @ts-ignore */}
+          <List
+            ref={listRef}
+            className="sc-select__menu-list"
+            height={optionHeight * itemsPerScrollWindow + optionHeight / 2}
+            itemCount={rows.length}
+            itemSize={optionHeight}
+            initialScrollOffset={initialOffset}
+            // css prop willChange used by react-window causes display issues with tooltip
+            style={{ willChange: undefined }}
+          >
+            {({ index, style }) => {
+              return (
+                <div className="react-window-option" style={style}>
+                  {rows[index]}
+                </div>
+              );
+            }}
+          </List>
+        </div>
       </>
     );
   }
@@ -415,38 +420,30 @@ const MenuList = (props) => {
 };
 
 const ValueContainer = <
-  OptionType extends OptionTypeBase,
+  OptionType,
   IsMulti extends boolean,
-  GroupType extends GroupTypeBase<OptionType>,
+  GroupType extends GroupBase<OptionType>,
 >({
   children,
   ...props
 }: ValueContainerProps<OptionType, IsMulti, GroupType>) => {
+  // @ts-expect-error
   const selectedOption = props.selectProps.selectedOption;
   const icon = selectedOption ? selectedOption.icon : null;
-  const ariaProps = {
-    innerProps: {
-      disabled: true,
-      role: props.selectProps.isSearchable ? 'combobox' : 'listbox',
-      'aria-expanded': props.selectProps.menuIsOpen,
-      'aria-autocomplete': 'list',
-      'aria-label': props.selectProps.placeholder,
-    },
-  };
 
   return (
-    <components.ValueContainer {...props} {...ariaProps}>
+    <components.ValueContainer {...props}>
       {icon ? <div className="value-container-icon">{icon}</div> : null}
-      <div>{children}</div>
+      <div className="value-container-content">{children}</div>
     </components.ValueContainer>
   );
 };
 export interface SelectRef<
-  OptionType extends OptionTypeBase,
+  OptionType,
   IsMulti extends boolean,
-  GroupType extends GroupTypeBase<OptionType>,
+  GroupType extends GroupBase<OptionType>,
 > {
-  select: ReactSelect<OptionType, IsMulti, GroupType> | null;
+  select: SelectInstance<OptionType, IsMulti, GroupType> | null;
   focus: () => void;
   blur: () => void;
   openMenu: () => void;
@@ -529,9 +526,9 @@ const groupHeadingId = (prefix: string, index: number) =>
   `${prefix}-group-${index}`;
 
 type SelectComponentType<
-  OptionType extends OptionTypeBase,
+  OptionType,
   IsMulti extends boolean,
-  GroupType extends GroupTypeBase<OptionType>,
+  GroupType extends GroupBase<OptionType>,
 > = ForwardRefExoticComponent<
   SelectProps & RefAttributes<SelectRef<OptionType, IsMulti, GroupType>>
 > & {
@@ -548,9 +545,9 @@ const OptionContext = createContext<{
 const GroupContext = createContext<{ label: string } | null>(null);
 
 function SelectBox<
-  OptionType extends OptionTypeBase,
+  OptionType,
   IsMulti extends boolean,
-  GroupType extends GroupTypeBase<OptionType>,
+  GroupType extends GroupBase<OptionType>,
 >({
   placeholder = 'Select...',
   disabled = false,
@@ -563,6 +560,8 @@ function SelectBox<
   selectRef,
   fluid,
   itemsPerScrollWindow = 7,
+  onBlur,
+  onFocus,
   ...rest
 }: SelectProps & {
   selectRef?: Ref<SelectRef<OptionType, IsMulti, GroupType>>;
@@ -575,16 +574,12 @@ function SelectBox<
   const [customPlaceholder, setPlaceholder] = useState(placeholder);
   const isDefaultVariant = variant === 'default';
   const [isMenuBottom, setIsMenuBottom] = useState(true);
-  const internalSelectRef = useRef<
-    ReactSelect<OptionType, IsMulti, GroupType> & {
-      setState: (state: { menuIsOpen: boolean }) => void;
-      state: { isOpen: boolean };
-      select: {
-        setValue: (option: SelectOptionProps) => void;
-        clearValue: () => void;
-      };
-    }
-  >(null);
+  const internalSelectRef = useRef<SelectInstance<
+    OptionType,
+    IsMulti,
+    GroupType
+  > | null>(null);
+  const options = useOptions();
 
   useImperativeHandle(
     selectRef,
@@ -602,32 +597,34 @@ function SelectBox<
       select: internalSelectRef.current,
       openMenu: () => {
         if (internalSelectRef.current) {
-          internalSelectRef.current.setState({ menuIsOpen: true });
+          internalSelectRef.current.openMenu('first');
         }
       },
       closeMenu: () => {
         if (internalSelectRef.current) {
-          internalSelectRef.current.setState({ menuIsOpen: false });
+          internalSelectRef.current.onMenuClose();
         }
       },
       setValue: (newValue: string) => {
         if (internalSelectRef.current) {
           const option = options.find((opt) => opt.value === newValue);
           if (option) {
-            internalSelectRef.current.select.setValue(option);
+            internalSelectRef.current.setValue(
+              option as unknown as OnChangeValue<OptionType, IsMulti>,
+              'select-option',
+            );
           }
         }
       },
       clearValue: () => {
-        if (internalSelectRef.current && internalSelectRef.current.select) {
-          internalSelectRef.current.select.clearValue();
+        if (internalSelectRef.current) {
+          internalSelectRef.current.clearValue();
         }
       },
     }),
-    [internalSelectRef],
+    [options],
   );
 
-  const options = useOptions();
   // The flat list stays the source of truth -- every lookup by value, and the
   // search threshold, must count real options rather than headings.
   const { groupedOptions, groupIndexByLabel } = useMemo(
@@ -636,7 +633,8 @@ function SelectBox<
   );
   const groupIdPrefix = useId();
 
-  const handleChange = (option: SelectOptionProps) => {
+  const handleChange = (selected: unknown) => {
+    const option = selected as SelectOptionProps | null;
     const newValue = option ? option.value : '';
     if (onChange && typeof onChange === 'function' && newValue !== value) {
       onChange(newValue);
@@ -668,13 +666,8 @@ function SelectBox<
 
   // Force to reset the value
   useEffect(() => {
-    if (
-      !isEmptyStringInOptions &&
-      value === '' &&
-      internalSelectRef.current &&
-      internalSelectRef.current.select
-    ) {
-      internalSelectRef.current.select.clearValue();
+    if (!isEmptyStringInOptions && value === '' && internalSelectRef.current) {
+      internalSelectRef.current.clearValue();
     }
   }, [value, isEmptyStringInOptions]);
 
@@ -721,9 +714,6 @@ function SelectBox<
             groupIndexByLabel={groupIndexByLabel}
             onChange={handleChange}
             onInputChange={handleSearchInput}
-            // styled-components v6 types the wrapped react-select ref as its
-            // StateManager instance; internalSelectRef is typed against the inner
-            // Select. The runtime ref is unchanged from v5 — this is a type-only cast.
             ref={
               internalSelectRef as unknown as ComponentProps<
                 typeof SelectStyle
@@ -731,19 +721,17 @@ function SelectBox<
             }
             isMenuBottom={isMenuBottom}
             setIsMenuBottom={setIsMenuBottom}
-            onBlur={rest.onBlur}
-            onFocus={rest.onFocus}
+            onBlur={onBlur as unknown as FocusEventHandler<HTMLInputElement>}
+            onFocus={onFocus as unknown as FocusEventHandler<HTMLInputElement>}
             onMenuClose={() => setKeyboardFocusEnabled(false)}
-            onKeyDown={(event: KeyboardEvent) => {
+            onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
               if (
                 event &&
                 event.key === 'Enter' &&
                 internalSelectRef.current &&
-                !internalSelectRef.current.state.isOpen
+                !internalSelectRef.current.props.menuIsOpen
               ) {
-                internalSelectRef.current.setState({
-                  menuIsOpen: true,
-                });
+                internalSelectRef.current.openMenu('first');
               } else {
                 setKeyboardFocusEnabled(true);
               }
@@ -759,7 +747,7 @@ function SelectBox<
 }
 
 const SelectWithOptionContext = forwardRef<
-  SelectRef<OptionTypeBase, boolean, GroupTypeBase<OptionTypeBase>>,
+  SelectRef<unknown, boolean, GroupBase<unknown>>,
   SelectProps
 >((props, ref) => {
   const [options, setOptions] = useState<Record<string, SelectOptionProps>>({});
@@ -795,11 +783,7 @@ const SelectWithOptionContext = forwardRef<
       </>
     </OptionContext.Provider>
   );
-}) as SelectComponentType<
-  OptionTypeBase,
-  boolean,
-  GroupTypeBase<OptionTypeBase>
->;
+}) as SelectComponentType<unknown, boolean, GroupBase<unknown>>;
 
 SelectWithOptionContext.displayName = 'Select';
 SelectWithOptionContext.Option = Option;

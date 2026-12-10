@@ -34,7 +34,9 @@ The label identifies the field, not the action. Place it above or to the left of
 - `Storage class` not `Choose storage class`
 - `Retention mode` not `Pick retention mode`
 
-The placeholder is the text shown inside the control when nothing is selected. Leave it empty when the label above is sufficient. A contextual placeholder like `Select a region` is acceptable, especially when there is no visible label. Avoid generic placeholders that apply to any select in any interface.
+Every Select needs a label whose `htmlFor` is the Select's `id`: assistive technologies and tests name the field from that label, never from the placeholder. Inside a `FormGroup`, give the Select the same `id` as the group and its label is linked.
+
+The placeholder is the text shown inside the control when nothing is selected. Leave it empty when the label is sufficient, or make it contextual like `Select a region`. Avoid generic placeholders that apply to any select in any interface.
 
 - `Select a region` or empty, not `Select an option`
 - `Choose a storage class` or empty, not `Choose a value`

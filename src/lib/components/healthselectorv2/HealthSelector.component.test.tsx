@@ -15,7 +15,7 @@ describe('HealthSelector', () => {
       </Wrapper>,
     );
     await waitFor(() => screen.findByRole('img', { hidden: true }));
-    const input = screen.getByRole('textbox');
+    const input = screen.getByRole('combobox');
 
     // open the menu
     await act(() => userEvent.click(input));
@@ -30,7 +30,7 @@ describe('HealthSelector', () => {
         <HealthSelector id="health" onChange={onChange} />
       </Wrapper>,
     );
-    const input = screen.getByRole('textbox');
+    const input = screen.getByRole('combobox');
     await act(() => userEvent.click(input));
     const warningOption = getByText(/warning/i);
     await act(() => userEvent.click(warningOption));
@@ -54,7 +54,7 @@ describe('HealthSelector', () => {
     );
 
     // open the menu
-    const input = screen.getByRole('textbox');
+    const input = screen.getByRole('combobox');
     await act(() => userEvent.click(input));
     const healthyOption = queryByText(/healthy/i);
     expect(healthyOption).not.toBeInTheDocument();
