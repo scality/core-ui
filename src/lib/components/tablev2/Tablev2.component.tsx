@@ -40,6 +40,7 @@ import { SingleSelectableContent } from './SingleSelectableContent';
 import { TableWrapper, TooltipContent } from './Tablestyle';
 import {
   compareHealth,
+  isExplicitRowCount,
   isTableStatus,
   resolveLegacyTableView,
   resolveTableView,
@@ -605,7 +606,7 @@ function Table<
       value={contextValue}
     >
       <TableWrapper
-        $hasExplicitRowCount={visibleRows !== undefined}
+        $hasExplicitRowCount={isExplicitRowCount(visibleRows)}
         role="grid"
         className="table"
         ref={hasResponsiveColumns ? responsiveRef : undefined}

@@ -149,6 +149,15 @@ export const tableRowHeight = {
 export const DEFAULT_VISIBLE_ROWS = 10;
 
 /**
+ * Shared by the wrapper's `height: auto` switch and the row-count resolver, so
+ * they cannot disagree. Not `!== undefined`: `calc(NaN * 1rem)` is valid CSS
+ * that computes to 0, with no declaration dropped.
+ */
+export const isExplicitRowCount = (
+  visibleRows?: number,
+): visibleRows is number => Number.isFinite(visibleRows);
+
+/**
  * Rows the body is sized for. A view other than `rows` has the stand-in message
  * in their place, and it is one row tall.
  */
@@ -165,12 +174,9 @@ export const resolveShownRowCount = ({
   if (view !== 'rows') {
     return 1;
   }
-  // visibleRows read from a URL or a form can be NaN, and `calc(NaN * 1rem)` is
-  // valid CSS that computes to 0 -- silently, with no declaration dropped.
-  const cap =
-    visibleRows !== undefined && Number.isFinite(visibleRows)
-      ? visibleRows
-      : DEFAULT_VISIBLE_ROWS;
+  const cap = isExplicitRowCount(visibleRows)
+    ? visibleRows
+    : DEFAULT_VISIBLE_ROWS;
 
   return Math.max(1, Math.min(rowCount, cap));
 };

@@ -1,6 +1,7 @@
 import {
   compareHealth,
   DEFAULT_VISIBLE_ROWS,
+  isExplicitRowCount,
   resolveLegacyTableView,
   resolveShownRowCount,
   resolveTableView,
@@ -125,6 +126,18 @@ describe('resolveLegacyTableView', () => {
         visibleRowCount,
       }),
     ).toBe(view);
+  });
+});
+
+describe('isExplicitRowCount', () => {
+  it.each([
+    ['a count', 3, true],
+    ['zero', 0, true],
+    ['nothing', undefined, false],
+    ['NaN', Number.NaN, false],
+    ['Infinity', Number.POSITIVE_INFINITY, false],
+  ])('sizes on %s', (_name, visibleRows, expected) => {
+    expect(isExplicitRowCount(visibleRows)).toBe(expected);
   });
 });
 
