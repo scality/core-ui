@@ -4,7 +4,20 @@ import { spacing } from '../../spacing';
 import { fontSize, fontWeight, zIndex } from '../../style/theme';
 import { getThemePropSelector } from '../../utils';
 
-const SelectStyle = styled(Select)`
+type SelectStyleProps = {
+  width: string;
+  fluid: boolean;
+  isDefault: boolean;
+  isMenuBottom: boolean;
+  itemsPerScrollWindow: number;
+  setIsMenuBottom: (isMenuBottom: boolean) => void;
+  keyboardFocusEnabled: boolean;
+  selectedOption: unknown;
+  groupIdPrefix: string;
+  groupIndexByLabel: Record<string, number>;
+};
+
+const SelectStyle = styled(Select)<SelectStyleProps>`
   font-size: ${fontSize.base};
   box-sizing: border-box;
   width: ${({ width }) => width};
@@ -78,14 +91,14 @@ const SelectStyle = styled(Select)`
       outline: none;
     }
 
-    .sc-select__input {
+    .sc-select__input-container {
       ${({ isDefault }) => isDefault && `margin-top: ${spacing.r1};`}
       color: ${getThemePropSelector('textPrimary')};
+    }
 
-      & > input {
-        font-weight: inherit;
-        font-family: inherit;
-      }
+    .sc-select__input {
+      font-weight: inherit;
+      font-family: inherit;
     }
 
     .sc-select__placeholder {
@@ -96,6 +109,15 @@ const SelectStyle = styled(Select)`
     .sc-select__value-container {
       ${({ isDefault }) => !isDefault && `max-height: ${spacing.r24};`}
       padding: 0;
+      display: flex;
+      align-items: center;
+
+      .value-container-content {
+        display: grid;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+      }
 
       input {
         overflow: hidden;
