@@ -248,6 +248,10 @@ export const MultiSelectableContent = <
             $separationLineVariant={separationLineVariant}
             $hasScrollBar={hasScrollbar}
             ref={headerRef}
+            // Replaces the inline style react-table's block layout puts here: its width is the sum
+            // of the columns' default widths, which would beat HeadRow's own width and leave the
+            // header narrower or wider than the body rows.
+            style={{ overflow: 'hidden' }}
           >
             {headerGroup.headers.map((column) => {
               const headerStyleProps = column.getHeaderProps(
