@@ -134,6 +134,7 @@ const BasicPageLayout = styled.div<{ $layoutKind: 'page' | 'tab' }>`
   `
       : `
   width: 100%;
+  padding-left: ${spacing.f16};
   padding-right: ${spacing.f16};
   padding-bottom: ${spacing.r24};`}
 `;
@@ -144,7 +145,8 @@ const FixedHeader = styled(BasicPageLayout)`
       ? `
   border-bottom: 1px solid ${props.theme.border};
   `
-      : ``}
+      : `
+  padding-top: ${spacing.f16};`}
 `;
 
 const FixedFooter = styled(BasicPageLayout)`
@@ -655,6 +657,7 @@ const TabForm = forwardRef<HTMLFormElement, TabFormProps>(
           ref={ref}
           $layout={layout}
           $containerize={responsive}
+          data-form-layout="tab"
         >
           <FixedHeader $layoutKind="tab">
             <Wrap>

@@ -111,6 +111,13 @@ export const TabContent = styled.div<{
   box-sizing: border-box;
   background-color: ${(props) =>
     props.$tabContentColor || props.theme.backgroundLevel4};
+
+  /* Contract with TabForm: it sets data-form-layout="tab" and pads all four of its
+     own sides. The second clause leaves this tab alone when the form belongs to a
+     nested one. */
+  &:has(form[data-form-layout='tab']):not(:has(.sc-tabs-item-content form[data-form-layout='tab'])) {
+    padding: 0;
+  }
 `;
 export const ScrollableContainer = styled.div`
   display: flex;

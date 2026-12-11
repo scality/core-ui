@@ -129,12 +129,12 @@
     {
       "export": "Tabs",
       "use": "Switches between sibling views without leaving the page.",
-      "docs": "components-navigation-tabs--stories"
+      "docs": "components-navigation-tabs--guideline"
     },
     {
       "export": "Tab",
       "use": "One view inside `Tabs`, carrying its own label.",
-      "docs": "components-navigation-tabs--stories"
+      "docs": "components-navigation-tabs--guideline"
     },
     {
       "export": "Routes",

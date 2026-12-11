@@ -1,0 +1,56 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as TabsStories from './tabs.stories';
+
+<Meta of={TabsStories} name="Guideline" />
+
+<style>{`
+  .sbdocs-content h2, .sbdocs-content h3 { margin-top: 3rem; }
+  .sbdocs-content .sb-story { margin-bottom: 0.5rem; }
+  .sbdocs-content .sbdocs-preview { margin-bottom: 0.5rem; }
+`}</style>
+
+# Tabs
+
+Tabs split one subject into views the user switches between, keeping the page and
+its context. Each `Tab` owns a route, so a view is linkable and survives a reload.
+
+<Canvas of={TabsStories.Default} sourceState="none" />
+
+## How much inset the content gets
+
+A tab insets its content on all four sides, so content that is just content —
+text, fields, a panel — needs nothing from the call site. Content that draws to
+the frame instead, such as a table or a list painting its own background, asks
+for `withoutPadding`.
+
+```tsx
+<Tab path="/users" label="Users" withoutPadding>
+  <UserTable />
+</Tab>
+```
+
+## A form with `layout={{ kind: 'tab' }}` draws to the tab's frame
+
+A tab holding one of these forms drops its own inset, without being asked.
+
+```tsx
+<Tab path="/settings" label="Settings">
+  <Form layout={{ kind: 'tab' }}>…</Form>
+</Tab>
+```
+
+<Canvas of={TabsStories.FormInATab} sourceState="none" />
+
+The form scrolls its fields, and reserves the width of its scrollbar at its own
+right edge so the fields do not shift when scrolling starts. Padding on anything
+above it insets the scroller as a whole, scrollbar included, which leaves the bar
+floating short of the frame rather than sitting on it. So the form pads its own
+four sides and the tab gives it the bare frame.
+
+The tab yields rather than leaving it to the call site, because the form is
+almost always declared in a different file from the tab that holds it — the
+place where the prop would go is not the place that knows it is needed.
+
+It yields for everything it holds, not for the form alone. So a tab built around
+one of these forms should not also carry content that expects the inset — give
+that content its own tab, or its own padding.
