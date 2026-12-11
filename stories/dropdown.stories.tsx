@@ -1,7 +1,10 @@
 import { action } from 'storybook/actions';
-import React from 'react';
+import React, { useState } from 'react';
 import { Icon } from '../src/lib';
+import { Button } from '../src/lib/components/buttonv2/Buttonv2.component';
 import { Dropdown } from '../src/lib/components/dropdown/Dropdown.component';
+import { Drawer } from '../src/lib/components/drawer/Drawer.component';
+import { Modal } from '../src/lib/components/modal/Modal.component';
 import { Wrapper } from './common';
 import {
   iconArgType,
@@ -142,5 +145,65 @@ export const DifferentSizes = {
   args: {
     text: 'Help',
     icon: 'Info-circle',
+  },
+};
+
+export const DropdownInModal = {
+  render: ({ icon, items, ...args }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const close = () => setIsOpen(false);
+    return (
+      <>
+        <Button
+          label="Open modal"
+          variant="primary"
+          onClick={() => setIsOpen(true)}
+        />
+        <Modal
+          title="Choose a section"
+          isOpen={isOpen}
+          close={close}
+          actions={{
+            cancel: { onClick: close },
+            confirm: { label: 'Done', onClick: close },
+          }}
+        >
+          <Dropdown
+            items={items}
+            icon={icon && <Icon name={icon}></Icon>}
+            {...args}
+          />
+        </Modal>
+      </>
+    );
+  },
+  args: {
+    text: 'Help',
+  },
+};
+
+export const DropdownInDrawer = {
+  render: ({ icon, items, ...args }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const close = () => setIsOpen(false);
+    return (
+      <>
+        <Button
+          label="Open drawer"
+          variant="primary"
+          onClick={() => setIsOpen(true)}
+        />
+        <Drawer isOpen={isOpen} close={close} title="Settings" overlay={false}>
+          <Dropdown
+            items={items}
+            icon={icon && <Icon name={icon}></Icon>}
+            {...args}
+          />
+        </Drawer>
+      </>
+    );
+  },
+  args: {
+    text: 'Help',
   },
 };
