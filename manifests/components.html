@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.6s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.5s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -12657,7 +12657,7 @@ Typical cases:
 ## When not to use it
 
 - **Don&#39;t use it as the only way to convey critical information.** A tooltip is hidden by default — anything required to complete a task must remain visible (helper text, error message, inline description).
-- **Don&#39;t stack multiple `IconHelp` next to each other.** If a section needs that much explanation, surface it directly: add a description paragraph under the section heading, or place an `InfoMessage` above the content area. For longer explanations, link to the dedicated documentation page from that `InfoMessage` — never put long text in a tooltip.
+- **Don&#39;t stack multiple `IconHelp` next to each other.** If a section needs that much explanation, surface it directly: add a description paragraph under the section heading (see [Page and section titles](?path=/docs/templates-layout2--guideline#page-and-section-titles)), or place an `InfoMessage` above the content area. For longer explanations, link to the dedicated documentation page from that `InfoMessage` — never put long text in a tooltip.
 - **Don&#39;t replace good labels with an `IconHelp`.** Fix the label first; add help only when the term itself cannot be made clearer.
 - **Don&#39;t put long content inside the tooltip.** Keep it to one or two short sentences. For longer explanations, use a dedicated documentation page.
 
@@ -14217,6 +14217,12 @@ A page is built from three slots: a context bar, an overall summary, and the mai
 
 The context bar is mostly there to carry the breadcrumb, when the page needs one. It can also hold a global refresh control.
 
+### Page and section titles
+
+Nothing goes above a page or section title except the breadcrumb: no label, tag or category name to introduce it.
+
+Add a description under a page or section title only when it tells the user something the title does not. Do not add one by default.
+
 ## Resource listing pages
 
 A resource listing page presents a collection of items of the same type.
@@ -14326,6 +14332,8 @@ Its composition is deliberately not standardised: the blocks, their number and t
 This is the only page type here without a canonical composition. 
 
 Everything else still applies: same layout container, same header rules, charts follow the Chart guideline, and no block introduces a local component when one exists in the library.
+
+A figure that stands alone is written as a number with its unit, inside the block it belongs to. Do not give every figure its own card.
 
 ## Forms
 
@@ -24819,6 +24827,8 @@ For clarity&#39;s sake, every action should produce a visible response (not for 
 
 This applies to different levels, such as clicks, form submissions, background operations, and destructive actions alike.
 
+A status indicator does not blink, pulse or glow. Only an operation in progress moves, with a spinner.
+
 ### Affordance
 
 Every element must clearly signal whether it is interactive, clickable or static. There is no room for ambiguity.
@@ -25194,6 +25204,10 @@ compiler can check, so prefer it.
 
 A prop that bundles a colour in among other values stays raw CSS. Name the colour
 through its own prop to have it checked.
+
+### Borders
+
+A border goes around the whole element. Do not mark a block, a card or a table cell with a coloured stripe on one side, except the banner. To set it apart, use its background, an icon or its heading.
 
 ### If you need a colour outside the palette
 
@@ -25828,7 +25842,7 @@ When placing an icon next to a text label (for example in a status cell or an in
       </div>
     </div>
     <div class="meta" title="./stories/typography.mdx">style-typography--stories · ./stories/typography.mdx</div>
-    <div># Typography ## Typefaces ### Lato **Lato** is the primary typeface for all UI text. Its n...</div>
+    <div># Typography ## Typefaces The interface uses two typefaces, Lato and Fira Code. Do not use...</div>
   </div>
 
   <!-- Hidden toggles must be siblings BEFORE .panels -->
@@ -25847,6 +25861,8 @@ When placing an icon next to a text label (for example in a status cell or an in
 # Typography
 
 ## Typefaces
+
+The interface uses two typefaces, Lato and Fira Code. Do not use any other.
 
 ### Lato
 
@@ -25897,6 +25913,14 @@ All UI text must use **sentence case**: capitalize only the first word and prope
 Exception: when displaying a list of resources (buckets, nodes, accounts…), each item may be capitalized as a proper noun if it represents a named entity.
 
 Do not use a full uppercase style. An uppercase label is harder to read than the same label in sentence case. An acronym keeps its capitals, such as S3, LDAP or URL.
+
+## Emphasis
+
+Use bold to make a name stand out in running text, such as the name of a resource.
+
+Do not set a word in italics to make it stand out, in a title or in a sentence.
+
+Do not use bold for an active state, see [Avoid layout shift](?path=/docs/introduction--stories#avoid-layout-shift).
 
 ## Text overflow
 
@@ -25970,7 +25994,7 @@ A dashboard is a set of visualisations read together, in one view, to know the s
 
 ### When not to use one
 
-- **A single current value.** Write it as a number with its unit. When it is a share of a known total, a `ProgressBar` says it more directly than any chart.
+- **A single current value.** Write it as a number with its unit, without a card of its own (see [Dashboards](?path=/docs/templates-layout2--guideline#dashboards)). When it is a share of a known total, a `ProgressBar` says it more directly than any chart.
 
 - **Values that are read one by one.** When the reader needs the exact figure per row, needs to sort it or search it, the need is a table, not a chart.
 
@@ -26154,6 +26178,15 @@ core-ui components.
   [Modal](?path=/docs/components-feedback-modal--guideline),
   [Table](?path=/docs/components-data-display-table--guideline),
   [Guidelines/Chart](?path=/docs/guidelines-chart--stories), and the others
+
+These pages also rule out visual habits that make a screen look generated rather than designed:
+
+- a typeface other than Lato and Fira Code ([Style/Typography](?path=/docs/style-typography--stories))
+- a word in italics for effect ([Style/Typography](?path=/docs/style-typography--stories))
+- a coloured stripe on one side of a block ([Style/Colors](?path=/docs/style-colors--stories))
+- a label above a title, a description under every title, a card for every figure
+  ([Templates/Layout2](?path=/docs/templates-layout2--guideline))
+- a blinking or glowing status ([Introduction](?path=/docs/introduction--stories))
 
 ## 3. Define the states before you build
 
