@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { DropzoneOptions, useDropzone } from 'react-dropzone';
-import styled from 'styled-components';
+import {
+  DropzoneOptions,
+  ErrorCode,
+  FileRejection,
+  useDropzone,
+} from 'react-dropzone';
+import styled, { css } from 'styled-components';
 import { spacing, Stack, Wrap } from '../../spacing';
 
+import { Box } from '../box/Box';
 import { Button } from '../buttonv2/Buttonv2.component';
 import { Icon } from '../icon/Icon.component';
 import { Text } from '../text/Text.component';
@@ -22,6 +28,26 @@ const DropzoneContainer = styled.div<{
   ${(props) => (props.$variant === 'large' ? `text-align: center;` : ``)}
 `;
 
+/** Width the default inline line needs: icon, label, "or" and button side by side, 29.3rem. */
+const INLINE_STACKS_BELOW = '30rem';
+
+const ContentStack = styled(Stack)<{ $stacksWhenNarrow: boolean }>`
+  ${(props) =>
+    props.$stacksWhenNarrow &&
+    css`
+      flex-wrap: wrap;
+
+      @container responsive (max-width: ${INLINE_STACKS_BELOW}) {
+        /* The doubled class outranks the row Stack lays out from its own prop. */
+        && {
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+        }
+      }
+    `}
+`;
+
 const FileList = styled.div`
   max-height: 100px;
   overflow-y: auto;
@@ -37,11 +63,31 @@ const FileListItem = styled(Wrap)`
 
 const defaultDropzoneLabels = {
   doesnt_meet_our_requirements: "doesn't meet our requirements",
+  invalidType: 'is not an accepted file type',
+  tooLarge: 'is too large',
+  tooSmall: 'is too small',
+  tooManyFiles: 'exceeds the number of files allowed',
   or: 'OR',
   label: 'Drag and drop files and folders here',
   buttonLabel: 'Add files',
   buttonAddMoreLabel: 'Add more files',
 };
+
+const reasonLabelByCode: Record<string, keyof typeof defaultDropzoneLabels> = {
+  [ErrorCode.FileInvalidType]: 'invalidType',
+  [ErrorCode.FileTooLarge]: 'tooLarge',
+  [ErrorCode.FileTooSmall]: 'tooSmall',
+  [ErrorCode.TooManyFiles]: 'tooManyFiles',
+};
+
+const rejectionReason = (
+  rejection: FileRejection,
+  labels: typeof defaultDropzoneLabels,
+) =>
+  labels[
+    reasonLabelByCode[rejection.errors[0]?.code] ??
+      'doesnt_meet_our_requirements'
+  ];
 
 /**
  * How a form takes files rather than typed values: a drop target with a button
@@ -53,11 +99,23 @@ export function Dropzone({
   variant,
   ...dropzoneOptions
 }: DropzoneOptions & {
+  /**
+   * `inline` puts the texts and the button on one line for a form row, and
+   * stacks them centred once the zone is too narrow to hold that line. `large`
+   * stacks and centres them at every width, for a page or step whose main task
+   * is providing files.
+   */
   variant: 'inline' | 'large';
+  /**
+   * Overrides the default English texts. Each rejection reason (`invalidType`,
+   * `tooLarge`, `tooSmall`, `tooManyFiles`, and `doesnt_meet_our_requirements` for
+   * any other check) follows the refused file's name: "notes.txt is too large".
+   */
   labels?: Partial<typeof defaultDropzoneLabels>;
+  /** Receives every file the zone holds, after a drop, a pick or a removal. */
   onChange?: (files: File[]) => void;
 }) {
-  labels = { ...defaultDropzoneLabels, ...labels };
+  const allLabels = { ...defaultDropzoneLabels, ...labels };
   const [acceptedFiles, setAcceptedFiles] = useState<File[]>([]);
   const { getRootProps, getInputProps, isDragActive, fileRejections } =
     useDropzone({
@@ -108,7 +166,8 @@ export function Dropzone({
         $variant={variant}
       >
         <input {...getInputProps()} />
-        <div style={{ flex: '1' }}>
+        {/* Declares the `responsive` container that ContentStack's width query reads. */}
+        <Box container flex="1">
           {!multiple && acceptedFiles.length === 1 ? (
             <FileListItem>
               <Text>{acceptedFiles[0].name}</Text>
@@ -130,7 +189,7 @@ export function Dropzone({
                 }
                 variant="secondary"
                 type="button"
-                label={labels.buttonAddMoreLabel}
+                label={allLabels.buttonAddMoreLabel}
                 onClick={onClick}
               />
               <FileList>
@@ -151,33 +210,37 @@ export function Dropzone({
               </FileList>
             </Stack>
           ) : (
-            <Stack
+            <ContentStack
               direction={variant === 'large' ? 'vertical' : 'horizontal'}
               gap={'f16'}
+              $stacksWhenNarrow={variant === 'inline'}
             >
               <Text>
                 <Icon name="Upload" size="3x" />
               </Text>
-              <Text>{labels.label}</Text>
-              {variant === 'large' && <Text>{labels.or}</Text>}
+              <Text>{allLabels.label}</Text>
+              <Text>{allLabels.or}</Text>
               <Button
                 icon={
                   variant === 'large' ? <Icon name="Create-add" /> : undefined
                 }
-                label={labels.buttonLabel}
+                label={allLabels.buttonLabel}
                 variant="secondary"
                 type="button"
                 onClick={onClick}
               />
-            </Stack>
+            </ContentStack>
           )}
-        </div>
+        </Box>
       </DropzoneContainer>
       <Text variant="Smaller" isEmphazed color="statusCritical">
         {fileRejections.length > 0 ? (
-          fileRejections.map((rejection) => rejection.file.name) +
-          ' ' +
-          labels.doesnt_meet_our_requirements
+          fileRejections
+            .map(
+              (rejection) =>
+                `${rejection.file.name} ${rejectionReason(rejection, allLabels)}`,
+            )
+            .join(', ')
         ) : (
           <>&nbsp;</>
         )}
