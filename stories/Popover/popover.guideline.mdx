@@ -1,0 +1,73 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './popover.stories';
+
+<Meta of={Stories} name="Guideline" />
+
+# Popover
+
+A popover shows details, or a one-field form, next to the button that opens it. It opens on a
+click and stays open until the user clicks outside, presses Escape, or clicks the button again.
+
+<Canvas of={Stories.Default} sourceState="none" />
+
+## When to use it
+
+- Details about one row or one item that do not fit in the layout, such as the last run of a job
+  in a table row.
+- A one-field form attached to an item, such as adding a label to a resource.
+
+## When not to use it
+
+- **A hint on hover**: use a [Tooltip](?path=/docs/components-feedback-tooltip--stories), or an
+  [IconHelp](?path=/docs/components-iconhelp--guideline) to explain a term.
+- **A list of actions**: use a [Dropdown](?path=/docs/components-navigation-dropdown--stories).
+- **A decision the user must take before going on**, or a form of more than one field: use a
+  [Modal](?path=/docs/components-feedback-modal--guideline). A modal always carries an action; a
+  popover can be read-only.
+- **Anything the user needs to complete a task**: keep it visible in the page.
+
+## Trigger
+
+The popover renders its own [Button](?path=/docs/components-button--guideline) from `trigger`,
+which takes the button's props but `onClick`. In a table or a key/value list, use a ghost button:
+an icon with no `variant` and a tooltip saying the action, such as "View the last upgrade".
+
+## Content
+
+Keep it short: a few lines, under 24rem wide. It wraps at that width.
+
+<Canvas of={Stories.LongContent} sourceState="none" />
+
+A form moves the focus into the popover; Escape closes it and gives the focus back to the trigger.
+
+<Canvas of={Stories.WithForm} sourceState="none" />
+
+## Placement
+
+It opens under its trigger, aligned on its start, and flips above when there is no room below. It
+renders over the page, so it is never clipped by a scrolling container such as a table.
+
+<Canvas of={Stories.NearTheEdge} sourceState="none" />
+
+## Open state
+
+Leave `open` out and the popover holds its own state. Pass `open` and `onOpenChange` when the
+page must keep it, for example to keep it open while the content behind it re-renders.
+
+## Accessibility
+
+- `label` names the popover, which is announced as a dialog: say what it shows, such as
+  "Last upgrade of site-a".
+- The trigger carries `aria-expanded`.
+- An icon-only trigger takes its accessible name from its tooltip.
+
+## States
+
+Stories: Default, WithForm, LongContent, NearTheEdge.
+
+Not applicable:
+
+- Loading, empty, error: the content belongs to the caller.
+- Disabled: a disabled trigger is a disabled `Button`, through `trigger`.
+
+<Controls of={Stories.Default} />
