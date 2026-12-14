@@ -1,0 +1,90 @@
+import '@testing-library/jest-dom';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { getWrapper } from '../../testUtils';
+import { Icon } from '../icon/Icon.component';
+import { Popover } from './Popover.component';
+
+describe('Popover', () => {
+  const { Wrapper } = getWrapper();
+
+  const renderPopover = () =>
+    render(
+      <Wrapper>
+        <Popover
+          trigger={{
+            icon: <Icon name="History" />,
+            tooltip: { overlay: 'View the last upgrade' },
+          }}
+          label="Last upgrade of site-a"
+        >
+          <p>Upgrade completed</p>
+        </Popover>
+        <button type="button">Elsewhere</button>
+      </Wrapper>,
+    );
+
+  it('opens on a click on its trigger and closes on a second one', async () => {
+    renderPopover();
+    const trigger = screen.getByRole('button', {
+      name: 'View the last upgrade',
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(trigger);
+    expect(
+      screen.getByRole('dialog', { name: 'Last upgrade of site-a' }),
+    ).toHaveTextContent('Upgrade completed');
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.click(trigger);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('closes on a click outside', async () => {
+    renderPopover();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'View the last upgrade' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Elsewhere' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('closes on Escape and gives focus back to its trigger', async () => {
+    renderPopover();
+    const trigger = screen.getByRole('button', {
+      name: 'View the last upgrade',
+    });
+    await userEvent.click(trigger);
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('follows the open state its caller holds', async () => {
+    const Controlled = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <Wrapper>
+          <Popover
+            trigger={{ label: 'Details' }}
+            label="Details"
+            open={open}
+            onOpenChange={setOpen}
+          >
+            <p>Content</p>
+          </Popover>
+          <span>{open ? 'open' : 'closed'}</span>
+        </Wrapper>
+      );
+    };
+    render(<Controlled />);
+    expect(screen.getByRole('dialog', { name: 'Details' })).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('closed')).toBeInTheDocument();
+  });
+});
