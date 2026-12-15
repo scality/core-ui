@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { getWrapper } from '../../testUtils';
 
 import userEvent from '@testing-library/user-event';
-import { IconHelp } from './IconHelper';
+import { IconHelp, LabelHelpIcon } from './IconHelper';
 
 describe('IconHelper', () => {
   const selectors = {
@@ -48,6 +48,35 @@ describe('IconHelper', () => {
     await waitFor(() => {
       expect(
         screen.getByRole('button', { name: /Info Helper Testing/i }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('LabelHelpIcon', () => {
+    it('should expose the aria-label it is given', () => {
+      const { Wrapper } = getWrapper();
+      render(
+        <Wrapper>
+          <LabelHelpIcon
+            tooltipMessage="Tooltip"
+            aria-label="More information about X"
+          />
+        </Wrapper>,
+      );
+      expect(
+        screen.getByRole('button', { name: 'More information about X' }),
+      ).toBeInTheDocument();
+    });
+
+    it('should keep the default name without an aria-label', () => {
+      const { Wrapper } = getWrapper();
+      render(
+        <Wrapper>
+          <LabelHelpIcon tooltipMessage="Tooltip" />
+        </Wrapper>,
+      );
+      expect(
+        screen.getByRole('button', { name: 'More information' }),
       ).toBeInTheDocument();
     });
   });
