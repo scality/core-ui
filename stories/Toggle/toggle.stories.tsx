@@ -5,6 +5,8 @@ import {
 } from '../../src/lib/components/toggle/Toggle.component';
 import { useArgs } from 'storybook/preview-api';
 import { Meta, StoryObj } from '@storybook/react-webpack5';
+import { FormProvider, useForm } from 'react-hook-form';
+import { Form, FormGroup, FormSection } from '../../src/lib';
 
 type Story = StoryObj<Props>;
 const meta: Meta = {
@@ -101,6 +103,34 @@ export const LabelRightToggleLeft: Story = {
         label="List versions"
         onChange={() => setToggle(!toggle)}
       />
+    );
+  },
+};
+
+export const LabellessInHorizontalFormGroup: Story = {
+  render: () => {
+    const methods = useForm();
+    const [toggle, setToggle] = useState(false);
+    return (
+      <FormProvider {...methods}>
+        <Form responsive layout={{ kind: 'tab' }}>
+          <FormSection>
+            <FormGroup
+              id="enforce-mfa"
+              direction="horizontal"
+              label="Enforce MFA for all users"
+              content={
+                <Toggle
+                  id="enforce-mfa"
+                  name="enforce-mfa"
+                  toggle={toggle}
+                  onChange={() => setToggle(!toggle)}
+                />
+              }
+            />
+          </FormSection>
+        </Form>
+      </FormProvider>
     );
   },
 };
