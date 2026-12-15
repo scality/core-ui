@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { getWrapper } from '../../testUtils';
@@ -59,6 +59,9 @@ describe('Popover', () => {
       name: 'View the last upgrade',
     });
     await userEvent.click(trigger);
+    // The popover takes the focus once open, so Escape has to give it back.
+    const popover = screen.getByRole('dialog');
+    await waitFor(() => expect(popover).toHaveFocus());
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
