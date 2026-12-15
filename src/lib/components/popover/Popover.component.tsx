@@ -122,6 +122,7 @@ export const Popover = ({
           // it merges them instead of replacing them.
           {...getReferenceProps({
             onKeyDown: trigger.onKeyDown,
+            onKeyUp: trigger.onKeyUp,
             onPointerDown: trigger.onPointerDown,
             onMouseDown: trigger.onMouseDown,
           })}
