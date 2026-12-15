@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { getWrapper } from '../../testUtils';
 import { Icon } from '../icon/Icon.component';
+import { Modal } from '../modal/Modal.component';
 import { Popover } from './Popover.component';
 
 describe('Popover', () => {
@@ -61,6 +62,31 @@ describe('Popover', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+
+  it('closes on Escape without closing the Modal it opened from', async () => {
+    const closeModal = jest.fn();
+    render(
+      <Wrapper>
+        <Modal isOpen close={closeModal} title="Storage nodes">
+          <Popover trigger={{ label: 'Details' }} label="Node details">
+            <p>Content</p>
+          </Popover>
+        </Modal>
+      </Wrapper>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Details' });
+    await userEvent.click(trigger);
+    await userEvent.keyboard('{Escape}');
+    expect(
+      screen.queryByRole('dialog', { name: 'Node details' }),
+    ).not.toBeInTheDocument();
+    expect(closeModal).not.toHaveBeenCalled();
+
+    // Closed, the popover leaves Escape to the Modal.
+    trigger.focus();
+    await userEvent.keyboard('{Escape}');
+    expect(closeModal).toHaveBeenCalled();
   });
 
   it('follows the open state its caller holds', async () => {
