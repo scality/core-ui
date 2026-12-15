@@ -116,7 +116,16 @@ export const Popover = ({
   return (
     <>
       <Trigger ref={setTrigger}>
-        <Button {...trigger} {...getReferenceProps()} />
+        <Button
+          {...trigger}
+          // Floating UI sets these handlers too: passing the caller's through
+          // it merges them instead of replacing them.
+          {...getReferenceProps({
+            onKeyDown: trigger.onKeyDown,
+            onPointerDown: trigger.onPointerDown,
+            onMouseDown: trigger.onMouseDown,
+          })}
+        />
       </Trigger>
       {isOpen && (
         <FloatingPortal>
