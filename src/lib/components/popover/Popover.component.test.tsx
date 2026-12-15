@@ -87,4 +87,23 @@ describe('Popover', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('closed')).toBeInTheDocument();
   });
+
+  it('stays closed when its caller keeps it closed, telling it of the click', async () => {
+    const onOpenChange = jest.fn();
+    render(
+      <Wrapper>
+        <Popover
+          trigger={{ label: 'Details' }}
+          label="Details"
+          open={false}
+          onOpenChange={onOpenChange}
+        >
+          <p>Content</p>
+        </Popover>
+      </Wrapper>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });

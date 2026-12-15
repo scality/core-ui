@@ -35,23 +35,37 @@ const Panel = styled.div`
   border: 1px solid ${getThemePropSelector('border')};
   border-radius: 4px;
   color: ${getThemePropSelector('textPrimary')};
-  z-index: ${zIndex.dropdown};
+  z-index: ${zIndex.popover};
   &:focus-visible {
     outline: none;
   }
 `;
 
-export type PopoverProps = {
+// Omit applied to each branch of a union, so Button's icon-only rule survives.
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+
+type OpenState =
+  | {
+      /** Controls the open state; `onOpenChange` must then feed it back. */
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+    }
+  | {
+      open?: never;
+      /** Told of each change while the popover holds its own state. */
+      onOpenChange?: (open: boolean) => void;
+    };
+
+export type PopoverProps = OpenState & {
   /** The button that opens and closes the popover: any core-ui `Button` props but `onClick`. */
-  trigger: Omit<ButtonProps, 'onClick'>;
+  trigger: DistributiveOmit<ButtonProps, 'onClick'>;
   /** Names the popover for assistive technologies, such as "Last upgrade of site-a". */
   label: string;
   children: ReactNode;
   /** Where the popover opens; it flips to the other side when there is no room. */
   placement?: Placement;
-  /** Controls the open state. Leave it out to let the popover hold its own. */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
 };
 
 /**
@@ -102,7 +116,7 @@ export const Popover = ({
   return (
     <>
       <Trigger ref={setTrigger}>
-        <Button {...(trigger as ButtonProps)} {...getReferenceProps()} />
+        <Button {...trigger} {...getReferenceProps()} />
       </Trigger>
       {isOpen && (
         <FloatingPortal>
