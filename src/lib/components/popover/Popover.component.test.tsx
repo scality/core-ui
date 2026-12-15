@@ -88,11 +88,15 @@ describe('Popover', () => {
     expect(screen.getByText('closed')).toBeInTheDocument();
   });
 
-  it('keeps a handler its caller gives the trigger', async () => {
+  it('keeps the handlers its caller gives the trigger', async () => {
     const onKeyDown = jest.fn();
+    const onKeyUp = jest.fn();
     render(
       <Wrapper>
-        <Popover trigger={{ label: 'Details', onKeyDown }} label="Details">
+        <Popover
+          trigger={{ label: 'Details', onKeyDown, onKeyUp }}
+          label="Details"
+        >
           <p>Content</p>
         </Popover>
       </Wrapper>,
@@ -100,6 +104,7 @@ describe('Popover', () => {
     screen.getByRole('button', { name: 'Details' }).focus();
     await userEvent.keyboard('{Enter}');
     expect(onKeyDown).toHaveBeenCalled();
+    expect(onKeyUp).toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Details' })).toBeVisible();
   });
 
