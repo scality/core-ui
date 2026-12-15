@@ -12,7 +12,7 @@ import {
   useInteractions,
   useRole,
 } from '@floating-ui/react';
-import { type ReactNode, useCallback, useState } from 'react';
+import { type HTMLProps, type ReactNode, useCallback, useState } from 'react';
 import styled from 'styled-components';
 import { spacing } from '../../spacing';
 import { zIndex } from '../../style/theme';
@@ -68,19 +68,35 @@ export type PopoverProps = OpenState & {
   placement?: Placement;
 };
 
+type PopoverBaseProps = OpenState & {
+  label: string;
+  children: ReactNode;
+  placement?: Placement;
+  /**
+   * Renders the trigger. It must attach `ref` to the element the popover
+   * anchors on and returns focus to, and spread `getReferenceProps`, passing
+   * through any handler of its own so both run.
+   */
+  renderTrigger: (trigger: {
+    ref: (node: HTMLElement | null) => void;
+    getReferenceProps: (own?: HTMLProps<Element>) => Record<string, unknown>;
+  }) => ReactNode;
+};
+
 /**
- * Shows details, or a short form, next to the button that opens them, on
- * click. Reach for a Tooltip for a hover hint, a Dropdown for a list of
- * actions, and a Modal when the user must decide before going on.
+ * The popover's behaviour and panel around any trigger. Internal: for core-ui
+ * components that keep a trigger of their own; applications use `Popover`.
+ *
+ * @internal
  */
-export const Popover = ({
-  trigger,
+export const PopoverBase = ({
   label,
   children,
   placement = 'bottom-start',
   open,
   onOpenChange,
-}: PopoverProps) => {
+  renderTrigger,
+}: PopoverBaseProps) => {
   const [ownOpen, setOwnOpen] = useState(false);
   const isOpen = open ?? ownOpen;
   const setOpen = useCallback(
@@ -104,30 +120,9 @@ export const Popover = ({
     useRole(context, { role: 'dialog' }),
   ]);
 
-  // Button does not forward a ref, so the popover anchors on, and returns
-  // focus to, the button its wrapper holds.
-  const setTrigger = useCallback(
-    (node: HTMLSpanElement | null) => {
-      refs.setReference(node?.querySelector('button') ?? null);
-    },
-    [refs],
-  );
-
   return (
     <>
-      <Trigger ref={setTrigger}>
-        <Button
-          {...trigger}
-          // Floating UI sets these handlers too: passing the caller's through
-          // it merges them instead of replacing them.
-          {...getReferenceProps({
-            onKeyDown: trigger.onKeyDown,
-            onKeyUp: trigger.onKeyUp,
-            onPointerDown: trigger.onPointerDown,
-            onMouseDown: trigger.onMouseDown,
-          })}
-        />
-      </Trigger>
+      {renderTrigger({ ref: refs.setReference, getReferenceProps })}
       {isOpen && (
         <FloatingPortal>
           <FloatingFocusManager context={context} modal={false}>
@@ -145,3 +140,56 @@ export const Popover = ({
     </>
   );
 };
+
+type ButtonTriggerProps = {
+  trigger: PopoverProps['trigger'];
+  anchor: (node: HTMLElement | null) => void;
+  getReferenceProps: (own?: HTMLProps<Element>) => Record<string, unknown>;
+};
+
+const ButtonTrigger = ({
+  trigger,
+  anchor,
+  getReferenceProps,
+}: ButtonTriggerProps) => {
+  // Button does not forward a ref, so the popover anchors on, and returns
+  // focus to, the button its wrapper holds.
+  const setWrapper = useCallback(
+    (node: HTMLSpanElement | null) =>
+      anchor(node?.querySelector('button') ?? null),
+    [anchor],
+  );
+  return (
+    <Trigger ref={setWrapper}>
+      <Button
+        {...trigger}
+        // Floating UI sets these handlers too: passing the caller's through
+        // it merges them instead of replacing them.
+        {...getReferenceProps({
+          onKeyDown: trigger.onKeyDown,
+          onKeyUp: trigger.onKeyUp,
+          onPointerDown: trigger.onPointerDown,
+          onMouseDown: trigger.onMouseDown,
+        })}
+      />
+    </Trigger>
+  );
+};
+
+/**
+ * Shows details, or a short form, next to the button that opens them, on
+ * click. Reach for a Tooltip for a hover hint, a Dropdown for a list of
+ * actions, and a Modal when the user must decide before going on.
+ */
+export const Popover = ({ trigger, ...rest }: PopoverProps) => (
+  <PopoverBase
+    {...rest}
+    renderTrigger={({ ref, getReferenceProps }) => (
+      <ButtonTrigger
+        trigger={trigger}
+        anchor={ref}
+        getReferenceProps={getReferenceProps}
+      />
+    )}
+  />
+);
