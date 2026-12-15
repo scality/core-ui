@@ -351,6 +351,7 @@ export const svgSize = {
 export const zIndex = {
   tooltip: 9990,
   notification: 9000,
+  popover: 8600,
   modal: 8500,
   drawer: 8200,
   overlay: 8000,
