@@ -1,11 +1,18 @@
 import React from 'react';
-import { TextBadge } from '../src/lib/components/textbadge/TextBadge.component';
-import { Tabs, Tab } from '../src/lib/components/tabsv2/Tabsv2.component';
-import { Wrapper, Title } from './common';
+import { TextBadge } from '../../src/lib/components/textbadge/TextBadge.component';
+import { Tabs, Tab } from '../../src/lib/components/tabsv2/Tabsv2.component';
+import { Button } from '../../src/lib/components/buttonv2/Buttonv2.component';
+import {
+  Form,
+  FormGroup,
+  FormSection,
+} from '../../src/lib/components/form/Form.component';
+import { Input } from '../../src/lib/components/inputv2/inputv2';
+import { Wrapper, Title } from '../common';
 import { BrowserRouter, useLocation } from 'react-router';
-import { coreUIAvailableThemes } from '../src/lib/style/theme';
+import { coreUIAvailableThemes } from '../../src/lib/style/theme';
 import styled from 'styled-components';
-import { spacing } from '../src/lib';
+import { spacing, Stack } from '../../src/lib';
 
 const Content = styled.div`
   padding: ${spacing.r24};
@@ -138,6 +145,56 @@ export const Default = {
 export const CustomizedTabs = {
   ...Default,
   args: { ...customTabStyle },
+};
+
+export const FormInATab = {
+  render: (args) => (
+    <>
+      <Title>
+        A tab form insets itself, and its tab drops its padding on its own
+      </Title>
+
+      <Tabs {...args}>
+        <Tab path="/iframe.html" label="Settings">
+          <Form
+            layout={{ kind: 'tab' }}
+            rightActions={
+              <Stack gap="r16">
+                <Button variant="outline" label="Cancel" />
+                <Button variant="primary" label="Save" />
+              </Stack>
+            }
+          >
+            <FormSection title={{ name: 'General' }}>
+              {[
+                'Instance name',
+                'Description',
+                'Contact',
+                'Region',
+                'Endpoint',
+                'Retention',
+              ].map((label) => {
+                const id = label.toLowerCase().replace(' ', '-');
+                return (
+                  <FormGroup
+                    key={id}
+                    direction="horizontal"
+                    label={label}
+                    id={id}
+                    content={<Input id={id} />}
+                  />
+                );
+              })}
+            </FormSection>
+          </Form>
+        </Tab>
+
+        <Tab path="/path1" label="Members">
+          <Content>An ordinary tab keeps its inset.</Content>
+        </Tab>
+      </Tabs>
+    </>
+  ),
 };
 
 export const ScrollableTabs = {
