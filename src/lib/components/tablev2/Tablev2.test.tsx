@@ -470,6 +470,23 @@ describe('TableV2 responsive columns', () => {
     expect(within(popover).getByText('Age')).toBeInTheDocument();
   });
 
+  test('closes the dropped-columns popover on Escape and returns focus to its trigger', async () => {
+    mockWidth = 400;
+    renderRevealTable();
+
+    const [trigger] = await screen.findAllByRole('button', {
+      name: /show 1 hidden column/i,
+    });
+    await userEvent.click(trigger);
+    // The popover takes the focus once open, so Escape has to give it back.
+    const popover = screen.getByRole('dialog', { name: 'Hidden columns' });
+    await waitFor(() => expect(popover).toHaveFocus());
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
   test('does not offer the reveal trigger while every column fits', async () => {
     mockWidth = 1000;
     renderRevealTable();

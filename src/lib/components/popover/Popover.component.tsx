@@ -17,7 +17,7 @@ import { type HTMLProps, type ReactNode, useCallback, useState } from 'react';
 import styled from 'styled-components';
 import { spacing } from '../../spacing';
 import { zIndex } from '../../style/theme';
-import { getThemePropSelector } from '../../utils';
+import { getPopoverPortalRoot, getThemePropSelector } from '../../utils';
 import {
   Button,
   type Props as ButtonProps,
@@ -109,7 +109,7 @@ export const PopoverBase = ({
     [open, onOpenChange],
   );
 
-  const { refs, floatingStyles, context } = useFloating({
+  const { refs, floatingStyles, context, elements } = useFloating({
     open: isOpen,
     onOpenChange: setOpen,
     placement,
@@ -138,7 +138,7 @@ export const PopoverBase = ({
     <>
       {renderTrigger({ ref: refs.setReference, getReferenceProps })}
       {isOpen && (
-        <FloatingPortal>
+        <FloatingPortal root={getPopoverPortalRoot(elements.domReference)}>
           <FloatingFocusManager context={context} modal={false}>
             <Panel
               ref={refs.setFloating}
