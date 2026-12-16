@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">405 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/405 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">34 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">406 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/406 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">35 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.5s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>4.2s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -21716,12 +21716,12 @@ widening the column, which would cost every other column its share of the space.
       <div class="badges">
         <label for="c-63-components-navigation-tabs-props" class="badge ok as-toggle">8 prop types</label>
         
-        <label for="c-63-components-navigation-tabs-stories" class="badge ok as-toggle">5 stories</label>
-        
+        <label for="c-63-components-navigation-tabs-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-63-components-navigation-tabs-docs" class="badge ok as-toggle">1 doc</label>
         
       </div>
     </div>
-    <div class="meta" title="./stories/tabsv2.stories.tsx">components-navigation-tabs · ./stories/tabsv2.stories.tsx</div>
+    <div class="meta" title="./stories/Tabs/tabs.stories.tsx">components-navigation-tabs · ./stories/Tabs/tabs.stories.tsx</div>
     
     <div class="hint">Sibling views of one subject, switched through the URL rather than local
 state: each `Tab` declares a `path` and the router decides which is open.
@@ -21734,7 +21734,7 @@ order is Steppers.</div>
   
   
   <input id="c-63-components-navigation-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
-  
+  <input id="c-63-components-navigation-tabs-docs" class="tg tg-docs" type="checkbox" hidden />
   
   <input id="c-63-components-navigation-tabs-props" class="tg tg-props" type="checkbox" hidden />
 
@@ -21777,8 +21777,20 @@ tabLineColor?: string</code></pre>
                   <span class="ex-name">Imports</span>
                 </div>
                 <pre><code>import { BrowserRouter } from 'react-router';
-import { Tab, Tabs, TextBadge, Title, Wrapper } from '@scality/core-ui';
-import { coreUIAvailableThemes } from '../src/lib/style/theme';</code></pre>
+import {
+  Button,
+  Form,
+  FormGroup,
+  FormSection,
+  Input,
+  Stack,
+  Tab,
+  Tabs,
+  TextBadge,
+  Title,
+  Wrapper,
+} from '@scality/core-ui';
+import { coreUIAvailableThemes } from '../../src/lib/style/theme';</code></pre>
               </div>
           
           
@@ -21807,6 +21819,56 @@ import { coreUIAvailableThemes } from '../src/lib/style/theme';</code></pre>
     tabContentColor={coreUIAvailableThemes.darkRebrand.buttonPrimary}
     separatorColor={coreUIAvailableThemes.darkRebrand.statusCritical}
     tabHoverColor={coreUIAvailableThemes.darkRebrand.statusHealthy} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Form In A Tab</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FormInATab = () =&gt; &lt;&gt;
+    &lt;Title&gt;A tab form insets itself, and its tab drops its padding on its own
+              &lt;/Title&gt;
+    &lt;Tabs&gt;
+        &lt;Tab path=&quot;/iframe.html&quot; label=&quot;Settings&quot;&gt;
+            &lt;Form
+                layout={{ kind: &#39;tab&#39; }}
+                rightActions={
+                  &lt;Stack gap=&quot;r16&quot;&gt;
+                    &lt;Button variant=&quot;outline&quot; label=&quot;Cancel&quot; /&gt;
+                    &lt;Button variant=&quot;primary&quot; label=&quot;Save&quot; /&gt;
+                  &lt;/Stack&gt;
+                }&gt;
+                &lt;FormSection title={{ name: &#39;General&#39; }}&gt;
+                    {[
+                      &#39;Instance name&#39;,
+                      &#39;Description&#39;,
+                      &#39;Contact&#39;,
+                      &#39;Region&#39;,
+                      &#39;Endpoint&#39;,
+                      &#39;Retention&#39;,
+                    ].map((label) =&gt; {
+                      const id = label.toLowerCase().replace(&#39; &#39;, &#39;-&#39;);
+                      return (
+                        &lt;FormGroup
+                          key={id}
+                          direction=&quot;horizontal&quot;
+                          label={label}
+                          id={id}
+                          content={&lt;Input id={id} /&gt;}
+                        /&gt;
+                      );
+                    })}
+                &lt;/FormSection&gt;
+            &lt;/Form&gt;
+        &lt;/Tab&gt;
+        &lt;Tab path=&quot;/path1&quot; label=&quot;Members&quot;&gt;
+            &lt;Content&gt;An ordinary tab keeps its inset.&lt;/Content&gt;
+        &lt;/Tab&gt;
+    &lt;/Tabs&gt;
+&lt;/&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -21892,6 +21954,75 @@ import { coreUIAvailableThemes } from '../src/lib/style/theme';</code></pre>
             </div>
         </div>
     
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Guideline</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./stories/Tabs/tabs.guideline.mdx</div>
+              <div># Tabs Tabs split one subject into views the user switches between, keeping the page and i...</div>
+              <div class="mdx-content"><pre><code>import { Meta, Canvas } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as TabsStories from &#39;./tabs.stories&#39;;
+
+&lt;Meta of={TabsStories} name=&quot;Guideline&quot; /&gt;
+
+&lt;style&gt;{`
+  .sbdocs-content h2, .sbdocs-content h3 { margin-top: 3rem; }
+  .sbdocs-content .sb-story { margin-bottom: 0.5rem; }
+  .sbdocs-content .sbdocs-preview { margin-bottom: 0.5rem; }
+`}&lt;/style&gt;
+
+# Tabs
+
+Tabs split one subject into views the user switches between, keeping the page and
+its context. Each `Tab` owns a route, so a view is linkable and survives a reload.
+
+&lt;Canvas of={TabsStories.Default} sourceState=&quot;none&quot; /&gt;
+
+## How much inset the content gets
+
+A tab insets its content on all four sides, so content that is just content —
+text, fields, a panel — needs nothing from the call site. Content that draws to
+the frame instead, such as a table or a list painting its own background, asks
+for `withoutPadding`.
+
+```tsx
+&lt;Tab path=&quot;/users&quot; label=&quot;Users&quot; withoutPadding&gt;
+  &lt;UserTable /&gt;
+&lt;/Tab&gt;
+```
+
+## A form with `layout={{ kind: &#39;tab&#39; }}` draws to the tab&#39;s frame
+
+A tab holding one of these forms drops its own inset, without being asked.
+
+```tsx
+&lt;Tab path=&quot;/settings&quot; label=&quot;Settings&quot;&gt;
+  &lt;Form layout={{ kind: &#39;tab&#39; }}&gt;…&lt;/Form&gt;
+&lt;/Tab&gt;
+```
+
+&lt;Canvas of={TabsStories.FormInATab} sourceState=&quot;none&quot; /&gt;
+
+The form scrolls its fields, and reserves the width of its scrollbar at its own
+right edge so the fields do not shift when scrolling starts. Padding on anything
+above it insets the scroller as a whole, scrollbar included, which leaves the bar
+floating short of the frame rather than sitting on it. So the form pads its own
+four sides and the tab gives it the bare frame.
+
+The tab yields rather than leaving it to the call site, because the form is
+almost always declared in a different file from the tab that holds it — the
+place where the prop would go is not the place that knows it is needed.
+
+It yields for everything it holds, not for the form alone. So a tab built around
+one of these forms should not also carry content that expects the inset — give
+that content its own tab, or its own padding.
+</code></pre></div>
+            </div>
+        </div>
     
   </div>
 </article>
@@ -24989,8 +25120,8 @@ A `Form` holds `FormSection`s, and a section holds `FormGroup`s. Each level thro
 | `Navbar`                 | The application bar across the top: logo, tabs and the account actions. | `@scality/core-ui`           | [Stories](?path=/docs/components-navigation-navbar--stories)               |
 | `Sidebar`                | The collapsible navigation rail down the side.                          | `@scality/core-ui`           | [Stories](?path=/docs/components-navigation-sidebar--stories)              |
 | `Breadcrumb`             | The path from the root of the application to the page being shown.      | `@scality/core-ui`           | [Stories](?path=/docs/components-navigation-breadcrumb--stories)           |
-| `Tabs`                   | Switches between sibling views without leaving the page.                | `@scality/core-ui/dist/next` | [Stories](?path=/docs/components-navigation-tabs--stories)                 |
-| `Tab`                    | One view inside `Tabs`, carrying its own label.                         | `@scality/core-ui/dist/next` | [Stories](?path=/docs/components-navigation-tabs--stories)                 |
+| `Tabs`                   | Switches between sibling views without leaving the page.                | `@scality/core-ui/dist/next` | [Guideline](?path=/docs/components-navigation-tabs--guideline)             |
+| `Tab`                    | One view inside `Tabs`, carrying its own label.                         | `@scality/core-ui/dist/next` | [Guideline](?path=/docs/components-navigation-tabs--guideline)             |
 | `Routes`                 | react-router&#39;s `Routes`, reporting which route pattern matched.         | `@scality/core-ui`           | [Guideline](?path=/docs/components-navigation-routes--guideline)           |
 | `RoutePatternProvider`   | Collects what those `Routes` report. Wrap the application in it once.   | `@scality/core-ui`           | [Guideline](?path=/docs/components-navigation-routes--guideline)           |
 | `useCurrentRoutePattern` | The pattern of the page being shown, such as `/nodes/:name/alerts`.     | `@scality/core-ui`           | [Guideline](?path=/docs/components-navigation-routes--guideline)           |

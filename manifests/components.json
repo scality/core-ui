@@ -1774,7 +1774,7 @@
     "components-navigation-tabs": {
       "id": "components-navigation-tabs",
       "name": "Tabs",
-      "path": "./stories/tabsv2.stories.tsx",
+      "path": "./stories/Tabs/tabs.stories.tsx",
       "jsDocTags": {},
       "description": "Sibling views of one subject, switched through the URL rather than local\nstate: each `Tab` declares a `path` and the router decides which is open.\nReach for it when the views are peers — a sequence the user walks through in\norder is Steppers.",
       "reactDocgenTypescript": {
@@ -1919,6 +1919,11 @@
           "snippet": "const CustomizedTabs = () => <DefaultTabsDetails\n    activeTabColor={coreUIAvailableThemes.darkRebrand.selectedActive}\n    activeTabSeparator={coreUIAvailableThemes.darkRebrand.statusHealthy}\n    tabLineColor={coreUIAvailableThemes.darkRebrand.backgroundLevel3}\n    inactiveTabColor={coreUIAvailableThemes.darkRebrand.highlight}\n    tabContentColor={coreUIAvailableThemes.darkRebrand.buttonPrimary}\n    separatorColor={coreUIAvailableThemes.darkRebrand.statusCritical}\n    tabHoverColor={coreUIAvailableThemes.darkRebrand.statusHealthy} />;"
         },
         {
+          "id": "components-navigation-tabs--form-in-a-tab",
+          "name": "Form In A Tab",
+          "snippet": "const FormInATab = () => <>\n    <Title>A tab form insets itself, and its tab drops its padding on its own\n              </Title>\n    <Tabs>\n        <Tab path=\"/iframe.html\" label=\"Settings\">\n            <Form\n                layout={{ kind: 'tab' }}\n                rightActions={\n                  <Stack gap=\"r16\">\n                    <Button variant=\"outline\" label=\"Cancel\" />\n                    <Button variant=\"primary\" label=\"Save\" />\n                  </Stack>\n                }>\n                <FormSection title={{ name: 'General' }}>\n                    {[\n                      'Instance name',\n                      'Description',\n                      'Contact',\n                      'Region',\n                      'Endpoint',\n                      'Retention',\n                    ].map((label) => {\n                      const id = label.toLowerCase().replace(' ', '-');\n                      return (\n                        <FormGroup\n                          key={id}\n                          direction=\"horizontal\"\n                          label={label}\n                          id={id}\n                          content={<Input id={id} />}\n                        />\n                      );\n                    })}\n                </FormSection>\n            </Form>\n        </Tab>\n        <Tab path=\"/path1\" label=\"Members\">\n            <Content>An ordinary tab keeps its inset.</Content>\n        </Tab>\n    </Tabs>\n</>;"
+        },
+        {
           "id": "components-navigation-tabs--scrollable-tabs",
           "name": "Scrollable Tabs",
           "snippet": "const ScrollableTabs = () => <>\n    <Title>Default Tabs - scrollable 10 tabs</Title>\n    <Tabs>{generateTab(10, 10)}</Tabs>\n    <Title>Default Tabs - scrollable 20 tabs</Title>\n    <Tabs>{generateTab(20, 10)}</Tabs>\n    <Title>Default Tabs - scrollable 35 tabs</Title>\n    <Tabs>{generateTab(35, 10)}</Tabs>\n</>;"
@@ -1934,7 +1939,17 @@
           "snippet": "const WithQueryParams = () => {\n    const obj = { search: 'test' };\n\n    return (\n        <Tabs>\n            <Tab\n                path={'/path'}\n                label={`Tab 1`}\n                query={{ ...obj, tab: '1' }}\n                textBadge={<TextBadge text=\"test\" />}\n                icon={<i className=\"fas fa-hat-cowboy\" />}>\n                <Content>Tab 1 content</Content>\n            </Tab>\n            <Tab path={'/path'} label={`Tab 2`} query={{ ...obj, tab: '2' }}>\n                <Content>Tab 2 content</Content>\n            </Tab>\n        </Tabs>\n    );\n};"
         }
       ],
-      "import": "import { BrowserRouter } from 'react-router';\nimport { Tab, Tabs, TextBadge, Title, Wrapper } from '@scality/core-ui';\nimport { coreUIAvailableThemes } from '../src/lib/style/theme';"
+      "import": "import { BrowserRouter } from 'react-router';\nimport {\n  Button,\n  Form,\n  FormGroup,\n  FormSection,\n  Input,\n  Stack,\n  Tab,\n  Tabs,\n  TextBadge,\n  Title,\n  Wrapper,\n} from '@scality/core-ui';\nimport { coreUIAvailableThemes } from '../../src/lib/style/theme';",
+      "docs": {
+        "components-navigation-tabs--guideline": {
+          "id": "components-navigation-tabs--guideline",
+          "name": "Guideline",
+          "path": "./stories/Tabs/tabs.guideline.mdx",
+          "title": "Components/Navigation/Tabs",
+          "content": "import { Meta, Canvas } from '@storybook/addon-docs/blocks';\nimport * as TabsStories from './tabs.stories';\n\n<Meta of={TabsStories} name=\"Guideline\" />\n\n<style>{`\n  .sbdocs-content h2, .sbdocs-content h3 { margin-top: 3rem; }\n  .sbdocs-content .sb-story { margin-bottom: 0.5rem; }\n  .sbdocs-content .sbdocs-preview { margin-bottom: 0.5rem; }\n`}</style>\n\n# Tabs\n\nTabs split one subject into views the user switches between, keeping the page and\nits context. Each `Tab` owns a route, so a view is linkable and survives a reload.\n\n<Canvas of={TabsStories.Default} sourceState=\"none\" />\n\n## How much inset the content gets\n\nA tab insets its content on all four sides, so content that is just content —\ntext, fields, a panel — needs nothing from the call site. Content that draws to\nthe frame instead, such as a table or a list painting its own background, asks\nfor `withoutPadding`.\n\n```tsx\n<Tab path=\"/users\" label=\"Users\" withoutPadding>\n  <UserTable />\n</Tab>\n```\n\n## A form with `layout={{ kind: 'tab' }}` draws to the tab's frame\n\nA tab holding one of these forms drops its own inset, without being asked.\n\n```tsx\n<Tab path=\"/settings\" label=\"Settings\">\n  <Form layout={{ kind: 'tab' }}>…</Form>\n</Tab>\n```\n\n<Canvas of={TabsStories.FormInATab} sourceState=\"none\" />\n\nThe form scrolls its fields, and reserves the width of its scrollbar at its own\nright edge so the fields do not shift when scrolling starts. Padding on anything\nabove it insets the scroller as a whole, scrollbar included, which leaves the bar\nfloating short of the frame rather than sitting on it. So the form pads its own\nfour sides and the tab gives it the bare frame.\n\nThe tab yields rather than leaving it to the call site, because the form is\nalmost always declared in a different file from the tab that holds it — the\nplace where the prop would go is not the place that knows it is needed.\n\nIt yields for everything it holds, not for the form alone. So a tab built around\none of these forms should not also carry content that expects the inset — give\nthat content its own tab, or its own padding.\n",
+          "summary": "# Tabs Tabs split one subject into views the user switches between, keeping the page and i..."
+        }
+      }
     },
     "components-data-display-card": {
       "id": "components-data-display-card",
@@ -12985,6 +13000,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5466
+    "durationMs": 4228
   }
 }
