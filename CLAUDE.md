@@ -39,9 +39,16 @@ Everything under `scripts/` is plain ESM, run by `node` directly, so it sits out
 Contributor process — branch naming, creating a component, release, build — is in
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-A PR that applications must act on carries the `breaking-change` or `consumer-action`
-label and a `Consumer action:` line, as the PR template describes: the release notes
-group PRs by these labels, so an unlabelled one lands under "Other changes".
+A PR that applications must act on carries one of two labels, and the `Consumer action:`
+line the PR template describes. The release notes group PRs by these labels, so an
+unlabelled one lands under "Other changes".
+
+- `breaking-change`: applications break unless they change code — a removed or renamed
+  export or prop, a narrowed prop type, a dependency they could have been relying on.
+- `consumer-action`: nothing breaks, but applications must change code to benefit from
+  this.
+
+When both could apply, it is `breaking-change`.
 
 ## Exports
 
