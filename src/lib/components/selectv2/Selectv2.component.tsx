@@ -225,6 +225,7 @@ const InternalOption = (width, isDefaultVariant) => (props) => {
       overlay={props.data.isDisabled && props.data.disabledReason}
       placement="right"
       overlayStyle={{ marginLeft: '0.5rem', maxWidth: '15rem' }}
+      fullWidth
     >
       <components.Option
         {...props}
