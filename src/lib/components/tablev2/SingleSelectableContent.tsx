@@ -144,7 +144,7 @@ export function SingleSelectableContent<
         ({ index, style, data }: ListChildComponentProps<Row<DATA_ROW>[]>) => {
           const row = data[index];
           prepareRowRef.current(row);
-          let rowProps = row.getRowProps({
+          const { key: rowKey, ...baseRowProps } = row.getRowProps({
             /**
              * Note: We need to pass the style property to the row component.
              * Otherwise when we scroll down, the next rows are flashing
@@ -153,6 +153,7 @@ export function SingleSelectableContent<
             style: { ...style },
           });
 
+          let rowProps = baseRowProps;
           rowProps = {
             ...rowProps,
             ...{
@@ -183,6 +184,7 @@ export function SingleSelectableContent<
 
           return (
             <TableRow
+              key={rowKey}
               {...rowProps}
               $isSelected={selectedId === row.id}
               aria-selected={selectedId === row.id ? 'true' : 'false'}
@@ -191,13 +193,13 @@ export function SingleSelectableContent<
               className="tr"
             >
               {row.cells.map((cell) => {
-                let cellProps = cell.getCellProps({
+                const { key: cellKey, ...cellProps } = cell.getCellProps({
                   style: bodyCellStyle(cell.column.cellStyle),
                   role: 'gridcell',
                 });
 
                 return (
-                  <div {...cellProps} className="td">
+                  <div key={cellKey} {...cellProps} className="td">
                     {cell.render('Cell')}
                   </div>
                 );
@@ -213,53 +215,60 @@ export function SingleSelectableContent<
   return (
     <>
       <div className="thead" role="rowgroup">
-        {headerGroups.map((headerGroup) => (
-          <HeadRow
-            {...headerGroup.getHeaderGroupProps()}
-            ref={headerRef}
-            $separationLineVariant={separationLineVariant}
-            $rowHeight={rowHeight}
-            $hasScrollBar={hasScrollbar}
-            style={{ overflow: 'hidden' }}
-          >
-            {headerGroup.headers.map((column) => {
-              const headerStyleProps = column.getHeaderProps(
-                Object.assign(column.getSortByToggleProps(), {
-                  style: { ...column.cellStyle, position: 'relative' },
-                }),
-              );
-              return (
-                <TableHeader
-                  {...headerStyleProps}
-                  role="columnheader"
-                  tabIndex={!column.disableSortBy ? 0 : undefined}
-                  onKeyDown={(event) => {
-                    if (
-                      !column.disableSortBy &&
-                      (event.key === ' ' ||
-                        event.key === 'Enter' ||
-                        event.key === 'Spacebar')
-                    ) {
-                      event.preventDefault();
-                      // @ts-expect-error - getSortByToggleProps is joined to getHeaderProps
-                      headerStyleProps.onClick(event);
-                    }
-                  }}
-                >
-                  <HeaderContent
-                    $align={column.cellStyle?.textAlign}
-                    $sortable={!column.disableSortBy}
+        {headerGroups.map((headerGroup) => {
+          const { key: headerGroupKey, ...headerGroupProps } =
+            headerGroup.getHeaderGroupProps();
+          return (
+            <HeadRow
+              key={headerGroupKey}
+              {...headerGroupProps}
+              ref={headerRef}
+              $separationLineVariant={separationLineVariant}
+              $rowHeight={rowHeight}
+              $hasScrollBar={hasScrollbar}
+              style={{ overflow: 'hidden' }}
+            >
+              {headerGroup.headers.map((column) => {
+                const { key: headerKey, ...headerStyleProps } =
+                  column.getHeaderProps(
+                    Object.assign(column.getSortByToggleProps(), {
+                      style: { ...column.cellStyle, position: 'relative' },
+                    }),
+                  );
+                return (
+                  <TableHeader
+                    key={headerKey}
+                    {...headerStyleProps}
+                    role="columnheader"
+                    tabIndex={!column.disableSortBy ? 0 : undefined}
+                    onKeyDown={(event) => {
+                      if (
+                        !column.disableSortBy &&
+                        (event.key === ' ' ||
+                          event.key === 'Enter' ||
+                          event.key === 'Spacebar')
+                      ) {
+                        event.preventDefault();
+                        // @ts-expect-error - getSortByToggleProps is joined to getHeaderProps
+                        headerStyleProps.onClick(event);
+                      }
+                    }}
                   >
-                    <TruncatableHeaderLabel header={column.Header}>
-                      {column.render('Header')}
-                    </TruncatableHeaderLabel>
-                    <SortCaret column={column} />
-                  </HeaderContent>
-                </TableHeader>
-              );
-            })}
-          </HeadRow>
-        ))}
+                    <HeaderContent
+                      $align={column.cellStyle?.textAlign}
+                      $sortable={!column.disableSortBy}
+                    >
+                      <TruncatableHeaderLabel header={column.Header}>
+                        {column.render('Header')}
+                      </TruncatableHeaderLabel>
+                      <SortCaret column={column} />
+                    </HeaderContent>
+                  </TableHeader>
+                );
+              })}
+            </HeadRow>
+          );
+        })}
       </div>
       <TableBody role="rowgroup" className="tbody" $ownHeight={bodyHeight}>
         <TableRows
