@@ -106,30 +106,6 @@ export const AllStates: RadioGroupStory = {
   ),
 };
 
-export const AlignmentZoomed: RadioGroupStory = {
-  render: () => (
-    <div
-      style={{
-        transform: 'scale(4)',
-        transformOrigin: 'top left',
-        padding: '0.5rem',
-      }}
-    >
-      <RadioGroup
-        name="alignment-zoomed"
-        aria-label="Alignment zoomed example"
-        direction="horizontal"
-        value="b"
-        onChange={() => {}}
-        options={[
-          { value: 'a', label: 'Unchecked' },
-          { value: 'b', label: 'Checked' },
-        ]}
-      />
-    </div>
-  ),
-};
-
 export const DisabledGroup: RadioGroupStory = {
   render: () => (
     <RadioGroup
