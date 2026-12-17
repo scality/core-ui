@@ -37,14 +37,16 @@ Jest transforms through Babel and Storybook through SWC, and both strip types wi
 them. So a type error in a test or a story reaches the branch unnoticed, and a `@ts-expect-error`
 written in a test asserts nothing.
 
-**The Biome warn list is a backlog, not a preference.** The rules under `linter.rules` in
-`biome.json` are set to `warn` only because the repository still violates them; any other rule
-Biome raises as an error fails the build. New code must not add occurrences of a listed rule.
+**The Biome warn list is a backlog, not a preference.** The rules set to `warn` under
+`linter.rules` in `biome.json` are there only because the repository still violates them. Anything
+else fails the build, `useHookAtTopLevel` included — it sits in the same block at `error`. New code
+must not add occurrences of a warn-listed rule.
 
 **A `biome-ignore` has to be one line**, directly above the line Biome points at — for a hook rule
 that is the hook call, not its dependency array. A second line of prose below it breaks the
 suppression: Biome then reports the original diagnostic *and* an unused suppression. On a warn-list
-rule the build still passes, so the only trace is in the log.
+rule the build still passes, so the only trace is in the log; on `useHookAtTopLevel` the lint job
+fails.
 
 ## The published surface
 
