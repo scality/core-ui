@@ -78,6 +78,17 @@ const columns: TableProps['columns'] = [
   },
 ];
 
+const originalConsoleError = console.error;
+const consoleErrorMessages: string[] = [];
+
+console.error = (...args: unknown[]) => {
+  consoleErrorMessages.push(args.map(String).join(' '));
+};
+
+afterAll(() => {
+  console.error = originalConsoleError;
+});
+
 describe('TableV2', () => {
   test('it should display all the data', async () => {
     const { getAllByRole } = render(
@@ -263,6 +274,40 @@ describe('TableV2', () => {
     const rows = getAllByRole('row');
     expect(rows.length).toBe(2); // header + 1 matching data row
     expect(rows[1]).toHaveTextContent(/Yohann/i);
+  });
+
+  describe('react-table prop spreading', () => {
+    it('does not spread a key into JSX nor miss a key when rendering a sortable single-select table', async () => {
+      render(
+        <div>
+          <Table
+            status="success"
+            columns={columns}
+            data={data}
+            defaultSortingKey={'firstName'}
+          >
+            <Table.SingleSelectableContent
+              rowHeight="h40"
+              separationLineVariant="backgroundLevel3"
+              onRowSelected={jest.fn()}
+            />
+          </Table>
+        </div>,
+      );
+      await waitFor(() => screen.queryAllByRole('img', { hidden: true }));
+
+      expect(screen.getAllByRole('row')).toHaveLength(5);
+      expect(
+        consoleErrorMessages.filter((message) =>
+          message.includes('is being spread into JSX'),
+        ),
+      ).toEqual([]);
+      expect(
+        consoleErrorMessages.filter((message) =>
+          message.includes('unique "key" prop'),
+        ),
+      ).toEqual([]);
+    });
   });
 });
 
