@@ -173,7 +173,7 @@
             ],
             "required": false,
             "type": {
-              "name": "((event: FocusEvent) => void)"
+              "name": "FocusEventHandler<HTMLInputElement>"
             }
           },
           "onBlur": {
@@ -188,7 +188,7 @@
             ],
             "required": false,
             "type": {
-              "name": "((event: FocusEvent) => void)"
+              "name": "FocusEventHandler<HTMLInputElement>"
             }
           },
           "onChange": {
@@ -329,6 +329,36 @@
             "required": false,
             "type": {
               "name": "number"
+            }
+          },
+          "aria-label": {
+            "defaultValue": null,
+            "description": "Names the field when no `<label htmlFor={id}>` is rendered, such as a filter in a toolbar.",
+            "name": "aria-label",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/selectv2/Selectv2.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "string"
+            }
+          },
+          "aria-labelledby": {
+            "defaultValue": null,
+            "description": "Names the field from visible text elsewhere on the page, by that element's id.",
+            "name": "aria-labelledby",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/selectv2/Selectv2.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "string"
             }
           }
         },
@@ -6598,7 +6628,7 @@
             ],
             "required": false,
             "type": {
-              "name": "((event: FocusEvent) => void)"
+              "name": "FocusEventHandler<HTMLInputElement>"
             }
           },
           "onBlur": {
@@ -6613,7 +6643,7 @@
             ],
             "required": false,
             "type": {
-              "name": "((event: FocusEvent) => void)"
+              "name": "FocusEventHandler<HTMLInputElement>"
             }
           },
           "onChange": {
@@ -6754,6 +6784,36 @@
             "required": false,
             "type": {
               "name": "number"
+            }
+          },
+          "aria-label": {
+            "defaultValue": null,
+            "description": "Names the field when no `<label htmlFor={id}>` is rendered, such as a filter in a toolbar.",
+            "name": "aria-label",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/selectv2/Selectv2.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "string"
+            }
+          },
+          "aria-labelledby": {
+            "defaultValue": null,
+            "description": "Names the field from visible text elsewhere on the page, by that element's id.",
+            "name": "aria-labelledby",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/selectv2/Selectv2.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "string"
             }
           }
         },
@@ -6872,7 +6932,7 @@
           "name": "Guideline",
           "path": "./stories/Select/select.guideline.mdx",
           "title": "Components/Inputs/Select",
-          "content": "import {\n  Meta,\n  Story,\n  Canvas,\n  Primary,\n  Controls,\n  Unstyled,\n  Source,\n} from '@storybook/addon-docs/blocks';\nimport { Select } from '../../src/lib/components/selectv2/Selectv2.component';\n\nimport * as SelectStories from './selectv2.stories';\n\n<Meta name=\"Guideline\" of={SelectStories} />\n\n<style>{`\n  .sbdocs-content h2 { margin-top: 5rem; }\n  .sbdocs-content h3 { margin-top: 3rem; }\n  .sbdocs-content .sb-story { margin-bottom: 0.5rem; }\n  .sbdocs-content .sbdocs-preview { margin-bottom: 1.5rem; }\n`}</style>\n\n# Select\n\nSelect lets users choose one option from a list. Use it when the list is too long for radio buttons or when the options are dynamic.\n\nFor guidance on when to use Checkbox vs Toggle vs Radio vs Select, see [Guidelines/Selection Controls](?path=/docs/guidelines-selection-controls--stories).\n\n## Label conventions\n\nThe label identifies the field, not the action. Place it above or to the left of the control.\n\n- `Region` not `Select a region`\n- `Storage class` not `Choose storage class`\n- `Retention mode` not `Pick retention mode`\n\nThe placeholder is the text shown inside the control when nothing is selected. Leave it empty when the label above is sufficient. A contextual placeholder like `Select a region` is acceptable, especially when there is no visible label. Avoid generic placeholders that apply to any select in any interface.\n\n- `Select a region` or empty, not `Select an option`\n- `Choose a storage class` or empty, not `Choose a value`\n\n## Usage\n\n### Icons\n\nYou can use icons to differentiate options. When using icons, all options must have one. Mixing options with and without icons creates an inconsistent list.\n\n<Canvas of={SelectStories.WithIcons} sourceState=\"none\" />\n\n### Inside a modal\n\nWhen placing a Select inside a modal, add `menuPosition=\"fixed\"` to prevent the dropdown from being clipped by the modal overflow.\n\n<Canvas of={SelectStories.InsideModal} sourceState=\"none\" />\n\n## Variations\n\nThe select component come with multiple props allowing customization and adaptation to various scenarios.\n\n### Size variations\n\nBy default the Select component width is 20.5rem .\nYou can reduce its size by defining the 'size' props to two third, half or one third of the default size :\n\n<Story of={SelectStories.DifferentSizes} />\n\n### Options number\n\nDepending on the number of options provided to the select, different features will be automatically enabled.\n\n#### No option\n\nWhen no option are provided, a clear information will be given to the user\n\n<Story of={SelectStories.WithoutOptions} />\n\n#### Scrollbar\n\nWhen the number of options exceeds seven, a scrollbar appears, allowing users to scroll through the available options.\n\n<Story of={SelectStories.WithScrollbar} />\n\n#### Search bar\n\nIf the number of options is greater than eight,\na search bar is automatically added, enabling users to quickly find and select options.\n\n<Story of={SelectStories.WithSearchBar} />\n\n### Disable state\n\n#### Select\n\nThe Select component can be easily disabled, preventing user interaction.\nThis is useful in scenarios where user input is not allowed or required\n\n<Story of={SelectStories.DisabledSelect} />\n\n#### Options\n\nDisable an option when it exists in the system but is not available in the current context, and the user has a reason to know it exists. For example, a retention mode that requires a license: disabling it with an explanation lets the user understand what is possible, not just what is available right now.\n\nHide an option when it is not relevant in the current context and showing it would create confusion.\n\n<Canvas of={SelectStories.WithDisabledOptionsWithoutMessage} sourceState=\"hidden\" />\n\nAdding a `disabledReason` is strongly recommended. Without it, the user has no way to understand what is blocking them or what to do next.\n\n<Canvas of={SelectStories.WithDisabledOptionsWithMessage} sourceState=\"hidden\" />\n\n### Dropdown Placement\n\nIn cases where there is limited space at the bottom of the viewport,\nthe dropdown menu opens toward the top to ensure visibility and usability.\n\n<Canvas of={SelectStories.NotEnoughPlaceAtTheBottom} sourceState=\"hidden\" />\n\n<div style={{ height: '5rem' }} />\n",
+          "content": "import {\n  Meta,\n  Story,\n  Canvas,\n  Primary,\n  Controls,\n  Unstyled,\n  Source,\n} from '@storybook/addon-docs/blocks';\nimport { Select } from '../../src/lib/components/selectv2/Selectv2.component';\n\nimport * as SelectStories from './selectv2.stories';\n\n<Meta name=\"Guideline\" of={SelectStories} />\n\n<style>{`\n  .sbdocs-content h2 { margin-top: 5rem; }\n  .sbdocs-content h3 { margin-top: 3rem; }\n  .sbdocs-content .sb-story { margin-bottom: 0.5rem; }\n  .sbdocs-content .sbdocs-preview { margin-bottom: 1.5rem; }\n`}</style>\n\n# Select\n\nSelect lets users choose one option from a list. Use it when the list is too long for radio buttons or when the options are dynamic.\n\nFor guidance on when to use Checkbox vs Toggle vs Radio vs Select, see [Guidelines/Selection Controls](?path=/docs/guidelines-selection-controls--stories).\n\n## Label conventions\n\nThe label identifies the field, not the action. Place it above or to the left of the control.\n\n- `Region` not `Select a region`\n- `Storage class` not `Choose storage class`\n- `Retention mode` not `Pick retention mode`\n\nEvery Select needs a label whose `htmlFor` is the Select's `id`: assistive technologies and tests name the field from that label, never from the placeholder. Inside a `FormGroup`, give the Select the same `id` as the group and its label is linked.\n\nA Select with no visible label of its own, such as a filter in a toolbar, takes its name from `aria-labelledby` when visible text already names it, or from `aria-label` otherwise.\n\nThe placeholder is the text shown inside the control when nothing is selected. Leave it empty when the label is sufficient, or make it contextual like `Select a region`. Avoid generic placeholders that apply to any select in any interface.\n\n- `Select a region` or empty, not `Select an option`\n- `Choose a storage class` or empty, not `Choose a value`\n\n## Usage\n\n### Icons\n\nYou can use icons to differentiate options. When using icons, all options must have one. Mixing options with and without icons creates an inconsistent list.\n\n<Canvas of={SelectStories.WithIcons} sourceState=\"none\" />\n\n### Inside a modal\n\nWhen placing a Select inside a modal, add `menuPosition=\"fixed\"` to prevent the dropdown from being clipped by the modal overflow.\n\n<Canvas of={SelectStories.InsideModal} sourceState=\"none\" />\n\n## Variations\n\nThe select component come with multiple props allowing customization and adaptation to various scenarios.\n\n### Size variations\n\nBy default the Select component width is 20.5rem .\nYou can reduce its size by defining the 'size' props to two third, half or one third of the default size :\n\n<Story of={SelectStories.DifferentSizes} />\n\n### Options number\n\nDepending on the number of options provided to the select, different features will be automatically enabled.\n\n#### No option\n\nWhen no option are provided, a clear information will be given to the user\n\n<Story of={SelectStories.WithoutOptions} />\n\n#### Scrollbar\n\nWhen the number of options exceeds seven, a scrollbar appears, allowing users to scroll through the available options.\n\n<Story of={SelectStories.WithScrollbar} />\n\n#### Search bar\n\nIf the number of options is greater than eight,\na search bar is automatically added, enabling users to quickly find and select options.\n\n<Story of={SelectStories.WithSearchBar} />\n\n### Disable state\n\n#### Select\n\nThe Select component can be easily disabled, preventing user interaction.\nThis is useful in scenarios where user input is not allowed or required\n\n<Story of={SelectStories.DisabledSelect} />\n\n#### Options\n\nDisable an option when it exists in the system but is not available in the current context, and the user has a reason to know it exists. For example, a retention mode that requires a license: disabling it with an explanation lets the user understand what is possible, not just what is available right now.\n\nHide an option when it is not relevant in the current context and showing it would create confusion.\n\n<Canvas of={SelectStories.WithDisabledOptionsWithoutMessage} sourceState=\"hidden\" />\n\nAdding a `disabledReason` is strongly recommended. Without it, the user has no way to understand what is blocking them or what to do next.\n\n<Canvas of={SelectStories.WithDisabledOptionsWithMessage} sourceState=\"hidden\" />\n\n### Dropdown Placement\n\nIn cases where there is limited space at the bottom of the viewport,\nthe dropdown menu opens toward the top to ensure visibility and usability.\n\n<Canvas of={SelectStories.NotEnoughPlaceAtTheBottom} sourceState=\"hidden\" />\n\n<div style={{ height: '5rem' }} />\n",
           "summary": "# Select Select lets users choose one option from a list. Use it when the list is too long..."
         }
       }
@@ -6962,7 +7022,7 @@
             ],
             "required": false,
             "type": {
-              "name": "((event: FocusEvent) => void)"
+              "name": "FocusEventHandler<HTMLInputElement>"
             }
           },
           "onBlur": {
@@ -6977,7 +7037,7 @@
             ],
             "required": false,
             "type": {
-              "name": "((event: FocusEvent) => void)"
+              "name": "FocusEventHandler<HTMLInputElement>"
             }
           },
           "onChange": {
@@ -7118,6 +7178,36 @@
             "required": false,
             "type": {
               "name": "number"
+            }
+          },
+          "aria-label": {
+            "defaultValue": null,
+            "description": "Names the field when no `<label htmlFor={id}>` is rendered, such as a filter in a toolbar.",
+            "name": "aria-label",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/selectv2/Selectv2.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "string"
+            }
+          },
+          "aria-labelledby": {
+            "defaultValue": null,
+            "description": "Names the field from visible text elsewhere on the page, by that element's id.",
+            "name": "aria-labelledby",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/selectv2/Selectv2.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "string"
             }
           }
         },
@@ -11367,7 +11457,7 @@
             ],
             "required": false,
             "type": {
-              "name": "((event: FocusEvent) => void)"
+              "name": "FocusEventHandler<HTMLInputElement>"
             }
           },
           "onBlur": {
@@ -11382,7 +11472,7 @@
             ],
             "required": false,
             "type": {
-              "name": "((event: FocusEvent) => void)"
+              "name": "FocusEventHandler<HTMLInputElement>"
             }
           },
           "onChange": {
@@ -11523,6 +11613,36 @@
             "required": false,
             "type": {
               "name": "number"
+            }
+          },
+          "aria-label": {
+            "defaultValue": null,
+            "description": "Names the field when no `<label htmlFor={id}>` is rendered, such as a filter in a toolbar.",
+            "name": "aria-label",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/selectv2/Selectv2.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "string"
+            }
+          },
+          "aria-labelledby": {
+            "defaultValue": null,
+            "description": "Names the field from visible text elsewhere on the page, by that element's id.",
+            "name": "aria-labelledby",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/selectv2/Selectv2.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "string"
             }
           }
         },
@@ -13005,6 +13125,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5484
+    "durationMs": 3495
   }
 }
