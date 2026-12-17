@@ -153,32 +153,29 @@ export function SingleSelectableContent<
             style: { ...style },
           });
 
-          let rowProps = baseRowProps;
-          rowProps = {
-            ...rowProps,
-            ...{
-              onClick: (event) => {
-                if (shouldIgnoreRowEvent(event)) return;
-                const onRowSelected = onRowSelectedRef.current;
-                if (onRowSelected) return onRowSelected(row);
-              },
-              tabIndex: isSelectable ? 0 : undefined,
-              onKeyDown: (event) => {
-                // `keydown` bubbles, so without the same guard Enter or Space on
-                // a focused in-cell control selects the row *and* preventDefault()s
-                // the control's own activation.
-                if (shouldIgnoreRowEvent(event)) return;
-                const onRowSelected = onRowSelectedRef.current;
-                if (
-                  onRowSelected &&
-                  (event.key === ' ' ||
-                    event.key === 'Enter' ||
-                    event.key === 'Spacebar')
-                ) {
-                  event.preventDefault();
-                  onRowSelected(row);
-                }
-              },
+          const rowProps = {
+            ...baseRowProps,
+            onClick: (event) => {
+              if (shouldIgnoreRowEvent(event)) return;
+              const onRowSelected = onRowSelectedRef.current;
+              if (onRowSelected) return onRowSelected(row);
+            },
+            tabIndex: isSelectable ? 0 : undefined,
+            onKeyDown: (event) => {
+              // `keydown` bubbles, so without the same guard Enter or Space on
+              // a focused in-cell control selects the row *and* preventDefault()s
+              // the control's own activation.
+              if (shouldIgnoreRowEvent(event)) return;
+              const onRowSelected = onRowSelectedRef.current;
+              if (
+                onRowSelected &&
+                (event.key === ' ' ||
+                  event.key === 'Enter' ||
+                  event.key === 'Spacebar')
+              ) {
+                event.preventDefault();
+                onRowSelected(row);
+              }
             },
           };
 
