@@ -1,6 +1,6 @@
 import { ChangeEvent, ReactNode } from 'react';
 import styled from 'styled-components';
-import { spacing, Stack } from '../../spacing';
+import { spacing } from '../../spacing';
 import { Text } from '../text/Text.component';
 import { Tooltip } from '../tooltip/Tooltip.component';
 import { FocusVisibleStyle } from '../buttonv2/Buttonv2.component';
@@ -67,17 +67,24 @@ const Legend = styled.legend`
 `;
 
 const RadioInput = styled.input`
-  transform: scale(1.5);
+  align-self: center;
+`;
+
+const RadioRow = styled.span`
+  display: flex;
+  align-items: baseline;
+  gap: ${spacing.r8};
 `;
 
 const RadioLabel = styled.label<{ $disabled?: boolean }>`
   ${(props) => (props.$disabled ? 'opacity: 0.5;' : '')}
 
   [type='radio'] {
-    width: 0.75rem;
-    height: 0.75rem;
+    margin: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
     color: ${(props) => props.theme.textPrimary};
-    vertical-align: middle;
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
@@ -163,7 +170,7 @@ const RadioOptionItem = ({
 
   const input = (
     <RadioLabel $disabled={isDisabled} className="sc-radio">
-      <Stack>
+      <RadioRow>
         <RadioInput
           type="radio"
           name={name}
@@ -173,7 +180,7 @@ const RadioOptionItem = ({
           onChange={handleChange}
         />
         <Text>{option.label}</Text>
-      </Stack>
+      </RadioRow>
     </RadioLabel>
   );
 
