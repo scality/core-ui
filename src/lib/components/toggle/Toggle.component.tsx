@@ -66,6 +66,21 @@ const ToggleInput = styled.input`
   }
   display: none;
 `;
+// With no text, the Stack makes up a baseline from Switch's bottom border
+// edge, which sits above the text centre of a neighbouring FormGroup label.
+// The zero-width-space ::before is the first flex item and supplies a real
+// text baseline, (ascent - descent) / 2 below the switch's centre.
+const SwitchBaseline = styled.span`
+  display: inline-flex;
+  align-items: center;
+  font-size: 1rem;
+  line-height: 1rem;
+
+  &::before {
+    content: '\\200B';
+    content: '\\200B' / '';
+  }
+`;
 const StyledSwitchLabel = styled.label`
   color: ${(props) => props.theme.textPrimary};
 `;
@@ -73,6 +88,42 @@ const StyledSwitchLabel = styled.label`
 function ToggleSwitch({ toggle, label, onChange, disabled, ...rest }: Props) {
   const { isContextAvailable } = useFieldContext();
   const checkboxRef = useRef<HTMLInputElement | null>(null);
+
+  const control = (
+    <Switch
+      htmlFor={rest['id']}
+      role="checkbox"
+      aria-checked={toggle}
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled}
+      $disabled={disabled}
+      onKeyDown={(e) => {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+
+          checkboxRef.current && checkboxRef.current.click();
+        }
+      }}
+      aria-labelledby={
+        label
+          ? `${rest['id']}-label`
+          : isContextAvailable
+            ? `${LABEL_PREFIX}${rest['id']}`
+            : undefined
+      }
+    >
+      <ToggleInput
+        type="checkbox"
+        checked={toggle}
+        onChange={onChange}
+        disabled={disabled}
+        ref={checkboxRef}
+        {...rest}
+      />
+      <Slider className="sc-slider" $toggle={toggle} />
+    </Switch>
+  );
 
   return (
     <StyledSwitchLabel
@@ -82,39 +133,7 @@ function ToggleSwitch({ toggle, label, onChange, disabled, ...rest }: Props) {
     >
       <ToggleContainer className="sc-toggle" $disabled={disabled}>
         <Stack gap={'r8'} style={{ alignItems: 'baseline' }}>
-          <Switch
-            htmlFor={rest['id']}
-            role="checkbox"
-            aria-checked={toggle}
-            tabIndex={disabled ? -1 : 0}
-            aria-disabled={disabled}
-            $disabled={disabled}
-            onKeyDown={(e) => {
-              if (e.code === 'Space' || e.code === 'Enter') {
-                e.preventDefault();
-                e.stopPropagation();
-
-                checkboxRef.current && checkboxRef.current.click();
-              }
-            }}
-            aria-labelledby={
-              label
-                ? `${rest['id']}-label`
-                : isContextAvailable
-                  ? `${LABEL_PREFIX}${rest['id']}`
-                  : undefined
-            }
-          >
-            <ToggleInput
-              type="checkbox"
-              checked={toggle}
-              onChange={onChange}
-              disabled={disabled}
-              ref={checkboxRef}
-              {...rest}
-            />
-            <Slider className="sc-slider" $toggle={toggle} />
-          </Switch>
+          {label ? control : <SwitchBaseline>{control}</SwitchBaseline>}
           {label && <Text>{label}</Text>}
         </Stack>
       </ToggleContainer>
