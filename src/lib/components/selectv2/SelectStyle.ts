@@ -12,7 +12,6 @@ type SelectStyleProps = {
   itemsPerScrollWindow: number;
   setIsMenuBottom: (isMenuBottom: boolean) => void;
   keyboardFocusEnabled: boolean;
-  selectedOption: unknown;
   groupIdPrefix: string;
   groupIndexByLabel: Record<string, number>;
 };

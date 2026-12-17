@@ -427,8 +427,7 @@ const ValueContainer = <
   children,
   ...props
 }: ValueContainerProps<OptionType, IsMulti, GroupType>) => {
-  // @ts-expect-error
-  const selectedOption = props.selectProps.selectedOption;
+  const [selectedOption] = props.getValue() as readonly SelectOptionProps[];
   const icon = selectedOption ? selectedOption.icon : null;
 
   return (
@@ -458,8 +457,8 @@ export type SelectProps = {
   disabled?: boolean;
   children?: ReactNode;
   value?: string;
-  onFocus?: (event: FocusEvent) => void;
-  onBlur?: (event: FocusEvent) => void;
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  onBlur?: FocusEventHandler<HTMLInputElement>;
   onChange: (newValue: string) => void;
   variant?: 'default' | 'rounded';
   size?: '1' | '2/3' | '1/2' | '1/3';
@@ -696,7 +695,6 @@ function SelectBox<
               searchSelection || options.find((opt) => opt.value === value)
             }
             inputValue={options.length > NOPT_SEARCH ? searchValue : undefined}
-            selectedOption={options.find((opt) => opt.value === value)}
             keyboardFocusEnabled={keyboardFocusEnabled}
             options={groupedOptions}
             isDisabled={disabled}
@@ -725,8 +723,8 @@ function SelectBox<
             }
             isMenuBottom={isMenuBottom}
             setIsMenuBottom={setIsMenuBottom}
-            onBlur={onBlur as unknown as FocusEventHandler<HTMLInputElement>}
-            onFocus={onFocus as unknown as FocusEventHandler<HTMLInputElement>}
+            onBlur={onBlur}
+            onFocus={onFocus}
             onMenuClose={() => setKeyboardFocusEnabled(false)}
             onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
               if (
