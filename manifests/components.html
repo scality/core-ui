@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">407 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/407 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">35 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">410 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/410 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">35 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>4.1s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>3.6s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -20500,9 +20500,9 @@ import { action } from 'storybook/actions';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Table</h2>
       <div class="badges">
-        <label for="c-62-components-data-display-table-props" class="badge ok as-toggle">17 prop types</label>
+        <label for="c-62-components-data-display-table-props" class="badge ok as-toggle">18 prop types</label>
         
-        <label for="c-62-components-data-display-table-stories" class="badge ok as-toggle">14 stories</label>
+        <label for="c-62-components-data-display-table-stories" class="badge ok as-toggle">17 stories</label>
         <label for="c-62-components-data-display-table-docs" class="badge ok as-toggle">1 doc</label>
         
       </div>
@@ -20531,7 +20531,7 @@ import { action } from 'storybook/actions';</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen-typescript)</small></span>
-              <span class="badge ok">17 prop types</span>
+              <span class="badge ok">18 prop types</span>
             </div>
             <pre><code>Component: src/lib/components/tablev2/Tablev2.component.tsx::Table</code></pre>
             <pre><code>Props:</code></pre>
@@ -20620,7 +20620,23 @@ sortTypes?: Record&lt;string, SortByFn&lt;DATA_ROW&gt;&gt;
  */
 status?: &quot;error&quot; | &quot;loading&quot; | &quot;idle&quot; | &quot;success&quot;
 
-updateTableData?: (&lt;DATA_ROW_KEY extends keyof DATA_ROW&gt;(rowId: string, columnName: DATA_ROW_KEY, value: DATA_ROW[DATA_ROW_KEY]) =&gt; void)</code></pre>
+updateTableData?: (&lt;DATA_ROW_KEY extends keyof DATA_ROW&gt;(rowId: string, columnName: DATA_ROW_KEY, value: DATA_ROW[DATA_ROW_KEY]) =&gt; void)
+
+/**
+ * How many rows to show. An explicit request, so a container that resolves a
+ * height does not overrule it; `data.length` asks for the whole table. The
+ * body scrolls past this many rows.
+ * 
+ * Two limits still apply. The table never grows past its container, so a
+ * container shorter than the rows asked for wins and the body scrolls; and
+ * the count is capped by how many rows there are to show, searching included,
+ * so no empty strip opens under the last one. A count below one shows one.
+ * 
+ * Left unset, the table fills a container that resolves a height and falls
+ * back to ten rows in one that does not. Every row asked for is mounted, so
+ * a large number costs what it says.
+ */
+visibleRows?: number</code></pre>
           </div>
         </div>
     
@@ -21574,6 +21590,139 @@ import { BrowserRouter, BrowserRouter as Router } from 'react-router';</code></p
           /&gt;
         &lt;/Table&gt;
       &lt;/div&gt;
+    &lt;/&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sized By Its Rows</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SizedByItsRows = () =&gt; {
+  return (
+    &lt;&gt;
+      &lt;Title&gt;A plain div, which resolves no height&lt;/Title&gt;
+      &lt;div&gt;
+        &lt;RowsTable data={data} /&gt;
+        &lt;AfterTheTable /&gt;
+      &lt;/div&gt;
+
+      &lt;Title&gt;A plain div, multi-selectable content&lt;/Title&gt;
+      &lt;div&gt;
+        &lt;RowsTable data={data} multiSelectable /&gt;
+        &lt;AfterTheTable /&gt;
+      &lt;/div&gt;
+
+      &lt;Title&gt;Same, with 500 rows: ten are shown and the body scrolls&lt;/Title&gt;
+      &lt;div&gt;
+        &lt;RowsTable data={manyRows} /&gt;
+        &lt;AfterTheTable /&gt;
+      &lt;/div&gt;
+
+      &lt;Title&gt;
+        A failed request keeps its rows loaded: the body is as tall as the
+        message, not as tall as the rows behind it
+      &lt;/Title&gt;
+      &lt;div&gt;
+        &lt;Table
+          columns={columns}
+          data={manyRows}
+          defaultSortingKey={&#39;health&#39;}
+          getRowId={getRowId}
+          error={new Error(&#39;Request failed&#39;)}
+          entityName={{ en: { singular: &#39;user&#39;, plural: &#39;users&#39; } }}
+        &gt;
+          &lt;Table.SingleSelectableContent
+            rowHeight=&quot;h40&quot;
+            separationLineVariant=&quot;backgroundLevel3&quot;
+          /&gt;
+        &lt;/Table&gt;
+        &lt;AfterTheTable /&gt;
+      &lt;/div&gt;
+
+      &lt;Title&gt;A container 400px tall: the table fills it&lt;/Title&gt;
+      &lt;div
+        style={{ height: &#39;400px&#39;, display: &#39;flex&#39;, flexDirection: &#39;column&#39; }}
+      &gt;
+        &lt;div style={{ flex: 1, minHeight: 0 }}&gt;
+          &lt;RowsTable data={manyRows} /&gt;
+        &lt;/div&gt;
+        &lt;AfterTheTable /&gt;
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Visible Rows</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const VisibleRows = () =&gt; {
+  return (
+    &lt;&gt;
+      &lt;Title&gt;visibleRows=3 of 500, in a div that resolves no height&lt;/Title&gt;
+      &lt;div&gt;
+        &lt;RowsTable data={manyRows} visibleRows={3} /&gt;
+        &lt;AfterTheTable /&gt;
+      &lt;/div&gt;
+
+      &lt;Title&gt;visibleRows=3 of 500, in a container 400px tall&lt;/Title&gt;
+      &lt;div
+        style={{ height: &#39;400px&#39;, display: &#39;flex&#39;, flexDirection: &#39;column&#39; }}
+      &gt;
+        &lt;div style={{ flex: 1, minHeight: 0 }}&gt;
+          &lt;RowsTable data={manyRows} visibleRows={3} /&gt;
+        &lt;/div&gt;
+        &lt;AfterTheTable /&gt;
+      &lt;/div&gt;
+
+      &lt;Title&gt;visibleRows=data.length shows the whole table&lt;/Title&gt;
+      &lt;div&gt;
+        &lt;RowsTable data={data} visibleRows={data.length} /&gt;
+        &lt;AfterTheTable /&gt;
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">In A Modal</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const InAModal = () =&gt; {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    &lt;&gt;
+      &lt;Title&gt;A modal sizes itself around its content&lt;/Title&gt;
+      &lt;Button
+        variant=&quot;secondary&quot;
+        label=&quot;Open the modal&quot;
+        onClick={() =&gt; setIsOpen(true)}
+      /&gt;
+      &lt;Modal
+        isOpen={isOpen}
+        close={() =&gt; setIsOpen(false)}
+        title=&quot;Users&quot;
+        wide
+        actions={{
+          confirm: { label: &#39;Close&#39;, onClick: () =&gt; setIsOpen(false) },
+        }}
+      &gt;
+        &lt;RowsTable data={data} /&gt;
+      &lt;/Modal&gt;
     &lt;/&gt;
   );
 };</code></pre>

@@ -4177,6 +4177,21 @@
               "name": "boolean"
             }
           },
+          "visibleRows": {
+            "defaultValue": null,
+            "description": "How many rows to show. An explicit request, so a container that resolves a\nheight does not overrule it; `data.length` asks for the whole table. The\nbody scrolls past this many rows.\n\nTwo limits still apply. The table never grows past its container, so a\ncontainer shorter than the rows asked for wins and the body scrolls; and\nthe count is capped by how many rows there are to show, searching included,\nso no empty strip opens under the last one. A count below one shows one.\n\nLeft unset, the table fills a container that resolves a height and falls\nback to ten rows in one that does not. Every row asked for is mounted, so\na large number costs what it says.",
+            "name": "visibleRows",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/tablev2/Tablev2.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "number"
+            }
+          },
           "updateTableData": {
             "defaultValue": null,
             "description": "",
@@ -4356,6 +4371,21 @@
           "id": "components-data-display-table--reveal-trigger-in-a-tight-row",
           "name": "Reveal Trigger In A Tight Row",
           "snippet": "const RevealTriggerInATightRow = () => {\n  return (\n    <>\n      <Title>Reveal trigger in a row with no room left</Title>\n      <div\n        style={{\n          height: '320px',\n          width: '900px',\n          minWidth: '320px',\n          maxWidth: '100%',\n          resize: 'horizontal',\n          overflow: 'hidden',\n          padding: '20px',\n          border: '1px dashed currentColor',\n          boxSizing: 'border-box',\n        }}\n      >\n        <Table\n          columns={tightRowColumns}\n          data={data}\n          defaultSortingKey={'firstName'}\n          getRowId={getRowId}\n          revealDroppedColumns\n        >\n          <Table.SingleSelectableContent\n            rowHeight=\"h40\"\n            separationLineVariant=\"backgroundLevel3\"\n          />\n        </Table>\n      </div>\n    </>\n  );\n};"
+        },
+        {
+          "id": "components-data-display-table--sized-by-its-rows",
+          "name": "Sized By Its Rows",
+          "snippet": "const SizedByItsRows = () => {\n  return (\n    <>\n      <Title>A plain div, which resolves no height</Title>\n      <div>\n        <RowsTable data={data} />\n        <AfterTheTable />\n      </div>\n\n      <Title>A plain div, multi-selectable content</Title>\n      <div>\n        <RowsTable data={data} multiSelectable />\n        <AfterTheTable />\n      </div>\n\n      <Title>Same, with 500 rows: ten are shown and the body scrolls</Title>\n      <div>\n        <RowsTable data={manyRows} />\n        <AfterTheTable />\n      </div>\n\n      <Title>\n        A failed request keeps its rows loaded: the body is as tall as the\n        message, not as tall as the rows behind it\n      </Title>\n      <div>\n        <Table\n          columns={columns}\n          data={manyRows}\n          defaultSortingKey={'health'}\n          getRowId={getRowId}\n          error={new Error('Request failed')}\n          entityName={{ en: { singular: 'user', plural: 'users' } }}\n        >\n          <Table.SingleSelectableContent\n            rowHeight=\"h40\"\n            separationLineVariant=\"backgroundLevel3\"\n          />\n        </Table>\n        <AfterTheTable />\n      </div>\n\n      <Title>A container 400px tall: the table fills it</Title>\n      <div\n        style={{ height: '400px', display: 'flex', flexDirection: 'column' }}\n      >\n        <div style={{ flex: 1, minHeight: 0 }}>\n          <RowsTable data={manyRows} />\n        </div>\n        <AfterTheTable />\n      </div>\n    </>\n  );\n};"
+        },
+        {
+          "id": "components-data-display-table--visible-rows",
+          "name": "Visible Rows",
+          "snippet": "const VisibleRows = () => {\n  return (\n    <>\n      <Title>visibleRows=3 of 500, in a div that resolves no height</Title>\n      <div>\n        <RowsTable data={manyRows} visibleRows={3} />\n        <AfterTheTable />\n      </div>\n\n      <Title>visibleRows=3 of 500, in a container 400px tall</Title>\n      <div\n        style={{ height: '400px', display: 'flex', flexDirection: 'column' }}\n      >\n        <div style={{ flex: 1, minHeight: 0 }}>\n          <RowsTable data={manyRows} visibleRows={3} />\n        </div>\n        <AfterTheTable />\n      </div>\n\n      <Title>visibleRows=data.length shows the whole table</Title>\n      <div>\n        <RowsTable data={data} visibleRows={data.length} />\n        <AfterTheTable />\n      </div>\n    </>\n  );\n};"
+        },
+        {
+          "id": "components-data-display-table--in-a-modal",
+          "name": "In A Modal",
+          "snippet": "const InAModal = () => {\n  const [isOpen, setIsOpen] = useState(false);\n\n  return (\n    <>\n      <Title>A modal sizes itself around its content</Title>\n      <Button\n        variant=\"secondary\"\n        label=\"Open the modal\"\n        onClick={() => setIsOpen(true)}\n      />\n      <Modal\n        isOpen={isOpen}\n        close={() => setIsOpen(false)}\n        title=\"Users\"\n        wide\n        actions={{\n          confirm: { label: 'Close', onClick: () => setIsOpen(false) },\n        }}\n      >\n        <RowsTable data={data} />\n      </Modal>\n    </>\n  );\n};"
         }
       ],
       "import": "import { Box, Button, EmptyCell, Icon, Modal, Stack, Table, Title } from '@scality/core-ui';\nimport { BrowserRouter, BrowserRouter as Router } from 'react-router';",
@@ -13125,6 +13155,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 4118
+    "durationMs": 3608
   }
 }
