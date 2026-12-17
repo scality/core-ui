@@ -104,6 +104,9 @@ export function Dropzone({
    * stacks them centred once the zone is too narrow to hold that line. `large`
    * stacks and centres them at every width, for a page or step whose main task
    * is providing files.
+   *
+   * `inline` needs a parent that gives it a definite width (block layout or a
+   * flex grow factor); it does not size to its content.
    */
   variant: 'inline' | 'large';
   /**
