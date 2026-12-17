@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CoreUiThemeProvider } from '../coreuithemeprovider/CoreUiThemeProvider';
+import { Icon } from '../icon/Icon.component';
 import { Navbar, selectVisibleTabs, getInitials } from './Navbar.component';
 import { coreUIAvailableThemes } from '../../style/theme';
 
@@ -22,7 +23,7 @@ const tabs = [
 const userAction = {
   type: 'dropdown' as const,
   text: 'Carlito',
-  icon: <i className="fas fa-user" />,
+  icon: <Icon name="Simple-user" />,
   items: [{ label: 'Log out', onClick: () => {} }],
 };
 
@@ -41,7 +42,19 @@ const originalOffsetWidth = Object.getOwnPropertyDescriptor(
   HTMLElement.prototype,
   'offsetWidth',
 );
-beforeAll(() => {
+beforeAll(async () => {
+  const { container, unmount } = render(
+    <CoreUiThemeProvider theme={theme}>
+      <Icon name="Simple-user" />
+      <Icon name="Cubes" />
+      <Icon name="Dropdown-down" />
+      <Icon name="Lat-menu" />
+    </CoreUiThemeProvider>,
+  );
+  await waitFor(() =>
+    expect(container.querySelectorAll('svg.svg-inline--fa')).toHaveLength(4),
+  );
+  unmount();
   Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
     configurable: true,
     get: () => TAB_WIDTH,
@@ -193,7 +206,7 @@ describe('Navbar responsiveness', () => {
         {
           type: 'dropdown' as const,
           text: 'Carlito Gonzalez',
-          icon: <i className="fas fa-user" />,
+          icon: <Icon name="Simple-user" />,
           items: [{ label: 'Log out', onClick: () => {} }],
         },
       ],
@@ -211,7 +224,7 @@ describe('Navbar responsiveness', () => {
       rightActions: [
         {
           type: 'dropdown' as const,
-          icon: <i className="fas fa-th" />,
+          icon: <Icon name="Cubes" />,
           items: [{ label: 'App 1', onClick: () => {} }],
         },
       ],
