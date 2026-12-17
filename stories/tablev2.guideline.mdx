@@ -40,9 +40,21 @@ number of remaining ones as "+1" or "+2", then the question mark listing them al
 `ConstrainedText` for the first value and the count as plain text. Values hidden by a `dropAt`
 breakpoint are a separate case, handled by `revealDroppedColumns` below.
 
+## Toolbar and main action
+
+The table's main action, such as create or import, is a primary `Button` in the toolbar above the
+table. It sits on the right, opposite `Table.SearchWithQueryParams` on the left. It never goes in a
+row, in the action column, or below the table.
+
+<Canvas of={TableStories.TableWithToolbar} />
+
+For the same toolbar in a full page, see the ResourceListPage example in the
+[Layout guideline](?path=/docs/templates-layout2--guideline#resource-listing-pages).
+
 ## Action column
 
-Tables may include an action column on the far right for row-level actions.
+Tables may include an action column on the far right for row-level actions. It holds row-level
+actions only; the main action goes in the toolbar.
 
 - `Header` must be an empty string. Never "Actions", "Details", or any other label.
 - Buttons are right-aligned within the cell.
@@ -107,6 +119,13 @@ Give a column a `dropAt` breakpoint and it hides once the table is narrower than
 without one always stay. Below, Age drops at 550px and Last Name at 700px; First Name and
 "Replication Health" have no breakpoint.
 
+By default every column is visible at a viewport of 1200px or more, and columns drop only below
+that. `dropAt` is compared to the table's own container width, not the window, so pick each value
+below the width the table actually has at a 1200px viewport, after the navigation, the page padding
+and any side panel. Never write `dropAt={1200}`: the table is always narrower than the viewport, so
+that column would already be gone at 1200px. The viewport is the wrong box to measure, see
+[Guidelines/Responsive](?path=/docs/guidelines-responsive--stories).
+
 Drag the frame's bottom-right corner to resize it.
 
 <Canvas of={TableStories.ResponsiveColumnDrop} layout="fullscreen" />
@@ -144,3 +163,12 @@ its label, and it will overflow rather than clip.
 
 Give such a button `iconOnly={n}` so it collapses to its icon below `n` px instead. Prefer that to
 widening the column, which would cost every other column its share of the space.
+
+### A cell never sets minWidth
+
+Every body cell is reset to `min-width: 0`, and `cellStyle` is spread after that reset, so a
+`cellStyle.minWidth` wins and puts a floor under the column. Columns are sized by grow factor, so
+once the minimums add up to more than the row width, the body scrolls horizontally and the header
+follows through synced scroll. That is the horizontal-scroll mode `dropAt` replaced.
+
+Use `dropAt` to drop the column instead, and `iconOnly` for a control that cannot shrink.
