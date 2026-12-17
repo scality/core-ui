@@ -17,6 +17,19 @@ const fileInput = (container: HTMLElement) =>
 const textFile = (name: string) =>
   new File(['content'], name, { type: 'text/plain' });
 
+const dropFiles = (container: HTMLElement, files: File[]) =>
+  fireEvent.drop(fileInput(container).parentElement as HTMLElement, {
+    dataTransfer: {
+      files,
+      items: files.map((file) => ({
+        kind: 'file',
+        type: file.type,
+        getAsFile: () => file,
+      })),
+      types: ['Files'],
+    },
+  });
+
 describe('Dropzone', () => {
   it('lists the picked files and reports them through onChange', async () => {
     const onChange = jest.fn();
@@ -130,19 +143,7 @@ describe('Dropzone', () => {
       <Dropzone variant="inline" {...props} onChange={onChange} />,
       { wrapper: Wrapper },
     );
-    const files = [textFile('first.txt'), textFile('second.txt')];
-
-    fireEvent.drop(fileInput(container).parentElement as HTMLElement, {
-      dataTransfer: {
-        files,
-        items: files.map((file) => ({
-          kind: 'file',
-          type: file.type,
-          getAsFile: () => file,
-        })),
-        types: ['Files'],
-      },
-    });
+    dropFiles(container, [textFile('first.txt'), textFile('second.txt')]);
 
     expect(await screen.findByText('first.txt')).toBeInTheDocument();
     expect(
@@ -209,12 +210,16 @@ describe('Dropzone', () => {
     expect(screen.queryByText(/too large/)).not.toBeInTheDocument();
   });
 
-  it('takes the reason from labels when one is given', async () => {
+  it.each([
+    ['invalidType', { accept: { 'image/png': ['.png'] } }],
+    ['tooLarge', { maxSize: 1 }],
+    ['tooSmall', { minSize: 100 }],
+  ] as const)('takes the %s reason from labels when one is given', async (key, props) => {
     const { container } = render(
       <Dropzone
         variant="inline"
-        accept={{ 'image/png': ['.png'] }}
-        labels={{ invalidType: 'is not a PNG image' }}
+        {...props}
+        labels={{ [key]: 'is refused here' }}
       />,
       { wrapper: Wrapper },
     );
@@ -222,7 +227,44 @@ describe('Dropzone', () => {
     userEvent.upload(fileInput(container), textFile('notes.txt'));
 
     expect(
-      await screen.findByText('notes.txt is not a PNG image'),
+      await screen.findByText('notes.txt is refused here'),
+    ).toBeInTheDocument();
+  });
+
+  it('takes the tooManyFiles reason from labels when one is given', async () => {
+    const { container } = render(
+      <Dropzone
+        variant="inline"
+        labels={{ tooManyFiles: 'is one file too many' }}
+      />,
+      { wrapper: Wrapper },
+    );
+    dropFiles(container, [textFile('first.txt'), textFile('second.txt')]);
+
+    expect(
+      await screen.findByText('second.txt is one file too many'),
+    ).toBeInTheDocument();
+  });
+
+  it('gives each refused file its own reason when several are refused at once', async () => {
+    const { container } = render(
+      <Dropzone
+        variant="inline"
+        multiple
+        accept={{ 'image/png': ['.png'] }}
+        maxSize={1}
+      />,
+      { wrapper: Wrapper },
+    );
+    dropFiles(container, [
+      textFile('notes.txt'),
+      new File(['content'], 'photo.png', { type: 'image/png' }),
+    ]);
+
+    expect(
+      await screen.findByText(
+        'notes.txt is not an accepted file type, photo.png is too large',
+      ),
     ).toBeInTheDocument();
   });
 

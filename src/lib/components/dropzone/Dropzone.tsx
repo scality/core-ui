@@ -166,8 +166,9 @@ export function Dropzone({
         $variant={variant}
       >
         <input {...getInputProps()} />
-        {/* Declares the `responsive` container that ContentStack's width query reads. */}
-        <Box container flex="1">
+        {/* Declares the `responsive` container that ContentStack's width query reads. Only the
+            inline variant has that query. */}
+        <Box container={variant === 'inline'} flex="1">
           {!multiple && acceptedFiles.length === 1 ? (
             <FileListItem>
               <Text>{acceptedFiles[0].name}</Text>
