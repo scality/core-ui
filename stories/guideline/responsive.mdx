@@ -110,8 +110,15 @@ the form query it, so fields become fluid and each `FormSection` flips from a
 two-column row layout to a stacked one when it runs out of room. A collapsing
 `Button` placed inside a `responsive` Form therefore works with no extra wrapper.
 
-See the **Form → Guideline** page for the flip thresholds and the label-column
-rules.
+There is no breakpoint prop. Each `FormSection` stacks below
+`calc(24ch + 10rem + 2rem)` of container width: the label floor (`24ch`), plus the
+field floor (`10rem`), plus the column gap (`2rem`).
+
+When `forceLabelWidth` is set on a `FormSection`, the label floor becomes
+`min(<forceLabelWidth>, 24ch)`.
+
+See the **Form → Guideline** page for the rationale behind the flip thresholds and
+the label-column rules.
 
 ### Table — column `dropAt`
 
