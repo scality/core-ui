@@ -106,13 +106,21 @@ export const IconHelp = ({
 /**
  * A help icon annotating a label, pulled back onto the room `helpIconReserve` left
  * for it by exactly its own width, so it costs the last line nothing to place.
+ * Pass an `aria-label` derived from the field label (e.g. "More information about
+ * Retry count") so several help buttons on one screen stay distinguishable.
  */
 export const LabelHelpIcon = ({
   tooltipMessage,
+  'aria-label': ariaLabel,
 }: {
   tooltipMessage: ReactNode;
+  'aria-label'?: string;
 }) => (
   <HelpIconSlot>
-    <IconHelp tooltipMessage={tooltipMessage} overlayStyle={maxWidthTooltip} />
+    <IconHelp
+      tooltipMessage={tooltipMessage}
+      overlayStyle={maxWidthTooltip}
+      aria-label={ariaLabel}
+    />
   </HelpIconSlot>
 );

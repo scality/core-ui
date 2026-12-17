@@ -384,6 +384,8 @@ const FormGroup = ({
     responsive,
   };
 
+  const trimmedLabel = trimLabelEnd(label);
+
   const labelContent = (
     <label
       htmlFor={id}
@@ -398,13 +400,20 @@ const FormGroup = ({
         color={disabled ? undefined : 'textSecondary'}
         $reserveHelpIcon={!!labelHelpTooltip}
       >
-        {trimLabelEnd(label)}
+        {trimmedLabel}
         {requireMode !== 'all' && required && <LabelMarker>{' *'}</LabelMarker>}
         {requireMode === 'all' && !required && (
           <LabelMarker>{' (optional)'}</LabelMarker>
         )}
       </LabelText>
-      {labelHelpTooltip && <LabelHelpIcon tooltipMessage={labelHelpTooltip} />}
+      {labelHelpTooltip && (
+        <LabelHelpIcon
+          tooltipMessage={labelHelpTooltip}
+          aria-label={
+            trimmedLabel ? `More information about ${trimmedLabel}` : undefined
+          }
+        />
+      )}
     </label>
   );
 

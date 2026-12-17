@@ -122,10 +122,93 @@ describe('Form', () => {
       </Form>,
     );
 
-    const help = screen.getByRole('button', { name: 'More information' });
+    const help = screen.getByRole('button', {
+      name: 'More information about Enable LDAP Over TLS',
+    });
     expect(
       screen.getByText('Enable LDAP Over TLS').closest('label'),
     ).toContainElement(help);
+  });
+
+  describe('help button name', () => {
+    it('names the help button after its label', () => {
+      render(
+        <Form layout={{ kind: 'tab' }}>
+          <FormSection>
+            <FormGroup
+              id="reset-field"
+              label="Failure reset time"
+              labelHelpTooltip="How long before failures are forgotten."
+              content={<input type="text" id="reset-field" />}
+            />
+          </FormSection>
+        </Form>,
+      );
+
+      expect(
+        screen.getByRole('button', {
+          name: 'More information about Failure reset time',
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it('tells apart several help buttons in one section', () => {
+      render(
+        <Form layout={{ kind: 'tab' }}>
+          <FormSection>
+            <FormGroup
+              id="reset-field"
+              label="Failure reset time"
+              labelHelpTooltip="How long before failures are forgotten."
+              content={<input type="text" id="reset-field" />}
+            />
+            <FormGroup
+              id="retry-field"
+              label="Retry count"
+              labelHelpTooltip="How many times to retry."
+              content={<input type="text" id="retry-field" />}
+            />
+          </FormSection>
+        </Form>,
+      );
+
+      expect(
+        screen.getByRole('button', {
+          name: 'More information about Failure reset time',
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {
+          name: 'More information about Retry count',
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'More information', exact: true }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('leaves a trailing space and the required marker out of the name', () => {
+      render(
+        <Form layout={{ kind: 'tab' }}>
+          <FormSection>
+            <FormGroup
+              id="user-field"
+              label="User name "
+              required
+              labelHelpTooltip="The login of the account."
+              content={<input type="text" id="user-field" />}
+            />
+          </FormSection>
+        </Form>,
+      );
+
+      expect(
+        screen.getByRole('button', {
+          name: 'More information about User name',
+          exact: true,
+        }),
+      ).toBeInTheDocument();
+    });
   });
 
   it('keeps the labelled field visible and usable with responsive shrink', async () => {
