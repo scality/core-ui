@@ -20,6 +20,7 @@ import {
   shouldIgnoreRowEvent,
   TableRows,
   TruncatableHeaderLabel,
+  useTableBodyHeight,
   useTableScrollbar,
 } from './TableCommon';
 import useSyncedScroll from './useSyncedScroll';
@@ -66,6 +67,7 @@ export function SingleSelectableContent<
   const listRef = useRef<FixedSizeList<Row<DATA_ROW>[]>>(null);
   const { headerGroups, prepareRow, rows, setRowHeight, sortBy } =
     useTableContext<DATA_ROW>();
+  const bodyHeight = useTableBodyHeight(rowHeight);
 
   useEffect(() => {
     setRowHeight(rowHeight);
@@ -259,7 +261,7 @@ export function SingleSelectableContent<
           </HeadRow>
         ))}
       </div>
-      <TableBody role="rowgroup" className="tbody">
+      <TableBody role="rowgroup" className="tbody" $ownHeight={bodyHeight}>
         <TableRows
           locale={locale}
           children={children}

@@ -20,6 +20,7 @@ import {
   shouldIgnoreRowEvent,
   TableRows,
   TruncatableHeaderLabel,
+  useTableBodyHeight,
   useTableScrollbar,
 } from './TableCommon';
 import useSyncedScroll from './useSyncedScroll';
@@ -82,6 +83,7 @@ export const MultiSelectableContent = <
     isAllRowsSelected,
     toggleAllRowsSelected,
   } = useTableContext<DATA_ROW>();
+  const bodyHeight = useTableBodyHeight(rowHeight);
 
   useEffect(() => {
     setRowHeight(rowHeight);
@@ -310,7 +312,7 @@ export const MultiSelectableContent = <
         ))}
       </div>
 
-      <TableBody role="rowgroup" className="tbody">
+      <TableBody role="rowgroup" className="tbody" $ownHeight={bodyHeight}>
         <TableRows
           locale={locale}
           children={children}

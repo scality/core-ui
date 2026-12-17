@@ -227,16 +227,19 @@ export const TableRowMultiSelectable = styled.div<TableRowMultiSelectableType>`
   }
 `;
 
-export const TableBody = styled.div`
+export const TableBody = styled.div<{ $ownHeight: string }>`
   box-sizing: border-box;
   display: block;
-  flex-grow: 1;
-  height: 100%;
+  flex: 1 1 auto;
+  /* Overrides the automatic minimum so the body can shrink below $ownHeight. */
+  min-height: 0;
+  height: ${(props) => props.$ownHeight};
 `;
-export const TableWrapper = styled.div`
+export const TableWrapper = styled.div<{ $hasExplicitRowCount?: boolean }>`
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: ${(props) => (props.$hasExplicitRowCount ? 'auto' : '100%')};
+  max-height: 100%;
   width: 100%;
 `;
 export const TooltipContent = styled.div`
