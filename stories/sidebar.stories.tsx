@@ -3,6 +3,7 @@ import { useArgs } from 'storybook/preview-api';
 import { Meta, StoryObj } from '@storybook/react-webpack5';
 import React, { useState } from 'react';
 import { LateralNavbarLayout, Loader } from '../src/lib';
+import { Icon } from '../src/lib/components/icon/Icon.component';
 import { Sidebar } from '../src/lib/components/sidebar/Sidebar.component';
 
 type Story = StoryObj<typeof Sidebar>;
@@ -10,18 +11,18 @@ type Story = StoryObj<typeof Sidebar>;
 const actions = [
   {
     label: 'Dashboard',
-    icon: <i className="fas fa-tachometer-alt" />,
+    icon: <Icon name="Dashboard" />,
     onClick: action('dashboard clicked'),
     active: true,
   },
   {
     label: 'Servers',
-    icon: <i className="fas fa-server" />,
+    icon: <Icon name="Node-backend" />,
     onClick: action('server clicked'),
   },
   {
     label: 'Disks',
-    icon: <i className="fas fa-hdd" />,
+    icon: <Icon name="Volume-backend" />,
     onClick: action('disk clicked'),
   },
 ];
