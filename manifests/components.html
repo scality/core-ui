@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">406 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/406 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">35 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">407 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/407 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">35 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.4s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>4.3s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -22759,7 +22759,7 @@ import { BasicText } from '../src/lib';</code></pre>
       <div class="badges">
         <label for="c-67-components-inputs-toggle-props" class="badge ok as-toggle">2 prop types</label>
         
-        <label for="c-67-components-inputs-toggle-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-67-components-inputs-toggle-stories" class="badge ok as-toggle">9 stories</label>
         <label for="c-67-components-inputs-toggle-docs" class="badge ok as-toggle">1 doc</label>
         
       </div>
@@ -22806,7 +22806,8 @@ toggle: boolean</code></pre>
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Toggle } from '@scality/core-ui';</code></pre>
+                <pre><code>import { Form, FormGroup, FormSection, Toggle } from '@scality/core-ui';
+import { FormProvider } from 'react-hook-form';</code></pre>
               </div>
           
           
@@ -22935,6 +22936,40 @@ toggle: boolean</code></pre>
       label=&quot;List versions&quot;
       onChange={() =&gt; setToggle(!toggle)}
     /&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Labelless In Horizontal Form Group</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const LabellessInHorizontalFormGroup = () =&gt; {
+  const methods = useForm();
+  const [toggle, setToggle] = useState(false);
+  return (
+    &lt;FormProvider {...methods}&gt;
+      &lt;Form responsive layout={{ kind: &#39;tab&#39; }}&gt;
+        &lt;FormSection&gt;
+          &lt;FormGroup
+            id=&quot;enforce-mfa&quot;
+            direction=&quot;horizontal&quot;
+            label=&quot;Enforce MFA for all users&quot;
+            content={
+              &lt;Toggle
+                id=&quot;enforce-mfa&quot;
+                name=&quot;enforce-mfa&quot;
+                toggle={toggle}
+                onChange={() =&gt; setToggle(!toggle)}
+              /&gt;
+            }
+          /&gt;
+        &lt;/FormSection&gt;
+      &lt;/Form&gt;
+    &lt;/FormProvider&gt;
   );
 };</code></pre>
               

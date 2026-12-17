@@ -7367,6 +7367,11 @@
           "snippet": "const LabelRightToggleLeft = () => {\n  const [toggle, setToggle] = useState(false);\n  return (\n    <Toggle\n      name=\"label-right\"\n      toggle={toggle}\n      label=\"List versions\"\n      onChange={() => setToggle(!toggle)}\n    />\n  );\n};"
         },
         {
+          "id": "components-inputs-toggle--labelless-in-horizontal-form-group",
+          "name": "Labelless In Horizontal Form Group",
+          "snippet": "const LabellessInHorizontalFormGroup = () => {\n  const methods = useForm();\n  const [toggle, setToggle] = useState(false);\n  return (\n    <FormProvider {...methods}>\n      <Form responsive layout={{ kind: 'tab' }}>\n        <FormSection>\n          <FormGroup\n            id=\"enforce-mfa\"\n            direction=\"horizontal\"\n            label=\"Enforce MFA for all users\"\n            content={\n              <Toggle\n                id=\"enforce-mfa\"\n                name=\"enforce-mfa\"\n                toggle={toggle}\n                onChange={() => setToggle(!toggle)}\n              />\n            }\n          />\n        </FormSection>\n      </Form>\n    </FormProvider>\n  );\n};"
+        },
+        {
           "id": "components-inputs-toggle--all-states",
           "name": "All States",
           "snippet": "const AllStates = () => {\n  const labelStyle: React.CSSProperties = {\n    fontSize: '0.75rem',\n    opacity: 0.5,\n    marginBottom: '0.75rem',\n  };\n  return (\n    <div\n      style={{\n        display: 'flex',\n        gap: '3rem',\n        alignItems: 'flex-start',\n        paddingTop: '1.5rem',\n      }}\n    >\n      <div>\n        <div style={labelStyle}>Off</div>\n        <Toggle\n          name=\"s1\"\n          toggle={false}\n          label=\"Feature\"\n          onChange={() => {}}\n        />\n      </div>\n      <div>\n        <div style={labelStyle}>On</div>\n        <Toggle name=\"s2\" toggle={true} label=\"Feature\" onChange={() => {}} />\n      </div>\n      <div>\n        <div style={labelStyle}>Disabled</div>\n        <Toggle\n          name=\"s3\"\n          toggle={false}\n          label=\"Feature\"\n          disabled\n          onChange={() => {}}\n        />\n      </div>\n      <div>\n        <div style={labelStyle}>Disabled on</div>\n        <Toggle\n          name=\"s4\"\n          toggle={true}\n          label=\"Feature\"\n          disabled\n          onChange={() => {}}\n        />\n      </div>\n    </div>\n  );\n};"
@@ -7377,7 +7382,7 @@
           "snippet": "const DisabledToggle = () => {\n    const [{ toggle }, updateArgs] = useArgs<{ toggle: boolean }>();\n\n    return (\n        <Toggle\n            name=\"toggle\"\n            label=\"Disabled Toggle\"\n            disabled\n            onChange={() => updateArgs({ toggle: !toggle })}\n            toggle={toggle} />\n    );\n};"
         }
       ],
-      "import": "import { Toggle } from '@scality/core-ui';",
+      "import": "import { Form, FormGroup, FormSection, Toggle } from '@scality/core-ui';\nimport { FormProvider } from 'react-hook-form';",
       "docs": {
         "components-inputs-toggle--guideline": {
           "id": "components-inputs-toggle--guideline",
@@ -13000,6 +13005,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5382
+    "durationMs": 4261
   }
 }
