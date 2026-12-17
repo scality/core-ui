@@ -1,12 +1,7 @@
 import { useState } from 'react';
 import styled, { css } from 'styled-components';
 
-import {
-  fontSize,
-  zIndex,
-  sidebarWidth,
-  sidebarItemHeight,
-} from '../../style/theme';
+import { zIndex, sidebarWidth, sidebarItemHeight } from '../../style/theme';
 import { Button } from '../buttonv2/Buttonv2.component';
 import { Icon } from '../icon/Icon.component';
 import { spacing } from '../../spacing';
@@ -39,9 +34,6 @@ const Wrapper = styled.div<WrapperProps>`
     return css`
       background-color: ${backgroundLevel1};
       color: ${textPrimary};
-      .fas {
-        color: ${textPrimary};
-      }
     `;
   }}
   border-right: 1px solid ${(props) => props.theme.backgroundLevel3};
@@ -122,9 +114,6 @@ const SidebarItem = styled.div.withConfig({
   align-items: center;
   cursor: pointer;
   justify-content: flex-start;
-  .fas {
-    font-size: ${fontSize.larger};
-  }
 
   ${(props) => {
     const { textPrimary, highlight } = props.theme;
