@@ -78,7 +78,7 @@ const reasonLabelByCode: Record<string, keyof typeof defaultDropzoneLabels> = {
   [ErrorCode.FileTooLarge]: 'tooLarge',
   [ErrorCode.FileTooSmall]: 'tooSmall',
   [ErrorCode.TooManyFiles]: 'tooManyFiles',
-};
+} satisfies Record<ErrorCode, keyof typeof defaultDropzoneLabels>;
 
 const rejectionReason = (
   rejection: FileRejection,
