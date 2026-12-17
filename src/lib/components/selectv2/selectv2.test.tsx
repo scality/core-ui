@@ -359,6 +359,43 @@ describe('SelectV2', () => {
     );
   });
 
+  it('is named by aria-label when no label element points at it', async () => {
+    render(<SelectWrapper id="status-filter" aria-label="Filter by status" />);
+
+    expect(
+      await screen.findByRole('combobox', { name: 'Filter by status' }),
+    ).toBeInTheDocument();
+  });
+
+  it('is named by the element aria-labelledby points at', async () => {
+    render(
+      <>
+        <h2 id="status-heading">Status</h2>
+        <SelectWrapper id="status-filter" aria-labelledby="status-heading" />
+      </>,
+    );
+
+    expect(
+      await screen.findByRole('combobox', { name: 'Status' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the icon of the selected option in the control', async () => {
+    render(
+      <Select id="region" value="paris" onChange={() => {}}>
+        <Option value="paris" icon={<span data-testid="paris-icon" />}>
+          Paris
+        </Option>
+        <Option value="oregon">Oregon</Option>
+      </Select>,
+    );
+
+    expect(await screen.findByTestId('paris-icon')).toBeInTheDocument();
+    expect(selectors.control()).toContainElement(
+      screen.getByTestId('paris-icon'),
+    );
+  });
+
   it('tells several selects apart by their labels', async () => {
     const MyWrapperWith2Select = () => {
       const [value, setValue] = useState('');
@@ -779,6 +816,15 @@ describe('SelectV2', () => {
       await act(() => userEvent.keyboard('{Enter}'));
 
       expect(selectors.control()).toHaveTextContent('Paris');
+      await openMenu();
+      expect(selectors.option('Paris')).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      expect(selectors.option('Frankfurt')).toHaveAttribute(
+        'aria-selected',
+        'false',
+      );
     });
 
     it('gives every option its own row once the menu virtualises', async () => {
@@ -787,6 +833,9 @@ describe('SelectV2', () => {
 
       const virtualisedRows = document.querySelectorAll('.react-window-option');
       expect(virtualisedRows.length).toBeGreaterThan(0);
+      expect(screen.getByRole('listbox')).toContainElement(
+        virtualisedRows[0] as HTMLElement,
+      );
       virtualisedRows.forEach((row) => {
         expect(
           row.querySelectorAll('[role="option"]').length,

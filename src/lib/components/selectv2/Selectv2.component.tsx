@@ -473,6 +473,10 @@ export type SelectProps = {
    * @default 7
    */
   itemsPerScrollWindow?: number;
+  /** Names the field when no `<label htmlFor={id}>` is rendered, such as a filter in a toolbar. */
+  'aria-label'?: string;
+  /** Names the field from visible text elsewhere on the page, by that element's id. */
+  'aria-labelledby'?: string;
 };
 
 type SelectOptionProps = {
