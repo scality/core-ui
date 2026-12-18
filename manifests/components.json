@@ -8625,6 +8625,23 @@
             "type": {
               "name": "ReactNode"
             }
+          },
+          "fullWidth": {
+            "defaultValue": {
+              "value": "false"
+            },
+            "description": "Makes the trigger wrapper fill its container's width and allows it to shrink below its content, e.g. around ellipsized text.",
+            "name": "fullWidth",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/tooltip/Tooltip.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "boolean"
+            }
           }
         },
         "exportName": "Tooltip"
@@ -8664,6 +8681,11 @@
           "id": "components-feedback-tooltip--long-word-overflow",
           "name": "Long Word Overflow",
           "snippet": "const LongWordOverflow = () => {\n  return (\n    <Wrapper>\n      <div style={{ display: 'flex', gap: '4rem' }}>\n        <div>\n          <SubTitle>Long endpoint URL</SubTitle>\n          <Tooltip overlay=\"https://s3.us-east-1.amazonaws.com/my-very-long-bucket-name/path/to/some/deeply/nested/object-key.tar.gz\">\n            <SubTitle>Hover here!</SubTitle>\n          </Tooltip>\n        </div>\n        <div>\n          <SubTitle>Normal text (still wraps at word boundaries)</SubTitle>\n          <Tooltip overlay=\"This is a longer tooltip message that should wrap naturally at word boundaries without breaking mid-word.\">\n            <SubTitle>Hover here!</SubTitle>\n          </Tooltip>\n        </div>\n      </div>\n    </Wrapper>\n  );\n};"
+        },
+        {
+          "id": "components-feedback-tooltip--full-width-ellipsized-text",
+          "name": "Full Width Ellipsized Text",
+          "snippet": "const FullWidthEllipsizedText = () => {\n  return (\n    <Wrapper>\n      <SubTitle>fullWidth tooltip around ellipsized text</SubTitle>\n      <div style={{ width: '200px', border: '1px solid currentColor' }}>\n        <Tooltip\n          fullWidth\n          overlay=\"This is a very long text that should be truncated with an ellipsis\"\n        >\n          <div\n            style={{\n              whiteSpace: 'nowrap',\n              overflow: 'hidden',\n              textOverflow: 'ellipsis',\n            }}\n          >\n            This is a very long text that should be truncated with an ellipsis\n          </div>\n        </Tooltip>\n      </div>\n    </Wrapper>\n  );\n};"
         }
       ],
       "import": "import { Button, SubTitle, Title, Tooltip, Wrapper } from '@scality/core-ui';"
@@ -13215,6 +13237,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5423
+    "durationMs": 4161
   }
 }

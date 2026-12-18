@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">414 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/414 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">36 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">415 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/415 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">36 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.4s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>4.2s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -23611,9 +23611,9 @@ A disabled toggle prevents interaction. Use when the setting is unavailable due 
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Tooltip</h2>
       <div class="badges">
-        <label for="c-68-components-feedback-tooltip-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-68-components-feedback-tooltip-props" class="badge ok as-toggle">4 prop types</label>
         
-        <label for="c-68-components-feedback-tooltip-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-68-components-feedback-tooltip-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -23642,11 +23642,16 @@ child. Anything the user has to act on belongs in the page instead.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen-typescript)</small></span>
-              <span class="badge ok">3 prop types</span>
+              <span class="badge ok">4 prop types</span>
             </div>
             <pre><code>Component: src/lib/components/tooltip/Tooltip.component.tsx::Tooltip</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>overlay?: ReactNode
+            <pre><code>/**
+ * Makes the trigger wrapper fill its container&#39;s width and allows it to shrink below its content, e.g. around ellipsized text.
+ */
+fullWidth?: boolean = false
+
+overlay?: ReactNode
 
 overlayStyle?: CSSProperties
 
@@ -23879,6 +23884,38 @@ placement?: Position = top</code></pre>
             &lt;SubTitle&gt;Hover here!&lt;/SubTitle&gt;
           &lt;/Tooltip&gt;
         &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/Wrapper&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Full Width Ellipsized Text</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FullWidthEllipsizedText = () =&gt; {
+  return (
+    &lt;Wrapper&gt;
+      &lt;SubTitle&gt;fullWidth tooltip around ellipsized text&lt;/SubTitle&gt;
+      &lt;div style={{ width: &#39;200px&#39;, border: &#39;1px solid currentColor&#39; }}&gt;
+        &lt;Tooltip
+          fullWidth
+          overlay=&quot;This is a very long text that should be truncated with an ellipsis&quot;
+        &gt;
+          &lt;div
+            style={{
+              whiteSpace: &#39;nowrap&#39;,
+              overflow: &#39;hidden&#39;,
+              textOverflow: &#39;ellipsis&#39;,
+            }}
+          &gt;
+            This is a very long text that should be truncated with an ellipsis
+          &lt;/div&gt;
+        &lt;/Tooltip&gt;
       &lt;/div&gt;
     &lt;/Wrapper&gt;
   );
