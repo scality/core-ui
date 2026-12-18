@@ -85,7 +85,7 @@
     {
       "export": "Dropzone",
       "use": "A drop area for attaching files, with a button for picking them instead.",
-      "docs": "components-inputs-dropzone--stories"
+      "docs": "components-inputs-dropzone--guideline"
     },
     {
       "export": "Editor",
