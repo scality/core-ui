@@ -166,3 +166,16 @@ export const formatISONumber = (
     .format(rounded)
     .replace(',', '.');
 };
+
+/**
+ * Matches the dialog role, not `aria-modal`: a `Drawer` without overlay sets
+ * `aria-modal` only when it has one. Null until the trigger mounts makes
+ * `FloatingPortal` wait, since it picks its container once.
+ */
+export const getPopoverPortalRoot = (
+  trigger: Element | null | undefined,
+): HTMLElement | null | undefined =>
+  trigger
+    ? (trigger.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ??
+      undefined)
+    : null;
