@@ -1,16 +1,16 @@
 import { action } from 'storybook/actions';
 import React, { useState } from 'react';
-import { Icon } from '../src/lib';
-import { Button } from '../src/lib/components/buttonv2/Buttonv2.component';
-import { Dropdown } from '../src/lib/components/dropdown/Dropdown.component';
-import { Drawer } from '../src/lib/components/drawer/Drawer.component';
-import { Modal } from '../src/lib/components/modal/Modal.component';
-import { Wrapper } from './common';
+import { Icon } from '../../src/lib';
+import { Button } from '../../src/lib/components/buttonv2/Buttonv2.component';
+import { Dropdown } from '../../src/lib/components/dropdown/Dropdown.component';
+import { Drawer } from '../../src/lib/components/drawer/Drawer.component';
+import { Modal } from '../../src/lib/components/modal/Modal.component';
+import { Wrapper } from '../common';
 import {
   iconArgType,
   sizesOptions as sizes,
   variantsOptions as variants,
-} from './controls';
+} from '../controls';
 
 const items = [
   {
@@ -227,5 +227,25 @@ export const NavigationMenu = {
         onClick: action('Sign out clicked'),
       },
     ],
+  },
+};
+
+const timespans = ['Last 1 hour', 'Last 24 hours', 'Last 7 days'];
+
+export const ValueChoice = {
+  render: () => {
+    const [timespan, setTimespan] = useState('Last 24 hours');
+    return (
+      <Dropdown
+        icon={<Icon name="History" />}
+        text={timespan}
+        aria-label={`Time span: ${timespan}`}
+        items={timespans.map((label) => ({
+          label,
+          checked: label === timespan,
+          onClick: () => setTimespan(label),
+        }))}
+      />
+    );
   },
 };

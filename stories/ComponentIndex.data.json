@@ -17,8 +17,8 @@
     },
     {
       "export": "Dropdown",
-      "use": "A button that opens a menu of actions.",
-      "docs": "components-navigation-dropdown--stories"
+      "use": "A button that opens a menu of actions or links, or of values that apply at once.",
+      "docs": "components-navigation-dropdown--guideline"
     }
   ],
   "Inputs": [
