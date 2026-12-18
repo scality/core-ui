@@ -314,8 +314,8 @@ const ignoreHeldEnter = (event: KeyboardEvent<HTMLElement>) => {
 
 /**
  * A trigger that opens a short menu of actions or links, each item carrying its
- * own `onClick`. Items can also be value choices (`checked`) that apply at once;
- * a value submitted with a form is a `Select`.
+ * own `onClick`. Items can also be value choices (`checked`) for a toolbar or
+ * header choice that applies at once; a value submitted with a form is a `Select`.
  */
 function Dropdown({
   items,
