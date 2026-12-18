@@ -150,6 +150,9 @@ describe('Barchart', () => {
       expect(
         screen.queryByText('Chart data is not available'),
       ).not.toBeInTheDocument();
+      // recharts forwards no data-testid to the DOM, so the mock's
+      // `responsive-container` is unreachable; the chart svg has the role.
+      expect(screen.getByRole('application')).toBeInTheDocument();
     });
   });
 
