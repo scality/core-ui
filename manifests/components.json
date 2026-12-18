@@ -4947,7 +4947,7 @@
           },
           "variant": {
             "defaultValue": null,
-            "description": "",
+            "description": "`inline` puts the texts and the button on one line for a form row, and\nstacks them centred once the zone is too narrow to hold that line. `large`\nstacks and centres them at every width, for a page or step whose main task\nis providing files.\n\n`inline` needs a parent that gives it a definite width (block layout or a\nflex grow factor); it does not size to its content.",
             "name": "variant",
             "declarations": [
               {
@@ -4971,7 +4971,7 @@
           },
           "labels": {
             "defaultValue": null,
-            "description": "",
+            "description": "Overrides the default English texts. Each rejection reason (`invalidType`,\n`tooLarge`, `tooSmall`, `tooManyFiles`, and `doesnt_meet_our_requirements` for\nany other check) follows the refused file's name: \"notes.txt is too large\".",
             "name": "labels",
             "declarations": [
               {
@@ -4981,12 +4981,12 @@
             ],
             "required": false,
             "type": {
-              "name": "Partial<{ doesnt_meet_our_requirements: string; or: string; label: string; buttonLabel: string; buttonAddMoreLabel: string; }>"
+              "name": "Partial<{ doesnt_meet_our_requirements: string; invalidType: string; tooLarge: string; tooSmall: string; tooManyFiles: string; or: string; label: string; buttonLabel: string; buttonAddMoreLabel: string; }>"
             }
           },
           "onChange": {
             "defaultValue": null,
-            "description": "",
+            "description": "Receives every file the zone holds, after a drop, a pick or a removal.",
             "name": "onChange",
             "declarations": [
               {
@@ -5027,6 +5027,11 @@
           "id": "components-inputs-dropzone--only-accepts-image",
           "name": "Only Accepts Image",
           "snippet": "const OnlyAcceptsImage = () => <Dropzone\n    variant=\"large\"\n    multiple\n    accept={{\n      'image/jpeg': [],\n      'image/png': [],\n    }} />;"
+        },
+        {
+          "id": "components-inputs-dropzone--in-a-narrow-container",
+          "name": "In A Narrow Container",
+          "snippet": "const InANarrowContainer = () => <Dropzone\n    variant=\"inline\"\n    multiple={false}\n    labels={{\n      label: 'Drag and drop the certificate here',\n      buttonLabel: 'Browse',\n    }} />;"
         }
       ],
       "import": "import { Dropzone, Wrapper } from '@scality/core-ui';"
@@ -13185,6 +13190,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 4249
+    "durationMs": 5516
   }
 }

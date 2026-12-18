@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">410 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/410 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">35 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">411 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/411 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">35 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>4.2s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.5s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -8322,7 +8322,7 @@ import { action } from 'storybook/actions';</code></pre>
       <div class="badges">
         <label for="c-19-components-inputs-dropzone-props" class="badge ok as-toggle">25 prop types</label>
         
-        <label for="c-19-components-inputs-dropzone-stories" class="badge ok as-toggle">5 stories</label>
+        <label for="c-19-components-inputs-dropzone-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -8369,7 +8369,12 @@ getErrorMessage?: ((error: FileError, file: File) =&gt; string)
 
 getFilesFromEvent?: ((event: DropEvent | FileSystemFileHandle[]) =&gt; Promise&lt;(File | DataTransferItem)[]&gt;)
 
-labels?: Partial&lt;{ doesnt_meet_our_requirements: string; or: string; label: string; buttonLabel: string; buttonAddMoreLabel: string; }&gt;
+/**
+ * Overrides the default English texts. Each rejection reason (`invalidType`,
+ * `tooLarge`, `tooSmall`, `tooManyFiles`, and `doesnt_meet_our_requirements` for
+ * any other check) follows the refused file&#39;s name: &quot;notes.txt is too large&quot;.
+ */
+labels?: Partial&lt;{ doesnt_meet_our_requirements: string; invalidType: string; tooLarge: string; tooSmall: string; tooManyFiles: string; or: string; label: string; buttonLabel: string; buttonAddMoreLabel: string; }&gt;
 
 maxFiles?: number
 
@@ -8394,6 +8399,9 @@ noKeyboard?: boolean
  */
 noPaste?: boolean
 
+/**
+ * Receives every file the zone holds, after a drop, a pick or a removal.
+ */
 onChange?: ((files: File[]) =&gt; void)
 
 onDrop?: (&lt;T extends File&gt;(acceptedFiles: T[], fileRejections: FileRejection[], event: DropEvent) =&gt; void)
@@ -8425,6 +8433,15 @@ useFsAccessApi?: boolean
  */
 validator?: (&lt;T extends File&gt;(file: T) =&gt; ValidatorResult | Promise&lt;ValidatorResult&gt;)
 
+/**
+ * `inline` puts the texts and the button on one line for a form row, and
+ * stacks them centred once the zone is too narrow to hold that line. `large`
+ * stacks and centres them at every width, for a page or step whose main task
+ * is providing files.
+ * 
+ * `inline` needs a parent that gives it a definite width (block layout or a
+ * flex grow factor); it does not size to its content.
+ */
 variant: &quot;inline&quot; | &quot;large&quot;</code></pre>
           </div>
         </div>
@@ -8494,6 +8511,22 @@ variant: &quot;inline&quot; | &quot;large&quot;</code></pre>
     accept={{
       &#39;image/jpeg&#39;: [],
       &#39;image/png&#39;: [],
+    }} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">In A Narrow Container</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const InANarrowContainer = () =&gt; &lt;Dropzone
+    variant=&quot;inline&quot;
+    multiple={false}
+    labels={{
+      label: &#39;Drag and drop the certificate here&#39;,
+      buttonLabel: &#39;Browse&#39;,
     }} /&gt;;</code></pre>
               
             </div>
