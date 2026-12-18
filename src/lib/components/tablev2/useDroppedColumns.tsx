@@ -1,23 +1,10 @@
-import { useState } from 'react';
-import { Hooks, Row } from 'react-table';
+import type { Hooks, Row } from 'react-table';
 import styled from 'styled-components';
-import {
-  autoUpdate,
-  flip,
-  FloatingFocusManager,
-  FloatingPortal,
-  offset,
-  shift,
-  useClick,
-  useDismiss,
-  useFloating,
-  useInteractions,
-  useRole,
-} from '@floating-ui/react';
 import { spacing } from '../../spacing';
-import { fontFamily, zIndex } from '../../style/theme';
+import { fontFamily } from '../../style/theme';
 import { getThemePropSelector } from '../../utils';
 import { Icon } from '../icon/Icon.component';
+import { PopoverBase } from '../popover/Popover.component';
 import { Text } from '../text/Text.component';
 import { useTableContext } from './Tablev2.component';
 
@@ -53,38 +40,20 @@ const TriggerButton = styled.button`
   }
 `;
 
-const Panel = styled.div`
-  min-width: 14rem;
-  max-width: 24rem;
-  padding: ${spacing.r4} 0;
-  background-color: ${getThemePropSelector('backgroundLevel1')};
-  border: 1px solid ${getThemePropSelector('border')};
-  z-index: ${zIndex.dropdown};
+const Fields = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${spacing.r16};
 `;
 
 const Field = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${spacing.r2};
-  padding: ${spacing.r8} ${spacing.r16};
-  color: ${getThemePropSelector('textPrimary')};
 `;
 
 const DroppedColumnsCell = ({ row }: { row: Row<object> }) => {
   const { droppedColumnIds } = useTableContext();
-  const [isOpen, setIsOpen] = useState(false);
-  const { refs, floatingStyles, context } = useFloating({
-    open: isOpen,
-    onOpenChange: setIsOpen,
-    placement: 'bottom-end',
-    middleware: [offset(4), flip(), shift({ padding: 8 })],
-    whileElementsMounted: autoUpdate,
-  });
-  const { getReferenceProps, getFloatingProps } = useInteractions([
-    useClick(context),
-    useDismiss(context),
-    useRole(context, { role: 'dialog' }),
-  ]);
 
   // react-table keeps hidden columns' cells on `row.allCells`, so the dropped
   // values stay reachable here even though they are not rendered inline.
@@ -96,39 +65,38 @@ const DroppedColumnsCell = ({ row }: { row: Row<object> }) => {
     return null;
   }
 
+  const name = `Show ${dropped.length} hidden ${
+    dropped.length > 1 ? 'columns' : 'column'
+  }`;
+
   return (
     <Container>
-      <TriggerButton
-        type="button"
-        ref={refs.setReference}
-        aria-label={`Show ${dropped.length} hidden ${
-          dropped.length > 1 ? 'columns' : 'column'
-        }`}
-        {...getReferenceProps()}
+      <PopoverBase
+        label="Hidden columns"
+        placement="bottom-end"
+        renderTrigger={({ ref, getReferenceProps }) => (
+          <TriggerButton
+            type="button"
+            ref={ref}
+            aria-label={name}
+            {...getReferenceProps()}
+          >
+            <span>{`+${dropped.length}`}</span>
+            <Icon name="Chevron-down" />
+          </TriggerButton>
+        )}
       >
-        <span>{`+${dropped.length}`}</span>
-        <Icon name="Chevron-down" />
-      </TriggerButton>
-      {isOpen && (
-        <FloatingPortal>
-          <FloatingFocusManager context={context} modal={false}>
-            <Panel
-              ref={refs.setFloating}
-              style={floatingStyles}
-              {...getFloatingProps()}
-            >
-              {dropped.map((cell) => (
-                <Field key={cell.column.id}>
-                  <Text variant="Small" color="textSecondary">
-                    {cell.column.render('Header')}
-                  </Text>
-                  <Text>{cell.render('Cell')}</Text>
-                </Field>
-              ))}
-            </Panel>
-          </FloatingFocusManager>
-        </FloatingPortal>
-      )}
+        <Fields>
+          {dropped.map((cell) => (
+            <Field key={cell.column.id}>
+              <Text variant="Small" color="textSecondary">
+                {cell.column.render('Header')}
+              </Text>
+              <Text>{cell.render('Cell')}</Text>
+            </Field>
+          ))}
+        </Fields>
+      </PopoverBase>
     </Container>
   );
 };
