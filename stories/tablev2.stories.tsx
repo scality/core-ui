@@ -861,6 +861,45 @@ export const TableWithViewAction = {
   },
 };
 
+const TableToolbar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.25rem 0 1rem;
+  margin: 1rem 0;
+`;
+
+export const TableWithToolbar = {
+  render: () => (
+    <Router>
+      <Box width="700px" height="320px">
+        <Table
+          status="success"
+          columns={columns}
+          data={data}
+          defaultSortingKey={'firstName'}
+          getRowId={getRowId}
+        >
+          <TableToolbar>
+            <Table.SearchWithQueryParams />
+            <Button
+              variant="primary"
+              label="Create user"
+              icon={<Icon name="Create-add" />}
+              onClick={action('Create user clicked')}
+            />
+          </TableToolbar>
+          <Table.SingleSelectableContent
+            rowHeight="h40"
+            separationLineVariant="backgroundLevel3"
+          />
+        </Table>
+      </Box>
+    </Router>
+  ),
+};
+
 export const AutoScrollToSelected = {
   render: () => {
     const largeData: Entry[] = Array.from({ length: 100 }, (_, index) => ({
