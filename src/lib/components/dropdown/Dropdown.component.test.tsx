@@ -340,6 +340,24 @@ describe('Dropdown', () => {
     ).toBeInTheDocument();
   });
 
+  it('names the trigger from its aria-label rather than its title', () => {
+    const { Wrapper } = getWrapper();
+    render(
+      <Wrapper>
+        <Dropdown
+          icon={<Icon name="More" />}
+          title="More"
+          aria-label="More actions"
+          items={[{ label: 'Rename', onClick: jest.fn() }]}
+        />
+      </Wrapper>,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'More actions' }),
+    ).toBeInTheDocument();
+  });
+
   it('returns focus to the trigger inside a Modal after an item is chosen', async () => {
     const { Wrapper } = getWrapper();
     render(
