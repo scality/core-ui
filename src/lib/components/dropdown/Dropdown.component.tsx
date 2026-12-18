@@ -1,5 +1,10 @@
-// @ts-nocheck
-import { type CSSProperties, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from 'react';
 import styled, { css } from 'styled-components';
 import { zIndex } from '../../style/theme';
 import { spacing } from '../../spacing';
@@ -28,10 +33,10 @@ import {
 } from '@floating-ui/react';
 
 export type Item = {
-  label: string;
+  label: ReactNode;
   name?: string;
   selected?: boolean;
-  onClick: (arg0: any) => void;
+  onClick: (event: MouseEvent<HTMLElement>) => void;
 };
 type Items = Array<Item>;
 type Props = {
@@ -68,7 +73,9 @@ const DropdownStyled = styled.div.withConfig({
   }
 `;
 
-const DropdownMenuStyled = styled.ul`
+const DropdownMenuStyled = styled.ul<{
+  $maxHeight: CSSProperties['maxHeight'];
+}>`
   position: absolute;
   margin: 0;
   padding: 0;
@@ -82,7 +89,7 @@ const DropdownMenuStyled = styled.ul`
   }
 `;
 
-const DropdownMenuItemStyled = styled.li`
+const DropdownMenuItemStyled = styled.li<{ $isSelected: boolean }>`
   display: flex;
   align-items: center;
   padding: ${spacing.r16};
@@ -131,7 +138,7 @@ const Caret = styled.span`
   margin-left: ${spacing.r16};
 `;
 
-const ButtonStyled = styled.button`
+const ButtonStyled = styled.button<{ $size: string; $variant: string }>`
   -webkit-appearance: none;
   -moz-appearance: none;
   position: relative;
@@ -253,7 +260,7 @@ const ButtonStyled = styled.button`
   }}
 `;
 
-const ButtonIcon = styled.span`
+const ButtonIcon = styled.span<{ $text?: string; $size?: string }>`
   ${(props) =>
     props.$text &&
     css`
@@ -300,10 +307,9 @@ function Dropdown({
   // accessible name when the visible label is hidden.
   const triggerAriaLabel = ariaLabel ?? (icon && !text ? title : undefined);
   const [isOpen, setIsOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(null);
-  const listRef = useRef([]);
-  const labelsRef = useRef([]);
-  labelsRef.current = items.map((item) => item.label);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const listRef = useRef<Array<HTMLElement | null>>([]);
+  const labelsRef = useRef<Array<string | null>>([]);
 
   const { refs, floatingStyles, elements, context } = useFloating({
     open: isOpen,
@@ -384,15 +390,18 @@ function Dropdown({
                 <DropdownMenuItemStyled
                   role="none"
                   className="menu-item-label"
-                  key={index}
+                  key={item.name ?? index}
                   $isSelected={index === activeIndex}
                 >
                   <MenuItemButton
                     type="button"
                     role="menuitem"
                     tabIndex={index === activeIndex ? 0 : -1}
+                    aria-current={item.selected ? 'page' : undefined}
                     ref={(node) => {
                       listRef.current[index] = node;
+                      labelsRef.current[index] =
+                        node?.textContent?.trim() ?? null;
                     }}
                     {...getItemProps({
                       onClick(event) {

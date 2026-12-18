@@ -352,4 +352,40 @@ describe('Dropdown', () => {
 
     expect(trigger).toHaveFocus();
   });
+
+  it('names an item and finds it by typeahead from a label made of an icon and text', async () => {
+    const trigger = renderActions([
+      { label: 'English', onClick: jest.fn() },
+      {
+        label: (
+          <>
+            <Icon name="Language" /> Français
+          </>
+        ),
+        onClick: jest.fn(),
+      },
+    ]);
+    await openWithKeyboard(trigger);
+
+    await userEvent.keyboard('fr');
+
+    expect(screen.getByRole('menuitem', { name: 'Français' })).toHaveFocus();
+  });
+
+  it('marks the selected item as the current page', async () => {
+    const trigger = renderActions([
+      { label: 'Overview', selected: true, onClick: jest.fn() },
+      { label: 'Settings', onClick: jest.fn() },
+    ]);
+
+    await userEvent.click(trigger);
+
+    expect(screen.getByRole('menuitem', { name: 'Overview' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(
+      screen.getByRole('menuitem', { name: 'Settings' }),
+    ).not.toHaveAttribute('aria-current');
+  });
 });
