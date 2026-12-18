@@ -164,15 +164,17 @@ export const MultiSelectableContent = <
           const row = data[index];
           prepareRowRef.current(row);
 
+          const { key: rowKey, ...baseRowProps } = row.getRowProps({
+            /**
+             * Note:We need to pass the style property to the row component.
+             * Otherwise when we scroll down, the next rows are flashing
+             * because they are re-rendered in loop.
+             */
+            style: { ...style },
+          });
+
           const rowProps = {
-            ...row.getRowProps({
-              /**
-               * Note:We need to pass the style property to the row component.
-               * Otherwise when we scroll down, the next rows are flashing
-               * because they are re-rendered in loop.
-               */
-              style: { ...style },
-            }),
+            ...baseRowProps,
             onClick: (event) => {
               if (shouldIgnoreRowEvent(event)) return;
               const onSingleRowSelected = onSingleRowSelectedRef.current;
@@ -193,13 +195,14 @@ export const MultiSelectableContent = <
 
           return (
             <TableRowMultiSelectable
+              key={rowKey}
               {...rowProps}
               $isSelected={row.isSelected || activeRowId === row.id}
               $separationLineVariant={separationLineVariant}
               className="tr"
             >
               {row.cells.map((cell) => {
-                const cellProps = cell.getCellProps({
+                const { key: cellKey, ...cellProps } = cell.getCellProps({
                   style: bodyCellStyle(cell.column.cellStyle),
                   role: 'gridcell',
                 });
@@ -207,6 +210,7 @@ export const MultiSelectableContent = <
                 if (cell.column.id === 'selection') {
                   return (
                     <div
+                      key={cellKey}
                       {...cellProps}
                       onClick={(event) => {
                         // Selecting the row is what this cell is for, so it owns the
@@ -227,7 +231,7 @@ export const MultiSelectableContent = <
                 }
 
                 return (
-                  <div {...cellProps} className="td">
+                  <div key={cellKey} {...cellProps} className="td">
                     {cell.render('Cell')}
                   </div>
                 );
@@ -243,77 +247,85 @@ export const MultiSelectableContent = <
   return (
     <>
       <div>
-        {headerGroups.map((headerGroup) => (
-          <HeadRow
-            {...headerGroup.getHeaderGroupProps()}
-            $rowHeight={rowHeight}
-            $separationLineVariant={separationLineVariant}
-            $hasScrollBar={hasScrollbar}
-            ref={headerRef}
-            // Replaces the inline style react-table's block layout puts here: its width is the sum
-            // of the columns' default widths, which would beat HeadRow's own width and leave the
-            // header narrower or wider than the body rows.
-            style={{ overflow: 'hidden' }}
-          >
-            {headerGroup.headers.map((column) => {
-              const headerStyleProps = column.getHeaderProps(
-                Object.assign(column.getSortByToggleProps(), {
-                  style: { ...column?.cellStyle, position: 'relative' },
-                }),
-              );
+        {headerGroups.map((headerGroup) => {
+          const { key: headerGroupKey, ...headerGroupProps } =
+            headerGroup.getHeaderGroupProps();
+          return (
+            <HeadRow
+              key={headerGroupKey}
+              {...headerGroupProps}
+              $rowHeight={rowHeight}
+              $separationLineVariant={separationLineVariant}
+              $hasScrollBar={hasScrollbar}
+              ref={headerRef}
+              // Replaces the inline style react-table's block layout puts here: its width is the sum
+              // of the columns' default widths, which would beat HeadRow's own width and leave the
+              // header narrower or wider than the body rows.
+              style={{ overflow: 'hidden' }}
+            >
+              {headerGroup.headers.map((column) => {
+                const { key: headerKey, ...headerStyleProps } =
+                  column.getHeaderProps(
+                    Object.assign(column.getSortByToggleProps(), {
+                      style: { ...column?.cellStyle, position: 'relative' },
+                    }),
+                  );
 
-              return (
-                <TableHeader
-                  {...headerStyleProps}
-                  role="columnheader"
-                  tabIndex={!column.disableSortBy ? 0 : undefined}
-                  onKeyDown={(event) => {
-                    if (
-                      !column.disableSortBy &&
-                      (event.key === ' ' ||
-                        event.key === 'Enter' ||
-                        event.key === 'Spacebar')
-                    ) {
-                      event.preventDefault();
-                      // @ts-expect-error - getSortByToggleProps is joined to getHeaderProps
-                      headerStyleProps.onClick(event);
-                    }
-                  }}
-                >
-                  <HeaderContent
-                    $align={column?.cellStyle?.textAlign}
-                    $sortable={!column.disableSortBy}
+                return (
+                  <TableHeader
+                    key={headerKey}
+                    {...headerStyleProps}
+                    role="columnheader"
+                    tabIndex={!column.disableSortBy ? 0 : undefined}
+                    onKeyDown={(event) => {
+                      if (
+                        !column.disableSortBy &&
+                        (event.key === ' ' ||
+                          event.key === 'Enter' ||
+                          event.key === 'Spacebar')
+                      ) {
+                        event.preventDefault();
+                        // @ts-expect-error - getSortByToggleProps is joined to getHeaderProps
+                        headerStyleProps.onClick(event);
+                      }
+                    }}
                   >
-                    {column.id === 'selection' ? (
-                      <div
-                        onClick={(event) => {
-                          const eventTarget = event.target as HTMLInputElement;
-                          if (onToggleAll) {
-                            onToggleAll(eventTarget.checked);
-                          }
-                          if (onMultiSelectionChanged) {
-                            if (isAllRowsSelected) {
-                              onMultiSelectionChanged([]);
-                            } else {
-                              onMultiSelectionChanged(rows);
+                    <HeaderContent
+                      $align={column?.cellStyle?.textAlign}
+                      $sortable={!column.disableSortBy}
+                    >
+                      {column.id === 'selection' ? (
+                        <div
+                          onClick={(event) => {
+                            const eventTarget =
+                              event.target as HTMLInputElement;
+                            if (onToggleAll) {
+                              onToggleAll(eventTarget.checked);
                             }
-                          }
-                        }}
-                      >
-                        {column.render('Header')}
-                      </div>
-                    ) : (
-                      <TruncatableHeaderLabel header={column.Header}>
-                        {column.render('Header')}
-                      </TruncatableHeaderLabel>
-                    )}
-                    <SortCaret column={column} />
-                  </HeaderContent>
-                </TableHeader>
-              );
-            })}
-          </HeadRow>
-        ))}
+                            if (onMultiSelectionChanged) {
+                              if (isAllRowsSelected) {
+                                onMultiSelectionChanged([]);
+                              } else {
+                                onMultiSelectionChanged(rows);
+                              }
+                            }
+                          }}
+                        >
+                          {column.render('Header')}
+                        </div>
+                      ) : (
+                        <TruncatableHeaderLabel header={column.Header}>
+                          {column.render('Header')}
+                        </TruncatableHeaderLabel>
+                      )}
+                      <SortCaret column={column} />
+                    </HeaderContent>
+                  </TableHeader>
+                );
+              })}
+            </HeadRow>
+          );
+        })}
       </div>
 
       <TableBody role="rowgroup" className="tbody" $ownHeight={bodyHeight}>

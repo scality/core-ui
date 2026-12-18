@@ -59,6 +59,17 @@ const renderMultiSelectTable = (
     </CoreUiThemeProvider>,
   );
 
+const originalConsoleError = console.error;
+const consoleErrorMessages: string[] = [];
+
+console.error = (...args: unknown[]) => {
+  consoleErrorMessages.push(args.map(String).join(' '));
+};
+
+afterAll(() => {
+  console.error = originalConsoleError;
+});
+
 describe('MultiSelectableContent', () => {
   it('reports only checkbox-selected rows in onMultiSelectionChanged', async () => {
     const onMultiSelectionChanged = jest.fn();
@@ -132,6 +143,26 @@ describe('MultiSelectableContent', () => {
     expect(
       within(screen.getAllByRole('row')[3]).getByRole('checkbox'),
     ).toBeChecked();
+  });
+
+  describe('react-table prop spreading', () => {
+    it('does not spread a key into JSX nor miss a key when rendering a multi-select table', async () => {
+      renderMultiSelectTable();
+
+      await waitFor(() => screen.queryAllByRole('img', { hidden: true }));
+
+      expect(screen.getAllByRole('row')).toHaveLength(5);
+      expect(
+        consoleErrorMessages.filter((message) =>
+          message.includes('is being spread into JSX'),
+        ),
+      ).toEqual([]);
+      expect(
+        consoleErrorMessages.filter((message) =>
+          message.includes('unique "key" prop'),
+        ),
+      ).toEqual([]);
+    });
   });
 });
 
