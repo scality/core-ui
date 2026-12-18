@@ -4621,13 +4621,13 @@
             "name": "accept",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
             "required": false,
             "type": {
-              "name": "Accept"
+              "name": "Accept | AcceptGroup[]"
             }
           },
           "minSize": {
@@ -4636,7 +4636,7 @@
             "name": "minSize",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4651,7 +4651,7 @@
             "name": "maxSize",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4666,7 +4666,7 @@
             "name": "maxFiles",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4681,7 +4681,7 @@
             "name": "preventDropOnDocument",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4696,7 +4696,7 @@
             "name": "noClick",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4711,7 +4711,7 @@
             "name": "noKeyboard",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4726,7 +4726,7 @@
             "name": "noDrag",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4741,7 +4741,22 @@
             "name": "noDragEventsBubbling",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "boolean"
+            }
+          },
+          "noPaste": {
+            "defaultValue": null,
+            "description": "If true, disables paste-to-upload. By default, when the dropzone (or a focused child) receives a\npaste that carries files - e.g. a screenshot pasted with Ctrl/Cmd+V - those files go through the\nsame `accept`/size/`validator` checks and `onDrop` callbacks as a drop. Pastes with no files\n(plain text, etc.) are ignored and left untouched. See\nhttps://github.com/react-dropzone/react-dropzone/issues/1210",
+            "name": "noPaste",
+            "declarations": [
+              {
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4756,7 +4771,7 @@
             "name": "disabled",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4771,7 +4786,7 @@
             "name": "onDrop",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4786,7 +4801,7 @@
             "name": "onDropAccepted",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4801,7 +4816,7 @@
             "name": "onDropRejected",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4816,13 +4831,13 @@
             "name": "getFilesFromEvent",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
             "required": false,
             "type": {
-              "name": "((event: DropEvent) => Promise<(File | DataTransferItem)[]>)"
+              "name": "((event: DropEvent | FileSystemFileHandle[]) => Promise<(File | DataTransferItem)[]>)"
             }
           },
           "onFileDialogCancel": {
@@ -4831,7 +4846,7 @@
             "name": "onFileDialogCancel",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4846,7 +4861,7 @@
             "name": "onFileDialogOpen",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4861,7 +4876,7 @@
             "name": "onError",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4872,17 +4887,32 @@
           },
           "validator": {
             "defaultValue": null,
-            "description": "",
+            "description": "Custom validation, run once per file on drop/selection. Return `null` to accept the file, or a\n{@link FileError} (or array of them) to reject it. May be `async` (return a `Promise`) to support\nchecks that can't run synchronously - e.g. reading image dimensions, inspecting file contents,\nor calling an external service. While an async validator is pending, {@link DropzoneState.isProcessing}\nis `true`, and `onDrop`/`onDropAccepted`/`onDropRejected` fire only once it settles. If the\nvalidator throws or rejects, `onError` is called and the drop is discarded.\n\nNote: the validator never runs during a drag (a `DataTransferItem` has no name/size), so a\nvalidator-configured dropzone is `isDragUnknown` until drop.",
             "name": "validator",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
             "required": false,
             "type": {
-              "name": "(<T extends File>(file: T) => FileError | readonly FileError[] | null)"
+              "name": "(<T extends File>(file: T) => ValidatorResult | Promise<ValidatorResult>)"
+            }
+          },
+          "getErrorMessage": {
+            "defaultValue": null,
+            "description": "Override the message of any rejection error (built-in or custom). Called once per error;\nreceives the error and the file it belongs to and returns the message to use. Return\n`error.message` for codes you don't want to change. Useful for localizing error messages.",
+            "name": "getErrorMessage",
+            "declarations": [
+              {
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "((error: FileError, file: File) => string)"
             }
           },
           "useFsAccessApi": {
@@ -4891,7 +4921,7 @@
             "name": "useFsAccessApi",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -4906,7 +4936,7 @@
             "name": "autoFocus",
             "declarations": [
               {
-                "fileName": "core-ui/node_modules/react-dropzone/typings/react-dropzone.d.ts",
+                "fileName": "core-ui/node_modules/react-dropzone/dist/index.d.ts",
                 "name": "TypeLiteral"
               }
             ],
@@ -13155,6 +13185,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5378
+    "durationMs": 4249
   }
 }

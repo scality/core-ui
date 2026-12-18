@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.4s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>4.2s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -8320,7 +8320,7 @@ import { action } from 'storybook/actions';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Dropzone</h2>
       <div class="badges">
-        <label for="c-19-components-inputs-dropzone-props" class="badge ok as-toggle">23 prop types</label>
+        <label for="c-19-components-inputs-dropzone-props" class="badge ok as-toggle">25 prop types</label>
         
         <label for="c-19-components-inputs-dropzone-stories" class="badge ok as-toggle">5 stories</label>
         
@@ -8350,17 +8350,24 @@ of its own for picking them, holding the accepted list itself.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen-typescript)</small></span>
-              <span class="badge ok">23 prop types</span>
+              <span class="badge ok">25 prop types</span>
             </div>
             <pre><code>Component: src/lib/components/dropzone/Dropzone.tsx::Dropzone</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>accept?: Accept
+            <pre><code>accept?: Accept | AcceptGroup[]
 
 autoFocus?: boolean
 
 disabled?: boolean
 
-getFilesFromEvent?: ((event: DropEvent) =&gt; Promise&lt;(File | DataTransferItem)[]&gt;)
+/**
+ * Override the message of any rejection error (built-in or custom). Called once per error;
+ * receives the error and the file it belongs to and returns the message to use. Return
+ * `error.message` for codes you don&#39;t want to change. Useful for localizing error messages.
+ */
+getErrorMessage?: ((error: FileError, file: File) =&gt; string)
+
+getFilesFromEvent?: ((event: DropEvent | FileSystemFileHandle[]) =&gt; Promise&lt;(File | DataTransferItem)[]&gt;)
 
 labels?: Partial&lt;{ doesnt_meet_our_requirements: string; or: string; label: string; buttonLabel: string; buttonAddMoreLabel: string; }&gt;
 
@@ -8377,6 +8384,15 @@ noDrag?: boolean
 noDragEventsBubbling?: boolean
 
 noKeyboard?: boolean
+
+/**
+ * If true, disables paste-to-upload. By default, when the dropzone (or a focused child) receives a
+ * paste that carries files - e.g. a screenshot pasted with Ctrl/Cmd+V - those files go through the
+ * same `accept`/size/`validator` checks and `onDrop` callbacks as a drop. Pastes with no files
+ * (plain text, etc.) are ignored and left untouched. See
+ * https://github.com/react-dropzone/react-dropzone/issues/1210
+ */
+noPaste?: boolean
 
 onChange?: ((files: File[]) =&gt; void)
 
@@ -8396,7 +8412,18 @@ preventDropOnDocument?: boolean
 
 useFsAccessApi?: boolean
 
-validator?: (&lt;T extends File&gt;(file: T) =&gt; FileError | readonly FileError[] | null)
+/**
+ * Custom validation, run once per file on drop/selection. Return `null` to accept the file, or a
+ * {@link FileError} (or array of them) to reject it. May be `async` (return a `Promise`) to support
+ * checks that can&#39;t run synchronously - e.g. reading image dimensions, inspecting file contents,
+ * or calling an external service. While an async validator is pending, {@link DropzoneState.isProcessing}
+ * is `true`, and `onDrop`/`onDropAccepted`/`onDropRejected` fire only once it settles. If the
+ * validator throws or rejects, `onError` is called and the drop is discarded.
+ * 
+ * Note: the validator never runs during a drag (a `DataTransferItem` has no name/size), so a
+ * validator-configured dropzone is `isDragUnknown` until drop.
+ */
+validator?: (&lt;T extends File&gt;(file: T) =&gt; ValidatorResult | Promise&lt;ValidatorResult&gt;)
 
 variant: &quot;inline&quot; | &quot;large&quot;</code></pre>
           </div>
