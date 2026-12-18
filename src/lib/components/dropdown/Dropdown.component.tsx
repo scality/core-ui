@@ -33,8 +33,10 @@ import {
 } from '@floating-ui/react';
 
 export type Item = {
+  /** May hold an icon next to the text; the rendered text names the item and drives typeahead. */
   label: ReactNode;
   name?: string;
+  /** The current view in a navigation menu, exposed as `aria-current="page"`. */
   selected?: boolean;
   onClick: (event: MouseEvent<HTMLElement>) => void;
 };
