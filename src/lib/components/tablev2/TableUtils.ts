@@ -183,12 +183,23 @@ export const resolveShownRowCount = ({
 
 type TableMessagesType = 'error' | 'loading' | 'idle' | 'noResult';
 
+/**
+ * What the table calls the rows it holds, so its own messages name the resource
+ * rather than "data". `gender` is what French needs to agree on; it defaults to
+ * masculine.
+ */
+export type TableEntityName = {
+  en: { singular: string; plural: string };
+  fr?: {
+    singular: string;
+    plural: string;
+    gender?: 'masculine' | 'feminine';
+  };
+};
+
 export const translatedMessages = (
   type: TableMessagesType,
-  entityName?: {
-    en: { singular: string; plural: string };
-    fr?: { singular: string; plural: string };
-  },
+  entityName?: TableEntityName,
   locale?: TableLocalType,
 ) => {
   if (type === 'error') {
@@ -210,7 +221,13 @@ export const translatedMessages = (
   }
   if (type === 'noResult') {
     if (locale === 'fr') {
-      return `Aucun ${entityName?.fr?.singular || 'résultat'} trouvé`;
+      const frName = entityName?.fr;
+      // The determiner and the participle both agree with the noun actually
+      // rendered, so the gender is read only when that noun is the entity's.
+      // The fallback "résultat" is masculine.
+      const agreement =
+        frName?.singular && frName.gender === 'feminine' ? 'e' : '';
+      return `Aucun${agreement} ${frName?.singular || 'résultat'} trouvé${agreement}`;
     }
     return `No ${entityName?.en.plural || 'results'} found`;
   }
