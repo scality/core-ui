@@ -224,6 +224,11 @@
       "docs": "components-feedback-tooltip--stories"
     },
     {
+      "export": "Popover",
+      "use": "Details or a short form shown next to the button that opens them, on click.",
+      "docs": "components-feedback-popover--guideline"
+    },
+    {
       "export": "InfoMessage",
       "use": "A short explanation attached to a field or a section, with an optional link out.",
       "docs": "components-infomessage--guideline"
