@@ -40,18 +40,17 @@ type ItemBase = {
   name?: string;
   onClick: (event: MouseEvent<HTMLElement>) => void;
 };
-export type Item =
-  | (ItemBase & {
-      /** The current view in a navigation menu, exposed as `aria-current="page"`. */
-      selected?: boolean;
-      checked?: never;
-    })
-  | (ItemBase & {
-      /** Makes the item a value choice, exposed as `menuitemradio` with `aria-checked`. */
-      checked: boolean;
-      selected?: never;
-    });
-type Items = Array<Item>;
+export type Item = ItemBase & {
+  /** The current view in a navigation menu, exposed as `aria-current="page"`. */
+  selected?: boolean;
+  checked?: never;
+};
+export type ChoiceItem = ItemBase & {
+  /** Makes the item a value choice, exposed as `menuitemradio` with `aria-checked`. */
+  checked: boolean;
+  selected?: never;
+};
+export type Items = Array<Item> | Array<ChoiceItem>;
 type Props = {
   text?: string;
   size?: string;
