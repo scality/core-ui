@@ -470,7 +470,10 @@ describe('Dropdown', () => {
 
       expect(
         screen.getByRole('menuitemradio', { name: 'Last 24 hours' }),
-      ).toBeInTheDocument();
+      ).toHaveAttribute('aria-checked', 'true');
+      expect(
+        screen.getByRole('menuitemradio', { name: 'Last 1 hour' }),
+      ).toHaveAttribute('aria-checked', 'false');
     });
 
     it('shows a check mark on the checked item only', async () => {
