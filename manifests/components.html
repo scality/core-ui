@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">413 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/413 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">36 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">414 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/414 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">36 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>3.2s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.4s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -14444,6 +14444,7 @@ Items are consulted in place and do not need a side-by-side detail view. It is a
   - It carries the resource icon as a Hero icon, the page title (often the resources name)
   - Other information could be in the summary, on the other side (full right), like specific configuration (activation of a feature, download a top level config, etc.)
 - The main content holds the table and nothing else. The table owns the full area.
+- The table&#39;s main action sits in the toolbar above the table, opposite the search, see [Toolbar and main action](?path=/docs/components-data-display-table--guideline#toolbar-and-main-action).
 - When the resources are &quot;browseable&quot;, then the item count is put as a `TextBadge` next to the title. The same when the table used in the main content doesn&#39;t have the search + result (that provides the count)
 
 &lt;Canvas of={LayoutStories.ResourceListPage} /&gt;
@@ -20691,7 +20692,7 @@ import { action } from 'storybook/actions';</code></pre>
       <div class="badges">
         <label for="c-62-components-data-display-table-props" class="badge ok as-toggle">18 prop types</label>
         
-        <label for="c-62-components-data-display-table-stories" class="badge ok as-toggle">17 stories</label>
+        <label for="c-62-components-data-display-table-stories" class="badge ok as-toggle">18 stories</label>
         <label for="c-62-components-data-display-table-docs" class="badge ok as-toggle">1 doc</label>
         
       </div>
@@ -21588,6 +21589,42 @@ import { BrowserRouter, BrowserRouter as Router } from 'react-router';</code></p
             </div>
             <div class="note ok">
               <div class="row">
+                <span class="ex-name">Table With Toolbar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TableWithToolbar = () =&gt; (
+  &lt;Router&gt;
+    &lt;Box width=&quot;700px&quot; height=&quot;320px&quot;&gt;
+      &lt;Table
+        status=&quot;success&quot;
+        columns={columns}
+        data={data}
+        defaultSortingKey={&#39;firstName&#39;}
+        getRowId={getRowId}
+      &gt;
+        &lt;TableToolbar&gt;
+          &lt;Table.SearchWithQueryParams /&gt;
+          &lt;Button
+            variant=&quot;primary&quot;
+            label=&quot;Create user&quot;
+            icon={&lt;Icon name=&quot;Create-add&quot; /&gt;}
+            onClick={action(&#39;Create user clicked&#39;)}
+          /&gt;
+        &lt;/TableToolbar&gt;
+        &lt;Table.SingleSelectableContent
+          rowHeight=&quot;h40&quot;
+          separationLineVariant=&quot;backgroundLevel3&quot;
+        /&gt;
+      &lt;/Table&gt;
+    &lt;/Box&gt;
+  &lt;/Router&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
                 <span class="ex-name">Auto Scroll To Selected</span>
                 <span class="badge ok">story ok</span>
               </div>
@@ -21971,9 +22008,21 @@ number of remaining ones as &quot;+1&quot; or &quot;+2&quot;, then the question 
 `ConstrainedText` for the first value and the count as plain text. Values hidden by a `dropAt`
 breakpoint are a separate case, handled by `revealDroppedColumns` below.
 
+## Toolbar and main action
+
+The table&#39;s main action, such as create or import, is a primary `Button` in the toolbar above the
+table. It sits on the right, opposite `Table.SearchWithQueryParams` on the left. It never goes in a
+row, in the action column, or below the table.
+
+&lt;Canvas of={TableStories.TableWithToolbar} /&gt;
+
+For the same toolbar in a full page, see the ResourceListPage example in the
+[Layout guideline](?path=/docs/templates-layout2--guideline#resource-listing-pages).
+
 ## Action column
 
-Tables may include an action column on the far right for row-level actions.
+Tables may include an action column on the far right for row-level actions. It holds row-level
+actions only; the main action goes in the toolbar.
 
 - `Header` must be an empty string. Never &quot;Actions&quot;, &quot;Details&quot;, or any other label.
 - Buttons are right-aligned within the cell.
@@ -22038,6 +22087,13 @@ Give a column a `dropAt` breakpoint and it hides once the table is narrower than
 without one always stay. Below, Age drops at 550px and Last Name at 700px; First Name and
 &quot;Replication Health&quot; have no breakpoint.
 
+By default every column is visible at a viewport of 1200px or more, and columns drop only below
+that. `dropAt` is compared to the table&#39;s own container width, not the window, so pick each value
+below the width the table actually has at a 1200px viewport, after the navigation, the page padding
+and any side panel. Never write `dropAt={1200}`: the table is always narrower than the viewport, so
+that column would already be gone at 1200px. The viewport is the wrong box to measure, see
+[Guidelines/Responsive](?path=/docs/guidelines-responsive--stories).
+
 Drag the frame&#39;s bottom-right corner to resize it.
 
 &lt;Canvas of={TableStories.ResponsiveColumnDrop} layout=&quot;fullscreen&quot; /&gt;
@@ -22075,6 +22131,15 @@ its label, and it will overflow rather than clip.
 
 Give such a button `iconOnly={n}` so it collapses to its icon below `n` px instead. Prefer that to
 widening the column, which would cost every other column its share of the space.
+
+### A cell never sets minWidth
+
+Every body cell is reset to `min-width: 0`, and `cellStyle` is spread after that reset, so a
+`cellStyle.minWidth` wins and puts a floor under the column. Columns are sized by grow factor, so
+once the minimums add up to more than the row width, the body scrolls horizontally and the header
+follows through synced scroll. That is the horizontal-scroll mode `dropAt` replaced.
+
+Use `dropAt` to drop the column instead, and `iconOnly` for a control that cannot shrink.
 </code></pre></div>
             </div>
         </div>
