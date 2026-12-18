@@ -234,23 +234,16 @@ const useIsEllipsized = <T extends HTMLElement>() => {
 };
 
 /**
- * Makes `Tooltip` safe around an ellipsizing flex item. `TooltipContainer` is an
- * `inline-block` with no `min-width: 0` and wraps its children in a second `div`,
- * both of which impose a content-based minimum -- so the column stops shrinking and
- * the tooltip removes the truncation it exists to explain. `ConstrainedText` has its
- * own `BlockTooltip` for the same reason.
+ * Makes `Tooltip` safe around an ellipsizing flex item. `Tooltip`'s `fullWidth`
+ * prop sizes its wrapper so it can shrink below its content; without it the
+ * wrapper imposes a content-based minimum, the column stops shrinking and the
+ * tooltip removes the truncation it exists to explain.
  */
 const HeaderLabelFrame = styled.div`
   /* Shrink-to-fit, as the bare label was: HeaderContent aligns with
      justify-content, inert once a child fills the row, and a growing frame also
      strands the caret at the far edge. */
   min-width: 0;
-
-  > .sc-tooltip,
-  > .sc-tooltip > div {
-    display: block;
-    min-width: 0;
-  }
 `;
 
 /**
@@ -275,7 +268,11 @@ export const TruncatableHeaderLabel = ({
 
   return (
     <HeaderLabelFrame>
-      <Tooltip overlay={canRecover ? header : undefined} placement="top">
+      <Tooltip
+        overlay={canRecover ? header : undefined}
+        placement="top"
+        fullWidth
+      >
         <HeaderLabel ref={ref}>{children}</HeaderLabel>
       </Tooltip>
     </HeaderLabelFrame>

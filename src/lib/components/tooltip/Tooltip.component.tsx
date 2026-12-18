@@ -35,10 +35,21 @@ export type Props = {
   overlayStyle?: CSSProperties;
   overlay?: React.ReactNode;
   children?: React.ReactNode;
+  /** Makes the trigger wrapper fill its container's width and allows it to shrink below its content, e.g. around ellipsized text. */
+  fullWidth?: boolean;
 };
-const TooltipContainer = styled.div`
+const TooltipContainer = styled.div<{ $fullWidth?: boolean }>`
   position: relative;
   display: inline-block;
+  ${(props) =>
+    props.$fullWidth &&
+    `
+    display: block;
+    min-width: 0;
+    & > div {
+      min-width: 0;
+    }
+  `}
 `;
 const TooltipOverLayContainer = styled.div<{
   style?: CSSProperties;
@@ -87,6 +98,7 @@ function Tooltip({
   overlayStyle,
   children,
   overlay,
+  fullWidth = false,
   ...rest
 }: Props) {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
@@ -105,6 +117,7 @@ function Tooltip({
     <>
       <TooltipContainer
         className="sc-tooltip"
+        $fullWidth={fullWidth}
         onPointerEnter={() => {
           setIsTooltipVisible(true);
         }}

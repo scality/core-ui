@@ -47,11 +47,8 @@ const ConstrainedTextContainer = styled.div<{
       word-break: normal;
       `};
 `;
-const BlockTooltip = styled.div`
+const WidthWrapper = styled.div`
   width: stretch;
-  & > .sc-tooltip {
-    display: block;
-  }
 `;
 
 function isEllipsisActive(element: HTMLDivElement) {
@@ -96,9 +93,10 @@ function ConstrainedText({
     </Text>
   );
   return (
-    <BlockTooltip>
+    <WidthWrapper>
       {displayToolTip ? (
         <Tooltip
+          fullWidth
           overlay={text}
           overlayStyle={tooltipStyle}
           placement={tooltipPlacement}
@@ -108,7 +106,7 @@ function ConstrainedText({
       ) : (
         constrainedText
       )}
-    </BlockTooltip>
+    </WidthWrapper>
   );
 }
 

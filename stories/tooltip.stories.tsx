@@ -191,3 +191,29 @@ export const LongWordOverflow = {
     );
   },
 };
+
+export const FullWidthEllipsizedText = {
+  render: () => {
+    return (
+      <Wrapper>
+        <SubTitle>fullWidth tooltip around ellipsized text</SubTitle>
+        <div style={{ width: '200px', border: '1px solid currentColor' }}>
+          <Tooltip
+            fullWidth
+            overlay="This is a very long text that should be truncated with an ellipsis"
+          >
+            <div
+              style={{
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              This is a very long text that should be truncated with an ellipsis
+            </div>
+          </Tooltip>
+        </div>
+      </Wrapper>
+    );
+  },
+};
