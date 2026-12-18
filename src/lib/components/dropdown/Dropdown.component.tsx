@@ -94,7 +94,6 @@ const DropdownMenuStyled = styled.ul<{
 const DropdownMenuItemStyled = styled.li<{ $isSelected: boolean }>`
   display: flex;
   align-items: center;
-  padding: ${spacing.r16};
   white-space: nowrap;
   cursor: pointer;
   font-size: ${fontSize.base};
@@ -125,7 +124,7 @@ const MenuItemButton = styled.button`
   align-items: center;
   width: 100%;
   margin: 0;
-  padding: 0;
+  padding: ${spacing.r16};
   border: none;
   background: none;
   color: inherit;
@@ -152,6 +151,8 @@ const ButtonStyled = styled.button<{ $size: string; $variant: string }>`
   box-sizing: border-box;
   text-decoration: none;
   border: none;
+  font-family: inherit;
+  text-align: start;
   font-weight: ${fontWeight.base};
 
   &:hover,
