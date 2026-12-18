@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>3.6s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.4s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -26624,6 +26624,7 @@ A reviewer looks at each state instead of reproducing it by hand.
           <div class="mdx-content">
             <pre><code>import { Meta, Canvas } from &#39;@storybook/addon-docs/blocks&#39;;
 import * as ResponsiveStories from &#39;./responsive.stories&#39;;
+import * as TableStories from &#39;../tablev2.stories&#39;;
 
 &lt;Meta title=&quot;Guidelines/Responsive&quot; /&gt;
 
@@ -26637,15 +26638,17 @@ import * as ResponsiveStories from &#39;./responsive.stories&#39;;
 # Responsive
 
 Several core-ui components can adapt to **the width they are given** rather than
-the width of the browser. This page covers what that takes: the container every
-responsive component queries, how to declare it, and the per-component props that
-make use of it.
+the width of the browser. This page covers what that takes: the container most
+responsive components query, how to declare it, and the per-component props that
+make use of it. Table is the exception — it measures its own width and needs no
+container.
 
 The viewport is usually the wrong box to measure. A panel opening beside the
 content, a split view, a drawer — each narrows what a component actually has to
 work with while `window.innerWidth` never moves. A `@media` query cannot see
-that; a CSS container query can. So responsive components here query a container
-named `responsive`, and it is opt-in: **nothing declares it by default.**
+that; a CSS container query can. So the responsive components that use one query
+a container named `responsive`, and it is opt-in: **nothing declares it by
+default.**
 
 ## Declaring the container
 
@@ -26657,9 +26660,10 @@ Three components declare it, each behind an explicit prop:
 | `Box`            | `container`                         |
 | `TwoPanelLayout` | `container=&quot;left \| right \| both&quot;` |
 
-A responsive component with no declaring ancestor is **inert and silent** — it
-renders at its full size and nothing reports a problem. That is the failure to
-look for first when a responsive prop appears to do nothing.
+A component that queries the `responsive` container, with no declaring ancestor,
+is **inert and silent** — it renders at its full size and nothing reports a
+problem. That is the failure to look for first when such a prop appears to do
+nothing. Table column `dropAt` is not one of them: it measures the Table itself.
 
 ### Put it on the box whose width should drive the reaction
 
@@ -26695,6 +26699,13 @@ rail off centre.
 
 ## Responsive components
 
+| Component        | Prop           | Measured against           | Needs a declaring ancestor |
+| ---------------- | -------------- | -------------------------- | -------------------------- |
+| `Button`         | `iconOnly={n}` | the `responsive` container | yes                        |
+| `Form`           | `responsive`   | its own container          | no                         |
+| Table column     | `dropAt={n}`   | the Table&#39;s own width      | no                         |
+| `TwoPanelLayout` | `container`    | declares it                | n/a                        |
+
 ### `Button` — `iconOnly`
 
 `iconOnly={360}` drops the button&#39;s visible label below 360px of container width,
@@ -26723,8 +26734,33 @@ the form query it, so fields become fluid and each `FormSection` flips from a
 two-column row layout to a stacked one when it runs out of room. A collapsing
 `Button` placed inside a `responsive` Form therefore works with no extra wrapper.
 
-See the **Form → Guideline** page for the flip thresholds and the label-column
-rules.
+There is no breakpoint prop. Each `FormSection` stacks below
+`calc(24ch + 10rem + 2rem)` of container width: the label floor (`24ch`), plus the
+field floor (`10rem`), plus the column gap (`2rem`).
+
+When `forceLabelWidth` is set on a `FormSection`, the label floor becomes
+`min(&lt;forceLabelWidth&gt;, 24ch)`.
+
+See the **Form → Guideline** page for the rationale behind the flip thresholds and
+the label-column rules.
+
+### Table — column `dropAt`
+
+`dropAt={600}` on a column hides that column while the Table is narrower than
+600px. Columns without `dropAt` always show.
+
+&lt;Canvas of={TableStories.ResponsiveColumnDrop} sourceState=&quot;none&quot; /&gt;
+
+Add `revealDroppedColumns` to the Table and each row gets a `+N` trigger that
+lists the values of the columns dropped from that row.
+
+Unlike `Button` `iconOnly`, this does not query the `responsive` container. The
+Table measures its own width with a ResizeObserver (`useContainerWidth`), so it
+needs no declaring ancestor, and wrapping it in `&lt;Box container&gt;` or
+`&lt;Form responsive&gt;` changes nothing.
+
+See [Table → Guideline → Responsive columns](?path=/docs/components-data-display-table--guideline)
+for how to choose which columns to drop.
 </code></pre>
           </div>
         </div>
