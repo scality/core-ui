@@ -13776,7 +13776,7 @@ sidebar: Props</code></pre>
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { LateralNavbarLayout, Loader } from '@scality/core-ui';
+                <pre><code>import { Icon, LateralNavbarLayout, Loader } from '@scality/core-ui';
 import { Loader } from '../src/lib/components/loader/Loader.component';</code></pre>
               </div>
           
@@ -15526,9 +15526,10 @@ tabs?: Tab[]</code></pre>
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { InlineInput, Logo, Navbar } from '@scality/core-ui';
+                <pre><code>import { Icon, InlineInput, Logo, Navbar } from '@scality/core-ui';
 import { Logo } from '../src/lib/icons/branding-logo';
-import { action } from 'storybook/actions';</code></pre>
+import { action } from 'storybook/actions';
+import { Icon } from '../src/lib/components/icon/Icon.component';</code></pre>
               </div>
           
           
@@ -15765,7 +15766,7 @@ import { action } from 'storybook/actions';</code></pre>
       {
         type: &#39;dropdown&#39;,
         text: &#39;averylongusername.that-would-previously-wrap@example.com&#39;,
-        icon: &lt;i className=&quot;fas fa-user&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Simple-user&quot; /&gt;,
         items: [{ label: &#39;Log out&#39;, onClick: action(&#39;Logout clicked&#39;) }],
       },
     ]} /&gt;;</code></pre>
@@ -19100,7 +19101,8 @@ onToggleClick?: (() =&gt; void)</code></pre>
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { LateralNavbarLayout, Loader, Sidebar } from '@scality/core-ui';
+                <pre><code>import { Icon, LateralNavbarLayout, Loader, Sidebar } from '@scality/core-ui';
+import { Icon } from '../src/lib/components/icon/Icon.component';
 import { action } from 'storybook/actions';</code></pre>
               </div>
           
@@ -19116,18 +19118,18 @@ import { action } from 'storybook/actions';</code></pre>
     actions={[
       {
         label: &#39;Dashboard&#39;,
-        icon: &lt;i className=&quot;fas fa-tachometer-alt&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Dashboard&quot; /&gt;,
         onClick: action(&#39;dashboard clicked&#39;),
         active: true,
       },
       {
         label: &#39;Servers&#39;,
-        icon: &lt;i className=&quot;fas fa-server&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Node-backend&quot; /&gt;,
         onClick: action(&#39;server clicked&#39;),
       },
       {
         label: &#39;Disks&#39;,
-        icon: &lt;i className=&quot;fas fa-hdd&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Volume-backend&quot; /&gt;,
         onClick: action(&#39;disk clicked&#39;),
       },
     ]} /&gt;;</code></pre>
@@ -19144,18 +19146,18 @@ import { action } from 'storybook/actions';</code></pre>
     actions={[
       {
         label: &#39;Dashboard&#39;,
-        icon: &lt;i className=&quot;fas fa-tachometer-alt&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Dashboard&quot; /&gt;,
         onClick: action(&#39;dashboard clicked&#39;),
         active: true,
       },
       {
         label: &#39;Servers&#39;,
-        icon: &lt;i className=&quot;fas fa-server&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Node-backend&quot; /&gt;,
         onClick: action(&#39;server clicked&#39;),
       },
       {
         label: &#39;Disks&#39;,
-        icon: &lt;i className=&quot;fas fa-hdd&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Volume-backend&quot; /&gt;,
         onClick: action(&#39;disk clicked&#39;),
       },
     ]}
@@ -19179,18 +19181,18 @@ import { action } from 'storybook/actions';</code></pre>
             actions={[
               {
                 label: &#39;Dashboard&#39;,
-                icon: &lt;i className=&quot;fas fa-tachometer-alt&quot; /&gt;,
+                icon: &lt;Icon name=&quot;Dashboard&quot; /&gt;,
                 onClick: action(&#39;dashboard clicked&#39;),
                 active: true,
               },
               {
                 label: &#39;Servers&#39;,
-                icon: &lt;i className=&quot;fas fa-server&quot; /&gt;,
+                icon: &lt;Icon name=&quot;Node-backend&quot; /&gt;,
                 onClick: action(&#39;server clicked&#39;),
               },
               {
                 label: &#39;Disks&#39;,
-                icon: &lt;i className=&quot;fas fa-hdd&quot; /&gt;,
+                icon: &lt;Icon name=&quot;Volume-backend&quot; /&gt;,
                 onClick: action(&#39;disk clicked&#39;),
               },
             ]} /&gt;
@@ -19209,18 +19211,18 @@ import { action } from 'storybook/actions';</code></pre>
     actions={[
       {
         label: &#39;Dashboard&#39;,
-        icon: &lt;i className=&quot;fas fa-tachometer-alt&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Dashboard&quot; /&gt;,
         onClick: action(&#39;dashboard clicked&#39;),
         active: true,
       },
       {
         label: &#39;Servers&#39;,
-        icon: &lt;i className=&quot;fas fa-server&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Node-backend&quot; /&gt;,
         onClick: action(&#39;server clicked&#39;),
       },
       {
         label: &#39;Disks&#39;,
-        icon: &lt;i className=&quot;fas fa-hdd&quot; /&gt;,
+        icon: &lt;Icon name=&quot;Volume-backend&quot; /&gt;,
         onClick: action(&#39;disk clicked&#39;),
       },
     ]}

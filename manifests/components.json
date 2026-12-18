@@ -642,7 +642,7 @@
           "warning": "Incomplete snippet: `sideBarActions` could not be resolved statically."
         }
       ],
-      "import": "import { LateralNavbarLayout, Loader } from '@scality/core-ui';\nimport { Loader } from '../src/lib/components/loader/Loader.component';"
+      "import": "import { Icon, LateralNavbarLayout, Loader } from '@scality/core-ui';\nimport { Loader } from '../src/lib/components/loader/Loader.component';"
     },
     "templates-layout2": {
       "id": "templates-layout2",
@@ -1587,7 +1587,7 @@
         {
           "id": "components-navigation-navbar--navbar-with-long-user-name",
           "name": "Navbar With Long User Name",
-          "snippet": "const NavbarWithLongUserName = () => <Navbar\n    logo={<Logo />}\n    tabs={[\n      {\n        selected: true,\n        title: 'Groups',\n        link: <a href=\"/groups\">Groups</a>,\n        onClick: action('Groups clicked'),\n      },\n      {\n        selected: false,\n        title: 'Users',\n        link: <a href=\"/users\">Users</a>,\n        onClick: action('Users clicked'),\n      },\n      {\n        selected: false,\n        title: 'Policies',\n        link: <a href=\"/policies\">Policies</a>,\n        onClick: action('Policies clicked'),\n      },\n    ]}\n    rightActions={[\n      {\n        type: 'dropdown',\n        text: 'averylongusername.that-would-previously-wrap@example.com',\n        icon: <i className=\"fas fa-user\" />,\n        items: [{ label: 'Log out', onClick: action('Logout clicked') }],\n      },\n    ]} />;"
+          "snippet": "const NavbarWithLongUserName = () => <Navbar\n    logo={<Logo />}\n    tabs={[\n      {\n        selected: true,\n        title: 'Groups',\n        link: <a href=\"/groups\">Groups</a>,\n        onClick: action('Groups clicked'),\n      },\n      {\n        selected: false,\n        title: 'Users',\n        link: <a href=\"/users\">Users</a>,\n        onClick: action('Users clicked'),\n      },\n      {\n        selected: false,\n        title: 'Policies',\n        link: <a href=\"/policies\">Policies</a>,\n        onClick: action('Policies clicked'),\n      },\n    ]}\n    rightActions={[\n      {\n        type: 'dropdown',\n        text: 'averylongusername.that-would-previously-wrap@example.com',\n        icon: <Icon name=\"Simple-user\" />,\n        items: [{ label: 'Log out', onClick: action('Logout clicked') }],\n      },\n    ]} />;"
         },
         {
           "id": "components-navigation-navbar--responsive-tab-overflow",
@@ -1596,7 +1596,7 @@
           "warning": "Incomplete snippet: `instanceNameTab`, `tabs`, `notificationsButton`, `whatsNewButton`, `themeButton`, `userAction` could not be resolved statically."
         }
       ],
-      "import": "import { InlineInput, Logo, Navbar } from '@scality/core-ui';\nimport { Logo } from '../src/lib/icons/branding-logo';\nimport { action } from 'storybook/actions';"
+      "import": "import { Icon, InlineInput, Logo, Navbar } from '@scality/core-ui';\nimport { Logo } from '../src/lib/icons/branding-logo';\nimport { action } from 'storybook/actions';\nimport { Icon } from '../src/lib/components/icon/Icon.component';"
     },
     "components-navigation-routes": {
       "id": "components-navigation-routes",
@@ -1771,22 +1771,22 @@
         {
           "id": "components-navigation-sidebar--default-sidebar",
           "name": "Default Sidebar",
-          "snippet": "const DefaultSidebar = () => <Sidebar\n    actions={[\n      {\n        label: 'Dashboard',\n        icon: <i className=\"fas fa-tachometer-alt\" />,\n        onClick: action('dashboard clicked'),\n        active: true,\n      },\n      {\n        label: 'Servers',\n        icon: <i className=\"fas fa-server\" />,\n        onClick: action('server clicked'),\n      },\n      {\n        label: 'Disks',\n        icon: <i className=\"fas fa-hdd\" />,\n        onClick: action('disk clicked'),\n      },\n    ]} />;"
+          "snippet": "const DefaultSidebar = () => <Sidebar\n    actions={[\n      {\n        label: 'Dashboard',\n        icon: <Icon name=\"Dashboard\" />,\n        onClick: action('dashboard clicked'),\n        active: true,\n      },\n      {\n        label: 'Servers',\n        icon: <Icon name=\"Node-backend\" />,\n        onClick: action('server clicked'),\n      },\n      {\n        label: 'Disks',\n        icon: <Icon name=\"Volume-backend\" />,\n        onClick: action('disk clicked'),\n      },\n    ]} />;"
         },
         {
           "id": "components-navigation-sidebar--expanded-sidebar",
           "name": "Expanded Sidebar",
-          "snippet": "const ExpandedSidebar = () => <Sidebar\n    actions={[\n      {\n        label: 'Dashboard',\n        icon: <i className=\"fas fa-tachometer-alt\" />,\n        onClick: action('dashboard clicked'),\n        active: true,\n      },\n      {\n        label: 'Servers',\n        icon: <i className=\"fas fa-server\" />,\n        onClick: action('server clicked'),\n      },\n      {\n        label: 'Disks',\n        icon: <i className=\"fas fa-hdd\" />,\n        onClick: action('disk clicked'),\n      },\n    ]}\n    expanded />;"
+          "snippet": "const ExpandedSidebar = () => <Sidebar\n    actions={[\n      {\n        label: 'Dashboard',\n        icon: <Icon name=\"Dashboard\" />,\n        onClick: action('dashboard clicked'),\n        active: true,\n      },\n      {\n        label: 'Servers',\n        icon: <Icon name=\"Node-backend\" />,\n        onClick: action('server clicked'),\n      },\n      {\n        label: 'Disks',\n        icon: <Icon name=\"Volume-backend\" />,\n        onClick: action('disk clicked'),\n      },\n    ]}\n    expanded />;"
         },
         {
           "id": "components-navigation-sidebar--sidebar-with-toggle",
           "name": "Sidebar With Toggle",
-          "snippet": "const SidebarWithToggle = () => {\n    const [{ expanded }, updateArgs] = useArgs();\n\n    return (\n        <Sidebar\n            expanded={expanded}\n            onToggleClick={() => updateArgs({ expanded: !expanded })}\n            actions={[\n              {\n                label: 'Dashboard',\n                icon: <i className=\"fas fa-tachometer-alt\" />,\n                onClick: action('dashboard clicked'),\n                active: true,\n              },\n              {\n                label: 'Servers',\n                icon: <i className=\"fas fa-server\" />,\n                onClick: action('server clicked'),\n              },\n              {\n                label: 'Disks',\n                icon: <i className=\"fas fa-hdd\" />,\n                onClick: action('disk clicked'),\n              },\n            ]} />\n    );\n};"
+          "snippet": "const SidebarWithToggle = () => {\n    const [{ expanded }, updateArgs] = useArgs();\n\n    return (\n        <Sidebar\n            expanded={expanded}\n            onToggleClick={() => updateArgs({ expanded: !expanded })}\n            actions={[\n              {\n                label: 'Dashboard',\n                icon: <Icon name=\"Dashboard\" />,\n                onClick: action('dashboard clicked'),\n                active: true,\n              },\n              {\n                label: 'Servers',\n                icon: <Icon name=\"Node-backend\" />,\n                onClick: action('server clicked'),\n              },\n              {\n                label: 'Disks',\n                icon: <Icon name=\"Volume-backend\" />,\n                onClick: action('disk clicked'),\n              },\n            ]} />\n    );\n};"
         },
         {
           "id": "components-navigation-sidebar--hoverable-sidebar",
           "name": "Hoverable Sidebar",
-          "snippet": "const HoverableSidebar = () => <Sidebar\n    actions={[\n      {\n        label: 'Dashboard',\n        icon: <i className=\"fas fa-tachometer-alt\" />,\n        onClick: action('dashboard clicked'),\n        active: true,\n      },\n      {\n        label: 'Servers',\n        icon: <i className=\"fas fa-server\" />,\n        onClick: action('server clicked'),\n      },\n      {\n        label: 'Disks',\n        icon: <i className=\"fas fa-hdd\" />,\n        onClick: action('disk clicked'),\n      },\n    ]}\n    hoverable />;"
+          "snippet": "const HoverableSidebar = () => <Sidebar\n    actions={[\n      {\n        label: 'Dashboard',\n        icon: <Icon name=\"Dashboard\" />,\n        onClick: action('dashboard clicked'),\n        active: true,\n      },\n      {\n        label: 'Servers',\n        icon: <Icon name=\"Node-backend\" />,\n        onClick: action('server clicked'),\n      },\n      {\n        label: 'Disks',\n        icon: <Icon name=\"Volume-backend\" />,\n        onClick: action('disk clicked'),\n      },\n    ]}\n    hoverable />;"
         },
         {
           "id": "components-navigation-sidebar--sidebar-in-layout",
@@ -1799,7 +1799,7 @@
           "snippet": "const SidebarinLayoutWithToggle = (args) => {\n  const [expandedWithToggle, setExpandedWithToggle] = useState(false);\n  return (\n    <LateralNavbarLayout\n      sidebar={{\n        expanded: expandedWithToggle,\n        onToggleClick: () => {\n          setExpandedWithToggle(!expandedWithToggle);\n        },\n        ...args,\n      }}\n    >\n      <Loader size=\"massive\" />\n    </LateralNavbarLayout>\n  );\n};"
         }
       ],
-      "import": "import { LateralNavbarLayout, Loader, Sidebar } from '@scality/core-ui';\nimport { action } from 'storybook/actions';"
+      "import": "import { Icon, LateralNavbarLayout, Loader, Sidebar } from '@scality/core-ui';\nimport { Icon } from '../src/lib/components/icon/Icon.component';\nimport { action } from 'storybook/actions';"
     },
     "components-navigation-tabs": {
       "id": "components-navigation-tabs",
@@ -13215,6 +13215,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5448
+    "durationMs": 5423
   }
 }
