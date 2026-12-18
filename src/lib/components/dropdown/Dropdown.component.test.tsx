@@ -1,4 +1,10 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getWrapper } from '../../testUtils';
 import { Drawer } from '../drawer/Drawer.component';
@@ -73,24 +79,6 @@ describe('Dropdown', () => {
     await userEvent.keyboard('r ');
 
     expect(rename).not.toHaveBeenCalled();
-  });
-
-  it('runs the action once while Enter is held down', async () => {
-    const rename = jest.fn();
-    const { Wrapper } = getWrapper();
-    render(
-      <Wrapper>
-        <Dropdown
-          text="Actions"
-          items={[{ label: 'Rename', onClick: rename }]}
-        />
-      </Wrapper>,
-    );
-
-    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
-    await userEvent.keyboard('{ArrowDown}{Enter>3/}');
-
-    expect(rename).toHaveBeenCalledTimes(1);
   });
 
   it('highlights no item when reopened after an action ran', async () => {
@@ -263,14 +251,38 @@ describe('Dropdown', () => {
     );
   };
 
-  it('opens with ArrowDown and moves focus to the first item', async () => {
+  it.each([
+    ['ArrowDown', '{ArrowDown}'],
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('opens with %s on the trigger', async (_, key) => {
     const trigger = renderActions();
     trigger.focus();
 
-    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard(key);
 
-    await waitFor(() =>
-      expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus(),
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('moves focus to the first item when opened with ArrowDown', async () => {
+    const trigger = renderActions();
+
+    await openWithKeyboard(trigger);
+
+    expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus();
+  });
+
+  it('cancels the repeats of a held Enter on the trigger and on an item', async () => {
+    const trigger = renderActions();
+    await openWithKeyboard(trigger);
+    const item = screen.getByRole('menuitem', { name: 'Rename' });
+
+    expect(fireEvent.keyDown(item, { key: 'Enter' })).toBe(true);
+    // dispatchEvent returns false when the default is prevented, which is what stops the repeat from clicking.
+    expect(fireEvent.keyDown(item, { key: 'Enter', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(trigger, { key: 'Enter', repeat: true })).toBe(
+      false,
     );
   });
 

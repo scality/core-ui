@@ -1,5 +1,6 @@
 import {
   type CSSProperties,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   useRef,
@@ -35,6 +36,7 @@ import {
 export type Item = {
   /** May hold an icon next to the text; the rendered text names the item and drives typeahead. */
   label: ReactNode;
+  /** Identifies the item among its siblings; must be unique when given. */
   name?: string;
   /** The current view in a navigation menu, exposed as `aria-current="page"`. */
   selected?: boolean;
@@ -91,14 +93,14 @@ const DropdownMenuStyled = styled.ul<{
   }
 `;
 
-const DropdownMenuItemStyled = styled.li<{ $isSelected: boolean }>`
+const DropdownMenuItemStyled = styled.li<{ $isActive: boolean }>`
   display: flex;
   align-items: center;
   white-space: nowrap;
   cursor: pointer;
   font-size: ${fontSize.base};
   ${(props) => {
-    return props.$isSelected
+    return props.$isActive
       ? `background-color: ${props.theme.highlight};`
       : `background-color: ${props.theme.backgroundLevel1};`;
   }}
@@ -288,6 +290,14 @@ const TriggerStyled = styled(ButtonStyled)`
   }
 `;
 
+// A held Enter clicks whatever has focus on each repeat: the item runs and gives focus back to the
+// trigger, which then reopens the menu, so the action would run again on every other repeat.
+const ignoreHeldEnter = (event: KeyboardEvent<HTMLElement>) => {
+  if (event.key === 'Enter' && event.repeat) {
+    event.preventDefault();
+  }
+};
+
 /**
  * A trigger that opens a short list of `items`, each carrying its own `onClick`
  * — a menu of actions, not a form field. Reach for `Select` when the user is
@@ -361,7 +371,7 @@ function Dropdown({
         title={title}
         ref={refs.setReference}
         aria-label={triggerAriaLabel}
-        {...getReferenceProps()}
+        {...getReferenceProps({ onKeyDown: ignoreHeldEnter })}
       >
         {icon && (
           <ButtonIcon $text={text} $size={size}>
@@ -394,7 +404,7 @@ function Dropdown({
                   role="none"
                   className="menu-item-label"
                   key={item.name ?? index}
-                  $isSelected={index === activeIndex}
+                  $isActive={index === activeIndex}
                 >
                   <MenuItemButton
                     type="button"
@@ -407,6 +417,7 @@ function Dropdown({
                         node?.textContent?.trim() ?? null;
                     }}
                     {...getItemProps({
+                      onKeyDown: ignoreHeldEnter,
                       onClick(event) {
                         item.onClick(event);
                         setIsOpen(false);
