@@ -1,7 +1,9 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getWrapper } from '../../testUtils';
 import { Drawer } from '../drawer/Drawer.component';
+import { Icon } from '../icon/Icon.component';
+import { Modal } from '../modal/Modal.component';
 import { Dropdown } from './Dropdown.component';
 
 describe('Dropdown', () => {
@@ -14,11 +16,11 @@ describe('Dropdown', () => {
       </Wrapper>,
     );
 
-    await userEvent.click(screen.getByRole('combobox'));
-    await userEvent.click(screen.getByRole('option', { name: 'Rename' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
 
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('combobox')).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Actions' })).toHaveAttribute(
       'aria-expanded',
       'false',
     );
@@ -43,13 +45,13 @@ describe('Dropdown', () => {
       </Wrapper>,
     );
 
-    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     await userEvent.keyboard(key);
 
     expect(remove).toHaveBeenCalledTimes(1);
     expect(rename).not.toHaveBeenCalled();
-    expect(screen.getByRole('combobox')).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Actions' })).toHaveAttribute(
       'aria-expanded',
       'false',
     );
@@ -67,7 +69,7 @@ describe('Dropdown', () => {
       </Wrapper>,
     );
 
-    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
     await userEvent.keyboard('r ');
 
     expect(rename).not.toHaveBeenCalled();
@@ -85,7 +87,7 @@ describe('Dropdown', () => {
       </Wrapper>,
     );
 
-    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
     await userEvent.keyboard('{ArrowDown}{Enter>3/}');
 
     expect(rename).toHaveBeenCalledTimes(1);
@@ -106,9 +108,9 @@ describe('Dropdown', () => {
       </Wrapper>,
     );
 
-    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
-    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
     await userEvent.keyboard('{Enter}');
 
     expect(remove).toHaveBeenCalledTimes(1);
@@ -122,8 +124,8 @@ describe('Dropdown', () => {
         <Dropdown text="Actions" items={[{ label: 'Rename', onClick }]} />
       </Wrapper>,
     );
-    await userEvent.click(screen.getByRole('combobox'));
-    const item = screen.getByRole('option', { name: 'Rename' });
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    const item = screen.getByRole('menuitem', { name: 'Rename' });
 
     act(() => {
       item.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
@@ -131,7 +133,7 @@ describe('Dropdown', () => {
     });
 
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('combobox')).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Actions' })).toHaveAttribute(
       'aria-expanded',
       'false',
     );
@@ -155,7 +157,7 @@ describe('Dropdown', () => {
 
     await userEvent.click(screen.getByText('Last 1 hour'));
 
-    const menu = screen.getByRole('listbox');
+    const menu = screen.getByRole('menu');
     expect(screen.getByTestId('clipping-container')).not.toContainElement(menu);
     expect(menu).toBeVisible();
   });
@@ -176,7 +178,7 @@ describe('Dropdown', () => {
     await userEvent.click(screen.getByText('Period'));
 
     expect(screen.getByRole('dialog', { name: 'Settings' })).toContainElement(
-      screen.getByRole('listbox'),
+      screen.getByRole('menu'),
     );
   });
 
@@ -196,7 +198,7 @@ describe('Dropdown', () => {
     await userEvent.click(screen.getByText('Period'));
 
     expect(screen.getByRole('dialog', { name: 'Filters' })).toContainElement(
-      screen.getByRole('listbox'),
+      screen.getByRole('menu'),
     );
   });
 
@@ -218,7 +220,7 @@ describe('Dropdown', () => {
     await userEvent.click(screen.getByText('Period'));
 
     expect(screen.getByRole('dialog', { name: 'Advanced' })).toContainElement(
-      screen.getByRole('listbox'),
+      screen.getByRole('menu'),
     );
   });
 
@@ -236,5 +238,118 @@ describe('Dropdown', () => {
 
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
+  });
+  const renderActions = (
+    items = [
+      { label: 'Rename', onClick: jest.fn() },
+      { label: 'Duplicate', onClick: jest.fn() },
+      { label: 'Delete', onClick: jest.fn() },
+    ],
+  ) => {
+    const { Wrapper } = getWrapper();
+    render(
+      <Wrapper>
+        <Dropdown text="Actions" items={items} />
+      </Wrapper>,
+    );
+    return screen.getByRole('button', { name: 'Actions' });
+  };
+
+  const openWithKeyboard = async (trigger: HTMLElement) => {
+    trigger.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(() =>
+      expect(screen.getAllByRole('menuitem')[0]).toHaveFocus(),
+    );
+  };
+
+  it('opens with ArrowDown and moves focus to the first item', async () => {
+    const trigger = renderActions();
+    trigger.focus();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    await waitFor(() =>
+      expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus(),
+    );
+  });
+
+  it.each([
+    ['Escape is pressed', () => userEvent.keyboard('{Escape}')],
+    [
+      'an item is chosen',
+      () => userEvent.click(screen.getByRole('menuitem', { name: 'Rename' })),
+    ],
+  ])('returns focus to the trigger when %s', async (_, close) => {
+    const trigger = renderActions();
+    await openWithKeyboard(trigger);
+
+    await close();
+
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes when Tab moves focus out of the menu', async () => {
+    const trigger = renderActions();
+    await openWithKeyboard(trigger);
+
+    await userEvent.tab();
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('moves the highlight with Home, End and typeahead', async () => {
+    const trigger = renderActions();
+    await openWithKeyboard(trigger);
+
+    await userEvent.keyboard('{End}');
+    expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus();
+    await userEvent.keyboard('du');
+    expect(screen.getByRole('menuitem', { name: 'Duplicate' })).toHaveFocus();
+  });
+
+  it('names an icon-only trigger from its title', () => {
+    const { Wrapper } = getWrapper();
+    render(
+      <Wrapper>
+        <Dropdown
+          icon={<Icon name="More" />}
+          title="More actions"
+          items={[{ label: 'Rename', onClick: jest.fn() }]}
+        />
+      </Wrapper>,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'More actions' }),
+    ).toBeInTheDocument();
+  });
+
+  it('returns focus to the trigger inside a Modal after an item is chosen', async () => {
+    const { Wrapper } = getWrapper();
+    render(
+      <Wrapper>
+        <Modal
+          isOpen
+          title="Settings"
+          close={jest.fn()}
+          actions={{ confirm: { label: 'Done', onClick: jest.fn() } }}
+        >
+          <Dropdown
+            text="Actions"
+            items={[{ label: 'Rename', onClick: jest.fn() }]}
+          />
+        </Modal>
+      </Wrapper>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+
+    await userEvent.click(trigger);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+
+    expect(trigger).toHaveFocus();
   });
 });

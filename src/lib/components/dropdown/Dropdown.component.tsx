@@ -1,12 +1,11 @@
 // @ts-nocheck
-import { CSSProperties, useCallback, useRef } from 'react';
+import { type CSSProperties, useRef, useState } from 'react';
 import styled, { css } from 'styled-components';
 import { zIndex } from '../../style/theme';
 import { spacing } from '../../spacing';
 import { fontSize, fontWeight } from '../../style/theme';
 import { getPopoverPortalRoot, getThemePropSelector } from '../../utils';
 import { Icon } from '../icon/Icon.component';
-import { useSelect } from 'downshift';
 import { FocusVisibleStyle } from '../buttonv2/Buttonv2.component';
 import {
   flip,
@@ -16,10 +15,16 @@ import {
   size as sizeMiddleware,
 } from '@floating-ui/dom';
 import {
+  autoUpdate,
+  FloatingFocusManager,
+  FloatingPortal,
+  useClick,
+  useDismiss,
   useFloating,
   useInteractions,
-  autoUpdate,
-  FloatingPortal,
+  useListNavigation,
+  useRole,
+  useTypeahead,
 } from '@floating-ui/react';
 
 export type Item = {
@@ -41,7 +46,7 @@ type Props = {
   /**
    * Accessible name for the trigger. Set this when the trigger is icon-only
    * (no visible `text`) so it still has a name; falls back to `title` in that
-   * case. Overrides the label reference the underlying select would set.
+   * case.
    */
   'aria-label'?: string;
   /**
@@ -71,7 +76,10 @@ const DropdownMenuStyled = styled.ul`
   z-index: ${zIndex.dropdown};
   max-height: ${(props) => props.$maxHeight};
   overflow: auto;
-  display: ${(props) => (props.$isOpen ? 'block' : 'none')};
+  list-style: none;
+  &:focus {
+    outline: none;
+  }
 `;
 
 const DropdownMenuItemStyled = styled.li`
@@ -100,6 +108,23 @@ const DropdownMenuItemStyled = styled.li`
   }
   &:last-child {
     border-bottom: 0.3px solid ${getThemePropSelector('border')};
+  }
+`;
+
+const MenuItemButton = styled.button`
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: inherit;
+  &:focus {
+    outline: none;
   }
 `;
 const Caret = styled.span`
@@ -245,8 +270,7 @@ const ButtonText = styled.span`
   align-items: center;
 `;
 
-const Trigger = styled(ButtonStyled).attrs({ as: 'div' })``;
-const TriggerStyled = styled(Trigger)`
+const TriggerStyled = styled(ButtonStyled)`
   // :focus-visible is the keyboard-only version of :focus
   &:focus-visible {
     ${FocusVisibleStyle}
@@ -275,21 +299,15 @@ function Dropdown({
   // Fall back to the tooltip text for an icon-only trigger so it still has an
   // accessible name when the visible label is hidden.
   const triggerAriaLabel = ariaLabel ?? (icon && !text ? title : undefined);
-  const {
-    isOpen,
-    getToggleButtonProps,
-    getMenuProps,
-    getItemProps,
-    highlightedIndex,
-    inputValue,
-  } = useSelect({
-    items,
-    itemToString: (item) => item?.label || '',
-    // Items are actions, not a value: reopening the menu must not highlight the last one run.
-    selectedItem: null,
-  });
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(null);
+  const listRef = useRef([]);
+  const labelsRef = useRef([]);
+  labelsRef.current = items.map((item) => item.label);
 
-  const { refs, floatingStyles, elements } = useFloating({
+  const { refs, floatingStyles, elements, context } = useFloating({
+    open: isOpen,
+    onOpenChange: setIsOpen,
     middleware: [
       offset(10),
       flip(),
@@ -305,50 +323,36 @@ function Dropdown({
     whileElementsMounted: autoUpdate,
   });
 
-  const { getReferenceProps, getFloatingProps } = useInteractions();
-
-  // The portal mounts the menu after downshift's mount-time ref check, which would log a false error.
-  const menuProps = getMenuProps({}, { suppressRefError: true });
-  // One stable ref: downshift's merged ref is new on every render, and on React 18 each reattach
-  // sets floating-ui state, which loops when a click lands before the hover update is flushed.
-  const latestDownshiftMenuRef = useRef(menuProps.ref);
-  latestDownshiftMenuRef.current = menuProps.ref;
-  const setFloating = refs.setFloating;
-  const menuRef = useCallback(
-    (node: HTMLUListElement | null) => {
-      latestDownshiftMenuRef.current(node);
-      setFloating(node);
-    },
-    [setFloating],
+  const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions(
+    [
+      useClick(context),
+      useDismiss(context),
+      useRole(context, { role: 'menu' }),
+      useListNavigation(context, {
+        listRef,
+        activeIndex,
+        onNavigate: setActiveIndex,
+        loop: true,
+      }),
+      useTypeahead(context, {
+        listRef: labelsRef,
+        activeIndex,
+        onMatch: setActiveIndex,
+      }),
+    ],
   );
 
   return (
-    <DropdownStyled {...rest} ref={refs.setReference}>
+    <DropdownStyled {...rest}>
       <TriggerStyled
+        type="button"
         $variant={variant}
         $size={size}
         className="trigger"
         title={title}
-        {...getToggleButtonProps({
-          // downshift selects the highlighted item on these keys but never calls its onClick.
-          // During a typeahead search, downshift reads Space as a character, not a choice.
-          onKeyDown: (event) => {
-            const choosesItem =
-              event.key === 'Enter' || (event.key === ' ' && !inputValue);
-            if (
-              isOpen &&
-              highlightedIndex >= 0 &&
-              choosesItem &&
-              !event.repeat
-            ) {
-              items[highlightedIndex]?.onClick(event);
-            }
-          },
-        })}
+        ref={refs.setReference}
+        aria-label={triggerAriaLabel}
         {...getReferenceProps()}
-        {...(triggerAriaLabel
-          ? { 'aria-label': triggerAriaLabel, 'aria-labelledby': undefined }
-          : {})}
       >
         {icon && (
           <ButtonIcon $text={text} $size={size}>
@@ -362,34 +366,49 @@ function Dropdown({
           </Caret>
         )}
       </TriggerStyled>
-      <FloatingPortal root={getPopoverPortalRoot(elements.domReference)}>
-        <DropdownMenuStyled
-          className="menu-item"
-          $isOpen={isOpen}
-          $maxHeight={menuMaxHeight}
-          style={floatingStyles}
-          {...getFloatingProps()}
-          {...menuProps}
-          ref={menuRef}
-        >
-          {items.map((item, index) => {
-            return (
-              <DropdownMenuItemStyled
-                className="menu-item-label"
-                key={item.label}
-                {...getItemProps({
-                  item,
-                  index,
-                  onClick: item.onClick,
-                })}
-                $isSelected={index === highlightedIndex}
-              >
-                {item.label}
-              </DropdownMenuItemStyled>
-            );
-          })}
-        </DropdownMenuStyled>
-      </FloatingPortal>
+      {isOpen && (
+        <FloatingPortal root={getPopoverPortalRoot(elements.domReference)}>
+          <FloatingFocusManager
+            context={context}
+            modal={false}
+            initialFocus={-1}
+          >
+            <DropdownMenuStyled
+              className="menu-item"
+              $maxHeight={menuMaxHeight}
+              ref={refs.setFloating}
+              style={floatingStyles}
+              {...getFloatingProps()}
+            >
+              {items.map((item, index) => (
+                <DropdownMenuItemStyled
+                  role="none"
+                  className="menu-item-label"
+                  key={index}
+                  $isSelected={index === activeIndex}
+                >
+                  <MenuItemButton
+                    type="button"
+                    role="menuitem"
+                    tabIndex={index === activeIndex ? 0 : -1}
+                    ref={(node) => {
+                      listRef.current[index] = node;
+                    }}
+                    {...getItemProps({
+                      onClick(event) {
+                        item.onClick(event);
+                        setIsOpen(false);
+                      },
+                    })}
+                  >
+                    {item.label}
+                  </MenuItemButton>
+                </DropdownMenuItemStyled>
+              ))}
+            </DropdownMenuStyled>
+          </FloatingFocusManager>
+        </FloatingPortal>
+      )}
     </DropdownStyled>
   );
 }
