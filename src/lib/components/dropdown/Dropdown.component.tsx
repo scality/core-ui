@@ -33,15 +33,24 @@ import {
   useTypeahead,
 } from '@floating-ui/react';
 
-export type Item = {
+type ItemBase = {
   /** May hold an icon next to the text; the rendered text names the item and drives typeahead. */
   label: ReactNode;
   /** Identifies the item among its siblings; must be unique when given. */
   name?: string;
-  /** The current view in a navigation menu, exposed as `aria-current="page"`. */
-  selected?: boolean;
   onClick: (event: MouseEvent<HTMLElement>) => void;
 };
+export type Item =
+  | (ItemBase & {
+      /** The current view in a navigation menu, exposed as `aria-current="page"`. */
+      selected?: boolean;
+      checked?: never;
+    })
+  | (ItemBase & {
+      /** Makes the item a value choice, exposed as `menuitemradio` with `aria-checked`. */
+      checked: boolean;
+      selected?: never;
+    });
 type Items = Array<Item>;
 type Props = {
   text?: string;
@@ -136,6 +145,11 @@ const MenuItemButton = styled.button`
   &:focus {
     outline: none;
   }
+`;
+const CheckSlot = styled.span`
+  display: inline-flex;
+  width: 1em;
+  margin-right: ${spacing.r8};
 `;
 const Caret = styled.span`
   margin-left: ${spacing.r16};
@@ -299,9 +313,9 @@ const ignoreHeldEnter = (event: KeyboardEvent<HTMLElement>) => {
 };
 
 /**
- * A trigger that opens a short list of `items`, each carrying its own `onClick`
- * — a menu of actions, not a form field. Reach for `Select` when the user is
- * choosing a value rather than doing something.
+ * A trigger that opens a short menu of actions or links, each item carrying its
+ * own `onClick`. Items can also be value choices (`checked`) for a toolbar or
+ * header choice that applies at once; a value submitted with a form is a `Select`.
  */
 function Dropdown({
   items,
@@ -408,7 +422,10 @@ function Dropdown({
                 >
                   <MenuItemButton
                     type="button"
-                    role="menuitem"
+                    role={
+                      item.checked === undefined ? 'menuitem' : 'menuitemradio'
+                    }
+                    aria-checked={item.checked}
                     tabIndex={index === activeIndex ? 0 : -1}
                     aria-current={item.selected ? 'page' : undefined}
                     ref={(node) => {
@@ -424,6 +441,11 @@ function Dropdown({
                       },
                     })}
                   >
+                    {item.checked !== undefined && (
+                      <CheckSlot>
+                        {item.checked && <Icon name="Check" />}
+                      </CheckSlot>
+                    )}
                     {item.label}
                   </MenuItemButton>
                 </DropdownMenuItemStyled>

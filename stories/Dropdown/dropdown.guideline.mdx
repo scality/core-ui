@@ -1,0 +1,49 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as DropdownStories from './dropdown.stories';
+
+<Meta name="Guideline" of={DropdownStories} />
+
+<style>{`
+  .sbdocs-content h2 { margin-top: 5rem; }
+  .sbdocs-content h3 { margin-top: 3rem; }
+  .sbdocs-content .sb-story { margin-bottom: 0.5rem; }
+  .sbdocs-content .sbdocs-preview { margin-bottom: 1.5rem; }
+  .sbdocs-wrapper { padding-bottom: 5rem; }
+`}</style>
+
+# Dropdown
+
+A Dropdown is a button that opens a short menu. Each item does something when chosen: it runs an action, opens another view, or applies a value at once.
+
+For guidance on choosing between selection controls, see [Guidelines/Selection Controls](?path=/docs/guidelines-selection-controls--stories).
+
+<div style={{ height: '3rem' }} />
+
+## Usage
+
+### Actions and navigation
+
+Use a Dropdown to group actions or links that do not deserve a button each, such as a user menu with its links and Sign out.
+
+<Canvas of={DropdownStories.DropdownWithText} sourceState="none" />
+
+In a navigation menu, mark the item of the current view with `selected`. Assistive technologies announce it as the current page.
+
+<Canvas of={DropdownStories.NavigationMenu} sourceState="none" />
+
+### Value choices
+
+Use a Dropdown with `checked` items when the user picks a value in a toolbar or a page header and the choice applies at once, such as a time span for charts or the interface language. The trigger shows the current value, and the menu shows it checked.
+
+<Canvas of={DropdownStories.ValueChoice} sourceState="none" />
+
+When the value is part of a form and is submitted with it, use a Select instead. A Select reads as a form field, sits under its label and takes the width of the form.
+
+## Do and don't
+
+- Do keep the current value in the list, checked. Removing it hides what is selected and shifts the other items every time.
+- Do put the current value in the trigger text, so the choice is readable without opening the menu.
+- Don't mix value choices and actions in one menu. A menu is either a list of things to do or a list of values to pick from.
+- Don't use a Dropdown for a single action: a Button is one click shorter.
+
+<div style={{ height: '5rem' }} />
