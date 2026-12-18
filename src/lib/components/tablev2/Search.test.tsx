@@ -22,7 +22,11 @@ const data = [
   { firstName: 'Yohann', lastName: 'Fernandes' },
 ];
 
-const renderTableWithSearch = (status: TableProps['status'], rows = data) =>
+const renderTableWithSearch = (
+  status: TableProps['status'],
+  rows = data,
+  totalCount?: number,
+) =>
   render(
     <Table
       status={status}
@@ -30,7 +34,11 @@ const renderTableWithSearch = (status: TableProps['status'], rows = data) =>
       data={rows}
       entityName={{ en: { singular: 'volume', plural: 'volumes' } }}
     >
-      <Table.Search onChange={() => undefined} value="" />
+      <Table.Search
+        onChange={() => undefined}
+        value=""
+        totalCount={totalCount}
+      />
       <Table.SingleSelectableContent rowHeight="h40" />
     </Table>,
   );
@@ -74,6 +82,13 @@ describe('TableSearch', () => {
 
     it('says zero once an empty result has loaded', async () => {
       renderTableWithSearch('success', []);
+
+      expect(await screen.findByText(/Total/)).toBeInTheDocument();
+      expect(screen.getByText('0 volume')).toBeInTheDocument();
+    });
+
+    it('says zero when the caller gives a total of zero', async () => {
+      renderTableWithSearch('success', data, 0);
 
       expect(await screen.findByText(/Total/)).toBeInTheDocument();
       expect(screen.getByText('0 volume')).toBeInTheDocument();

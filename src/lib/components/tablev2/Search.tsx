@@ -92,7 +92,8 @@ export function TableSearch(props: SearchProps) {
     view,
     entityName = { en: { singular: 'result', plural: 'results' } },
   } = useTableContext();
-  const totalDispayedRows = totalCount ? totalCount : rows.length;
+  // Not a truthy test: totalCount={0} must read 0, not rows.length.
+  const totalDispayedRows = totalCount ?? rows.length;
   // Beside the body's loader, "Total: 0" would state the resource is empty
   // before the fetch has said so.
   const hasSettledCount = view === 'rows' || view === 'empty';
