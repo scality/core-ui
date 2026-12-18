@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">415 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/415 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">36 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/70 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/70 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/70 without API description</a><span class="filter-pill ok" aria-disabled="true">418 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/418 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">36 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>3.4s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>4.3s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -8131,9 +8131,9 @@ title: ReactNode</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Dropdown</h2>
       <div class="badges">
-        <label for="c-18-components-navigation-dropdown-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-18-components-navigation-dropdown-props" class="badge ok as-toggle">11 prop types</label>
         
-        <label for="c-18-components-navigation-dropdown-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-18-components-navigation-dropdown-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -8162,7 +8162,7 @@ choosing a value rather than doing something.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen-typescript)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/lib/components/dropdown/Dropdown.component.tsx::Dropdown</code></pre>
             <pre><code>Props:</code></pre>
@@ -8180,6 +8180,12 @@ className?: string
 icon?: Element
 
 items: Items
+
+/**
+ * Height past which the menu scrolls, `200px` by default. The menu renders
+ * in a portal, so a style on an ancestor of the Dropdown cannot reach it.
+ */
+menuMaxHeight?: MaxHeight&lt;string | number&gt; = 200px
 
 placement?: Placement = bottom
 
@@ -8201,7 +8207,7 @@ variant?: string = buttonSecondary</code></pre>
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Dropdown, Icon, Wrapper } from '@scality/core-ui';
+                <pre><code>import { Button, Drawer, Dropdown, Icon, Modal, Wrapper } from '@scality/core-ui';
 import { action } from 'storybook/actions';</code></pre>
               </div>
           
@@ -8297,6 +8303,57 @@ import { action } from 'storybook/actions';</code></pre>
       })}
     &lt;/&gt;
   );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Dropdown In Modal</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const DropdownInModal = () =&gt; {
+    const [isOpen, setIsOpen] = useState(false);
+    const close = () =&gt; setIsOpen(false);
+
+    return (
+        &lt;&gt;
+            &lt;Button label=&quot;Open modal&quot; variant=&quot;primary&quot; onClick={() =&gt; setIsOpen(true)} /&gt;
+            &lt;Modal
+                title=&quot;Choose a section&quot;
+                isOpen={isOpen}
+                close={close}
+                actions={{
+                  cancel: { onClick: close },
+                  confirm: { label: &#39;Done&#39;, onClick: close },
+                }}&gt;
+                &lt;Dropdown items={items} icon={icon &amp;&amp; &lt;Icon name={icon}&gt;&lt;/Icon&gt;} text=&quot;Help&quot; /&gt;
+            &lt;/Modal&gt;
+        &lt;/&gt;
+    );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Dropdown In Drawer</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const DropdownInDrawer = () =&gt; {
+    const [isOpen, setIsOpen] = useState(false);
+    const close = () =&gt; setIsOpen(false);
+
+    return (
+        &lt;&gt;
+            &lt;Button label=&quot;Open drawer&quot; variant=&quot;primary&quot; onClick={() =&gt; setIsOpen(true)} /&gt;
+            &lt;Drawer isOpen={isOpen} close={close} title=&quot;Settings&quot; overlay={false}&gt;
+                &lt;Dropdown items={items} icon={icon &amp;&amp; &lt;Icon name={icon}&gt;&lt;/Icon&gt;} text=&quot;Help&quot; /&gt;
+            &lt;/Drawer&gt;
+        &lt;/&gt;
+    );
 };</code></pre>
               
             </div>
@@ -20694,7 +20751,7 @@ import { action } from 'storybook/actions';</code></pre>
       <div class="badges">
         <label for="c-62-components-data-display-table-props" class="badge ok as-toggle">18 prop types</label>
         
-        <label for="c-62-components-data-display-table-stories" class="badge ok as-toggle">18 stories</label>
+        <label for="c-62-components-data-display-table-stories" class="badge ok as-toggle">19 stories</label>
         <label for="c-62-components-data-display-table-docs" class="badge ok as-toggle">1 doc</label>
         
       </div>
@@ -21776,6 +21833,54 @@ import { BrowserRouter, BrowserRouter as Router } from 'react-router';</code></p
           /&gt;
         &lt;/Table&gt;
       &lt;/div&gt;
+    &lt;/&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Responsive Column Drop In Modal</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ResponsiveColumnDropInModal = () =&gt; {
+  const [isOpen, setIsOpen] = useState(false);
+  const close = () =&gt; setIsOpen(false);
+
+  return (
+    &lt;&gt;
+      &lt;Button
+        label=&quot;Open modal&quot;
+        variant=&quot;primary&quot;
+        onClick={() =&gt; setIsOpen(true)}
+      /&gt;
+      &lt;Modal
+        title=&quot;Users&quot;
+        isOpen={isOpen}
+        close={close}
+        actions={{
+          cancel: { onClick: close },
+          confirm: { label: &#39;Done&#39;, onClick: close },
+        }}
+      &gt;
+        &lt;div style={{ height: &#39;240px&#39; }}&gt;
+          &lt;Table
+            status=&quot;success&quot;
+            columns={responsiveColumns}
+            data={data}
+            defaultSortingKey={&#39;health&#39;}
+            getRowId={getRowId}
+            revealDroppedColumns
+          &gt;
+            &lt;Table.SingleSelectableContent
+              rowHeight=&quot;h40&quot;
+              separationLineVariant=&quot;backgroundLevel3&quot;
+            /&gt;
+          &lt;/Table&gt;
+        &lt;/div&gt;
+      &lt;/Modal&gt;
     &lt;/&gt;
   );
 };</code></pre>
