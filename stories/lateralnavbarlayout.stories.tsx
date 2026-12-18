@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { action } from 'storybook/actions';
+import { Icon } from '../src/lib/components/icon/Icon.component';
 import { LateralNavbarLayout } from '../src/lib/components/lateralnavbarlayout/LateralNavbarLayout.component';
 import { Loader } from '../src/lib/components/loader/Loader.component';
 
@@ -12,20 +13,20 @@ import {
 const sideBarActions = [
   {
     label: 'Dashboard',
-    icon: <i className="fas fa-tachometer-alt" />,
+    icon: <Icon name="Dashboard" />,
     onClick: action('dashboard clicked'),
     active: true,
     'data-cy': 'Dashboard',
   },
   {
     label: 'Servers',
-    icon: <i className="fas fa-server" />,
+    icon: <Icon name="Node-backend" />,
     onClick: action('server clicked'),
     'data-cy': 'Servers',
   },
   {
     label: 'Disks',
-    icon: <i className="fas fa-hdd" />,
+    icon: <Icon name="Volume-backend" />,
     onClick: action('disk clicked'),
     'data-cy': 'Disks',
   },

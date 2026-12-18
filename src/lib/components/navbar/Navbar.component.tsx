@@ -228,7 +228,6 @@ const NavbarContainer = styled.div.withConfig({
   ${css`
     background-color: ${getThemePropSelector('navbarBackground')};
     color: ${getNavbarTextColor};
-    .fas,
     .sc-trigger-text {
       color: ${getNavbarTextColor};
     }

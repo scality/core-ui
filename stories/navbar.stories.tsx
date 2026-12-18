@@ -3,6 +3,7 @@ import { Navbar } from '../src/lib/components/navbar/Navbar.component';
 import { action } from 'storybook/actions';
 import { InlineInput } from '../src/lib';
 import { Logo } from '../src/lib/icons/branding-logo';
+import { Icon } from '../src/lib/components/icon/Icon.component';
 
 // A short, typical set of navigation tabs — the shape most apps start from.
 const tabs = [
@@ -66,7 +67,7 @@ const overflowTabs = [
 const userAction = {
   type: 'dropdown',
   text: 'Carlito Gonzalez',
-  icon: <i className="fas fa-user" />,
+  icon: <Icon name="Simple-user" />,
   items: [
     {
       label: 'Log out',
@@ -77,21 +78,21 @@ const userAction = {
 
 const notificationsButton = {
   type: 'button',
-  icon: <i className="fas fa-bell" />,
+  icon: <Icon name="Bell" />,
   tooltip: { overlay: 'Notifications' },
   onClick: action('Notifications clicked'),
 };
 
 const whatsNewButton = {
   type: 'button',
-  icon: <i className="fas fa-magic" />,
+  icon: <Icon name="HandSparkles" />,
   tooltip: { overlay: "What's new" },
   onClick: action("What's new clicked"),
 };
 
 const themeButton = {
   type: 'button',
-  icon: <i className="fas fa-sun" />,
+  icon: <Icon name="LightMode" />,
   tooltip: { overlay: 'Toggle Theme' },
   onClick: action('Theme toggle clicked'),
 };
@@ -247,7 +248,7 @@ export const NavbarWithLongUserName = {
       {
         type: 'dropdown',
         text: 'averylongusername.that-would-previously-wrap@example.com',
-        icon: <i className="fas fa-user" />,
+        icon: <Icon name="Simple-user" />,
         items: [{ label: 'Log out', onClick: action('Logout clicked') }],
       },
     ],
