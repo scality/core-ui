@@ -400,4 +400,75 @@ describe('Dropdown', () => {
       screen.getByRole('menuitem', { name: 'Settings' }),
     ).not.toHaveAttribute('aria-current');
   });
+
+  describe('value choices', () => {
+    const renderTimespan = (onClick = jest.fn()) => {
+      const { Wrapper } = getWrapper();
+      render(
+        <Wrapper>
+          <Dropdown
+            text="Last 24 hours"
+            items={[
+              { label: 'Last 1 hour', checked: false, onClick },
+              { label: 'Last 24 hours', checked: true, onClick: jest.fn() },
+            ]}
+          />
+        </Wrapper>,
+      );
+      return screen.getByRole('button', { name: 'Last 24 hours' });
+    };
+
+    it('renders value choices as radio menu items with the current one checked', async () => {
+      await userEvent.click(renderTimespan());
+
+      expect(screen.getAllByRole('menuitemradio')).toHaveLength(2);
+      expect(
+        screen.getByRole('menuitemradio', { name: 'Last 24 hours' }),
+      ).toHaveAttribute('aria-checked', 'true');
+      expect(
+        screen.getByRole('menuitemradio', { name: 'Last 1 hour' }),
+      ).toHaveAttribute('aria-checked', 'false');
+    });
+
+    it('runs the onClick of the chosen value', async () => {
+      const onClick = jest.fn();
+      await userEvent.click(renderTimespan(onClick));
+
+      await userEvent.click(
+        screen.getByRole('menuitemradio', { name: 'Last 1 hour' }),
+      );
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('lists the current value again when reopened after a choice', async () => {
+      const trigger = renderTimespan();
+      await userEvent.click(trigger);
+      await userEvent.click(
+        screen.getByRole('menuitemradio', { name: 'Last 1 hour' }),
+      );
+
+      await userEvent.click(trigger);
+
+      expect(
+        screen.getByRole('menuitemradio', { name: 'Last 24 hours' }),
+      ).toBeInTheDocument();
+    });
+
+    it('shows a check mark on the checked item only', async () => {
+      await userEvent.click(renderTimespan());
+
+      const checkMark = '[data-icon="check"]';
+      expect(
+        screen
+          .getByRole('menuitemradio', { name: 'Last 24 hours' })
+          .querySelector(checkMark),
+      ).toBeVisible();
+      expect(
+        screen
+          .getByRole('menuitemradio', { name: 'Last 1 hour' })
+          .querySelector(checkMark),
+      ).toBeNull();
+    });
+  });
 });
