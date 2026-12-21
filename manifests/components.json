@@ -8304,6 +8304,196 @@
       ],
       "import": "import { Notifications, Wrapper } from '@scality/core-ui';"
     },
+    "components-feedback-popover": {
+      "id": "components-feedback-popover",
+      "name": "Popover",
+      "path": "./stories/Popover/popover.stories.tsx",
+      "jsDocTags": {},
+      "description": "Shows details, or a short form, next to the button that opens them, on\nclick. Reach for a Tooltip for a hover hint, a Dropdown for a list of\nactions, and a Modal when the user must decide before going on.",
+      "reactDocgenTypescript": {
+        "tags": {},
+        "filePath": "/home/runner/work/core-ui/core-ui/src/lib/components/popover/Popover.component.tsx",
+        "description": "Shows details, or a short form, next to the button that opens them, on\nclick. Reach for a Tooltip for a hover hint, a Dropdown for a list of\nactions, and a Modal when the user must decide before going on.",
+        "displayName": "Popover",
+        "methods": [],
+        "props": {
+          "open": {
+            "defaultValue": null,
+            "description": "Controls the open state; `onOpenChange` must then feed it back.",
+            "name": "open",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/popover/Popover.component.tsx",
+                "name": "TypeLiteral"
+              },
+              {
+                "fileName": "core-ui/src/lib/components/popover/Popover.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "boolean"
+            }
+          },
+          "onOpenChange": {
+            "defaultValue": null,
+            "description": "Told of each change while the popover holds its own state.",
+            "name": "onOpenChange",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/popover/Popover.component.tsx",
+                "name": "TypeLiteral"
+              },
+              {
+                "fileName": "core-ui/src/lib/components/popover/Popover.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "((open: boolean) => void) | ((open: boolean) => void)"
+            }
+          },
+          "trigger": {
+            "defaultValue": null,
+            "description": "The button that opens and closes the popover: any core-ui `Button` props but `onClick`.",
+            "name": "trigger",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/popover/Popover.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": true,
+            "type": {
+              "name": "Omit<ButtonWithLabel, \"onClick\"> | Omit<Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"label\" | \"size\"> & { variant?: \"outline\" | \"primary\" | \"secondary\" | \"danger\" | undefined; size?: \"inline\" | \"default\" | undefined; disabled?: boolean | undefined; onClick?: ((event: MouseEvent<HTMLButtonElement, MouseEvent>) => void) | undefined; icon?: ReactNode; label?: ReactNode; isLoading?: boolean | undefined; } & { label?: undefined; iconOnly?: undefined; } & { tooltip: Omit<Props, \"children\"> & { overlay: string; }; 'aria-label'?: string | undefined; }, \"onClick\"> | Omit<Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"label\" | \"size\"> & { variant?: \"outline\" | \"primary\" | \"secondary\" | \"danger\" | undefined; size?: \"inline\" | \"default\" | undefined; disabled?: boolean | undefined; onClick?: ((event: MouseEvent<HTMLButtonElement, MouseEvent>) => void) | undefined; icon?: ReactNode; label?: ReactNode; isLoading?: boolean | undefined; } & { label?: undefined; iconOnly?: undefined; } & { tooltip: Omit<Props, \"children\">; 'aria-label': string; }, \"onClick\">"
+            }
+          },
+          "label": {
+            "defaultValue": null,
+            "description": "Names the popover for assistive technologies, such as \"Last upgrade of site-a\".",
+            "name": "label",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/popover/Popover.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": true,
+            "type": {
+              "name": "string"
+            }
+          },
+          "placement": {
+            "defaultValue": {
+              "value": "bottom-start"
+            },
+            "description": "Where the popover opens; it flips to the other side when there is no room.",
+            "name": "placement",
+            "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/popover/Popover.component.tsx",
+                "name": "TypeLiteral"
+              }
+            ],
+            "required": false,
+            "type": {
+              "name": "enum",
+              "raw": "Placement",
+              "value": [
+                {
+                  "value": "\"right\""
+                },
+                {
+                  "value": "\"bottom\""
+                },
+                {
+                  "value": "\"left\""
+                },
+                {
+                  "value": "\"top\""
+                },
+                {
+                  "value": "\"right-end\""
+                },
+                {
+                  "value": "\"right-start\""
+                },
+                {
+                  "value": "\"bottom-end\""
+                },
+                {
+                  "value": "\"bottom-start\""
+                },
+                {
+                  "value": "\"left-end\""
+                },
+                {
+                  "value": "\"left-start\""
+                },
+                {
+                  "value": "\"top-end\""
+                },
+                {
+                  "value": "\"top-start\""
+                }
+              ]
+            }
+          }
+        },
+        "exportName": "Popover"
+      },
+      "stories": [
+        {
+          "id": "components-feedback-popover--default",
+          "name": "Default",
+          "snippet": "const Default = () => (\n  <Stack gap=\"r8\">\n    <Text color=\"textSecondary\">Up to date</Text>\n    <Popover\n      trigger={{\n        icon: <Icon name=\"History\" />,\n        tooltip: { overlay: 'View the last upgrade', placement: 'top' },\n      }}\n      label=\"Last upgrade of site-a\"\n    >\n      {lastUpgrade}\n    </Popover>\n  </Stack>\n);",
+          "description": "Read-only details behind a ghost button in a table row."
+        },
+        {
+          "id": "components-feedback-popover--with-form",
+          "name": "With Form",
+          "snippet": "const WithForm = () => {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      trigger={{ label: 'Add label', icon: <Icon name=\"Create-add\" /> }}\n      label=\"Add a label\"\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <form\n        onSubmit={(event) => {\n          event.preventDefault();\n          setOpen(false);\n        }}\n      >\n        <Stack direction=\"vertical\" gap=\"r12\">\n          <Input id=\"new-label\" aria-label=\"Label\" placeholder=\"site:paris\" />\n          <Stack gap=\"r8\">\n            <Button type=\"submit\" variant=\"primary\" label=\"Add\" />\n            <Button\n              type=\"button\"\n              variant=\"outline\"\n              label=\"Cancel\"\n              onClick={() => setOpen(false)}\n            />\n          </Stack>\n        </Stack>\n      </form>\n    </Popover>\n  );\n};",
+          "description": "A short form: focus moves into the popover, Escape gives it back."
+        },
+        {
+          "id": "components-feedback-popover--long-content",
+          "name": "Long Content",
+          "snippet": "const LongContent = () => (\n  <Popover trigger={{ label: 'Details', variant: 'outline' }} label=\"Details\">\n    <Text>\n      The upgrade ran its pre-checks, then the operating system update on\n      every node, then the platform upgrade. Each step reports its own start\n      and end in the platform's own history.\n    </Text>\n  </Popover>\n);",
+          "description": "Wraps at its maximum width."
+        },
+        {
+          "id": "components-feedback-popover--tall-content",
+          "name": "Tall Content",
+          "snippet": "const TallContent = () => (\n  <Popover trigger={{ label: 'History', variant: 'outline' }} label=\"History\">\n    <Stack direction=\"vertical\" gap=\"r8\">\n      {history.map(({ when, what }) => (\n        <Detail key={`${when} ${what}`} when={when} what={what} />\n      ))}\n    </Stack>\n  </Popover>\n);",
+          "description": "Taller than the room on its side, it stops at the window's edge and scrolls inside."
+        },
+        {
+          "id": "components-feedback-popover--inside-modal",
+          "name": "Inside Modal",
+          "snippet": "const InsideModal = () => {\n  const [modalOpen, setModalOpen] = useState(false);\n  return (\n    <>\n      <Button\n        variant=\"outline\"\n        label=\"Open modal\"\n        onClick={() => setModalOpen(true)}\n      />\n      <Modal\n        isOpen={modalOpen}\n        close={() => setModalOpen(false)}\n        title=\"Storage nodes\"\n      >\n        <Stack gap=\"r8\">\n          <Text>node-1: 3 disks</Text>\n          <Popover\n            trigger={{\n              icon: <Icon name=\"History\" color=\"buttonSecondary\" />,\n              tooltip: { overlay: 'View details', placement: 'top' },\n            }}\n            label=\"Last upgrade of node-1\"\n          >\n            <Detail when=\"2026-11-30 09:00\" what=\"Upgrade started\" />\n            <Detail when=\"2026-11-30 09:40\" what=\"Upgrade ended\" />\n          </Popover>\n        </Stack>\n      </Modal>\n    </>\n  );\n};",
+          "description": "Opened from a Modal: Escape should close the popover and leave the Modal open."
+        },
+        {
+          "id": "components-feedback-popover--near-the-edge",
+          "name": "Near The Edge",
+          "snippet": "const NearTheEdge = () => (\n  <div\n    style={{\n      height: '20rem',\n      display: 'flex',\n      alignItems: 'flex-end',\n    }}\n  >\n    <Popover\n      trigger={{\n        icon: <Icon name=\"History\" />,\n        tooltip: { overlay: 'View the last upgrade', placement: 'top' },\n      }}\n      label=\"Last upgrade of site-z\"\n    >\n      {lastUpgrade}\n    </Popover>\n  </div>\n);",
+          "description": "Opened near the bottom of the viewport, it flips above its trigger."
+        }
+      ],
+      "import": "import { Button, Icon, Input, Modal, Popover, Stack, Text, Wrapper } from '@scality/core-ui';",
+      "docs": {
+        "components-feedback-popover--guideline": {
+          "id": "components-feedback-popover--guideline",
+          "name": "Guideline",
+          "path": "./stories/Popover/popover.guideline.mdx",
+          "title": "Components/Feedback/Popover",
+          "content": "import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';\nimport * as Stories from './popover.stories';\n\n<Meta of={Stories} name=\"Guideline\" />\n\n# Popover\n\nA popover shows details, or a one-field form, next to the button that opens it. It opens on a\nclick and stays open until the user clicks outside, presses Escape, or clicks the button again.\n\n<Canvas of={Stories.Default} sourceState=\"none\" />\n\n## When to use it\n\n- Details about one row or one item that do not fit in the layout, such as the last run of a job\n  in a table row.\n- A one-field form attached to an item, such as adding a label to a resource.\n\n## When not to use it\n\n- **A hint on hover**: use a [Tooltip](?path=/docs/components-feedback-tooltip--stories), or an\n  [IconHelp](?path=/docs/components-iconhelp--guideline) to explain a term.\n- **A list of actions**: use a [Dropdown](?path=/docs/components-navigation-dropdown--stories).\n- **A decision the user must take before going on**, or a form of more than one field: use a\n  [Modal](?path=/docs/components-feedback-modal--guideline). A modal always carries an action; a\n  popover can be read-only.\n- **Anything the user needs to complete a task**: keep it visible in the page.\n\n## Trigger\n\nThe popover renders its own [Button](?path=/docs/components-button--guideline) from `trigger`,\nwhich takes the button's props but `onClick`. In a table or a key/value list, use a ghost button:\nan icon with no `variant` and a tooltip saying the action, such as \"View the last upgrade\".\n\n## Content\n\nKeep it short: a few lines, under 24rem wide. It wraps at that width.\n\n<Canvas of={Stories.LongContent} sourceState=\"none\" />\n\nTaller than the room on its side, it stops at the edge of the window and scrolls inside.\n\n<Canvas of={Stories.TallContent} sourceState=\"none\" />\n\nA form moves the focus into the popover; Escape closes it and gives the focus back to the trigger.\nPut its fields in a `<form>` so Enter submits, with `type=\"submit\"` on the confirming button and\n`type=\"button\"` on Cancel: `Button` sets no `type`, so Cancel would submit too.\n\n<Canvas of={Stories.WithForm} sourceState=\"none\" />\n\n## Placement\n\nIt opens under its trigger, aligned on its start, and flips above when there is no room below. It\nrenders over the page, so it is never clipped by a scrolling container such as a table.\n\n<Canvas of={Stories.NearTheEdge} sourceState=\"none\" />\n\nIt also opens above a Modal or a Drawer. There, Escape closes only the popover and leaves the\nModal open; a second Escape closes the Modal.\n\n<Canvas of={Stories.InsideModal} sourceState=\"none\" />\n\n## Open state\n\nLeave `open` out and the popover holds its own state. Pass `open` and `onOpenChange` when the\npage must keep it, for example to keep it open while the content behind it re-renders.\n\n## Accessibility\n\n- `label` names the popover, which is announced as a dialog: say what it shows, such as\n  \"Last upgrade of site-a\".\n- The trigger carries `aria-expanded`.\n- An icon-only trigger takes its accessible name from its tooltip.\n\n## States\n\nStories: Default, WithForm, LongContent, TallContent, NearTheEdge, InsideModal.\n\nNot applicable:\n\n- Loading, empty, error: the content belongs to the caller.\n- Disabled: a disabled trigger is a disabled `Button`, through `trigger`.\n\n<Controls of={Stories.Default} />\n",
+          "summary": "# Popover A popover shows details, or a one-field form, next to the button that opens it. ..."
+        }
+      }
+    },
     "components-feedback-toast": {
       "id": "components-feedback-toast",
       "name": "Toast",
@@ -13269,6 +13459,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 4168
+    "durationMs": 4494
   }
 }
