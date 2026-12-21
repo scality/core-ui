@@ -33,8 +33,17 @@ const maxWidthTooltip = { maxWidth: '20rem' };
 
 type FormProps = Omit<
   FormHTMLAttributes<HTMLFormElement>,
-  'noValidate' | 'formNoValidate'
+  'noValidate' | 'formNoValidate' | 'onSubmit'
 > & {
+  /**
+   * When the submit calls the server, return the promise of that call
+   * (`return mutateAsync(...)`, not `mutate(...)`; with react-hook-form, from
+   * the function given to `handleSubmit`): the Form reports in usage telemetry
+   * whether the submit failed. It changes nothing on screen. A promise that
+   * resolves counts as submitted, so don't catch an error without rethrowing
+   * it.
+   */
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => unknown;
   children: ReactNode | ReactNode[];
   requireMode?: 'all' | 'partial';
   leftActions?: ReactNode;
@@ -731,11 +740,7 @@ const Form = forwardRef<HTMLFormElement, TabFormProps | PageFormProps>(
         firstChangeAt.current = null;
         shownAt.current = submittedAt;
         const pattern = urlTemplate.current;
-        // An event handler's return value is ignored by React; the Form reads
-        // it to learn when, and whether, the submission went through.
-        const result: unknown = (
-          onSubmit as ((e: FormEvent<HTMLFormElement>) => unknown) | undefined
-        )?.(event);
+        const result = onSubmit?.(event);
         const report = (failed: boolean) => {
           emitUIEvent('ui.form_submit', {
             ...(pattern ? { 'url.template': pattern } : {}),
