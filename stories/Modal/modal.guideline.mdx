@@ -71,7 +71,7 @@ Use a read-only modal to surface the details of a specific resource without allo
 - **2 buttons** is the norm. **3 buttons** is acceptable. **4 buttons** should be avoided.
 - Footer is reserved for actions only — no links in the footer.
 - Destructive action: `variant="danger"` — it replaces `primary`, never coexists with it.
-- Pass the buttons through `actions`, not `footer`: the Modal then renders them, handles their loading state and reports their outcome (see [Usage telemetry](#usage-telemetry)).
+- Pass the buttons through `actions`, not `footer`: the Modal then renders them and reports their outcome (see [Usage telemetry](#usage-telemetry)).
 - **Action labels are constants.** Write a verb in code ("Delete", "Start restoration"), or a translation of one. Never put a resource name, a count, a user's input or any other runtime value in a label: put it in the body.
 
 <Canvas of={ModalStories.SimpleModal} layout="fullscreen" />
@@ -88,13 +88,13 @@ If the action targets a named resource, that name must appear in the body. If th
 
 | Operation duration | Pattern |
 |---|---|
-| < 3s | Return the promise of the call from the action's `onClick`. The Modal shows the button loading, disables the other actions and the close button, and keeps the modal open until it settles. |
+| < 3s | Use `isLoading` on the action button. Keep the modal open until resolved. |
 | > 3s | Add a contextual message: "This may take a few moments." |
 | Minutes or more | Do not use a modal. Use a background job with status feedback elsewhere in the UI. |
 
 On error: stay in the modal and display the error inline. Do not close the modal silently. Do not rely on a toast as the only error signal.
 
-Return the promise of the server call itself: `return mutateAsync(...)`, not `mutate(...)`, which returns nothing. A promise that resolves counts as a success, so don't catch an error inside the handler without rethrowing it. Handle the error with the mutation's `onError` option, which keeps working with `mutateAsync`: the Modal records the rejection as a failure and doesn't surface it again.
+Return the promise of the server call from the `confirm` action's `onClick`, so the Modal can report whether the action succeeded (see [Usage telemetry](#usage-telemetry)). It changes nothing on screen. Return the call itself: `return mutateAsync(...)`, not `mutate(...)`, which returns nothing. A promise that resolves counts as a success, so don't catch an error inside the handler without rethrowing it. Handle the error with the mutation's `onError` option, which keeps working with `mutateAsync`: the Modal records the rejection as a failure and doesn't surface it again.
 
 ```tsx
 const { mutateAsync: deleteNode } = useDeleteNode();
@@ -112,8 +112,6 @@ const { mutateAsync: deleteNode } = useDeleteNode();
   }}
 >
 ```
-
-<Canvas of={ModalStories.AsyncAction} layout="fullscreen" />
 
 ## Usage telemetry
 

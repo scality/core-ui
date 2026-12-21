@@ -5,7 +5,6 @@ import {
   useId,
   useLayoutEffect,
   useRef,
-  useState,
 } from 'react';
 import { createPortal } from 'react-dom';
 import styled, { css } from 'styled-components';
@@ -31,9 +30,9 @@ export type ModalAction = {
   label: string;
   /**
    * When the action calls the server, return the promise of that call
-   * (`return mutateAsync(...)`, not `mutate(...)`): the Modal shows the button
-   * loading and disables the others until it settles, and reports whether the
-   * action succeeded. A promise that resolves counts as a success, so don't
+   * (`return mutateAsync(...)`, not `mutate(...)`): the Modal reports in
+   * usage telemetry whether the `confirm` action succeeded. It changes
+   * nothing on screen. A promise that resolves counts as a success, so don't
    * catch an error without rethrowing it.
    */
   onClick: () => unknown;
@@ -195,28 +194,19 @@ const ActionsLayout = styled.div`
 const ActionButton = ({
   action,
   variant,
-  onClick,
-  isLoading,
-  disabled,
 }: {
   action: ModalAction;
   variant: 'primary' | 'danger' | 'outline' | 'secondary';
-  onClick: () => void;
-  isLoading: boolean;
-  disabled: boolean;
 }) => (
   <Button
     label={action.label}
     variant={variant}
     icon={action.icon ? <Icon name={action.icon} /> : undefined}
-    disabled={action.disabled || disabled}
-    isLoading={isLoading}
+    disabled={action.disabled}
     tooltip={action.tooltip}
-    onClick={onClick}
+    onClick={action.onClick}
   />
 );
-
-type ActionKind = 'confirm' | 'cancel' | 'extra';
 
 /** One opening of the modal, as reported in `ui.modal_action` events. */
 type Session = {
@@ -249,7 +239,6 @@ const Modal = ({
   const modalContainer = useRef(document.createElement('div'));
   const labelId = useId();
   const descId = useId();
-  const [pending, setPending] = useState<ActionKind | null>(null);
   const session = useRef<Session | null>(null);
   const deferredClose = useRef<{
     timer: ReturnType<typeof setTimeout>;
@@ -310,7 +299,6 @@ const Modal = ({
     session.current = opening;
     return () => {
       session.current = null;
-      setPending(null);
       // The app often closes the modal from the call's own onSuccess, before
       // the promise settles: let the settled promise report instead.
       if (opening.confirmInFlight) {
@@ -328,53 +316,35 @@ const Modal = ({
     };
   }, [isOpen, report]);
 
-  const runAction = useCallback(
-    (kind: ActionKind, action: Pick<ModalAction, 'onClick'>) => {
-      const opening = session.current;
-      if (kind === 'confirm' && opening) {
-        opening.confirmLabel = current.current.confirmLabel;
-      }
-      const result = action.onClick();
-      if (!isPromiseLike(result)) {
-        return;
-      }
-      if (kind === 'confirm' && opening) {
-        opening.confirmInFlight = true;
-      }
-      setPending(kind);
-      const settle = (outcome: 'success' | 'failure') => {
-        // A later opening of the same Modal has its own buttons' state.
-        if (opening === session.current) {
-          setPending(null);
-        }
-        if (kind !== 'confirm' || !opening) {
-          return;
-        }
-        opening.confirmInFlight = false;
-        if (outcome === 'success') {
-          opening.succeeded = true;
-        }
-        report(opening, outcome);
-        if (opening.closedWhileInFlight && outcome === 'failure') {
-          report(opening, 'closed');
-        }
-      };
-      Promise.resolve(result).then(
-        () => settle('success'),
-        // The app handles the error (onError, inline message): settling here
-        // only records the outcome and keeps it from being an unhandled
-        // rejection.
-        () => settle('failure'),
-      );
-    },
-    [report],
-  );
-
-  const closeUnlessPending = useCallback(() => {
-    if (!pending) {
-      close?.();
+  const onConfirm = actions?.confirm.onClick;
+  const confirmAndReport = useCallback(() => {
+    const opening = session.current;
+    if (opening) {
+      opening.confirmLabel = current.current.confirmLabel;
     }
-  }, [pending, close]);
+    const result = onConfirm?.();
+    if (!opening || !isPromiseLike(result)) {
+      return;
+    }
+    opening.confirmInFlight = true;
+    const settle = (outcome: 'success' | 'failure') => {
+      opening.confirmInFlight = false;
+      if (outcome === 'success') {
+        opening.succeeded = true;
+      }
+      report(opening, outcome);
+      if (opening.closedWhileInFlight && outcome === 'failure') {
+        report(opening, 'closed');
+      }
+    };
+    Promise.resolve(result).then(
+      () => settle('success'),
+      // The app handles the error (onError, inline message): settling here
+      // only records the outcome and keeps it from being an unhandled
+      // rejection.
+      () => settle('failure'),
+    );
+  }, [onConfirm, report]);
 
   // Host the portal only while open, and append rather than prepend: every
   // ModalContainer shares one z-index, so `<body>` order alone decides which
@@ -407,17 +377,14 @@ const Modal = ({
     //Listen to esc key to close the modal
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        closeUnlessPending();
+        close?.();
       }
     };
     document.addEventListener('keydown', handleEsc);
     return () => {
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [isOpen, closeUnlessPending]);
-
-  const extraAction = actions?.extra;
-  const cancelAction = actions?.cancel;
+  }, [isOpen, close]);
 
   return isOpen
     ? createPortal(
@@ -437,8 +404,7 @@ const Modal = ({
                 {close ? (
                   <Button
                     icon={<Icon name="Close" />}
-                    onClick={closeUnlessPending}
-                    disabled={!!pending}
+                    onClick={close}
                     tooltip={{
                       overlay: 'Close modal',
                     }}
@@ -455,33 +421,24 @@ const Modal = ({
               <ModalFooter className="sc-modal-footer">
                 {actions ? (
                   <ActionsLayout>
-                    {extraAction && (
+                    {actions.extra && (
                       <ActionButton
-                        action={extraAction}
+                        action={actions.extra}
                         variant="secondary"
-                        onClick={() => runAction('extra', extraAction)}
-                        isLoading={pending === 'extra'}
-                        disabled={!!pending}
                       />
                     )}
-                    {cancelAction && (
+                    {actions.cancel && (
                       <ActionButton
                         action={{
-                          ...cancelAction,
-                          label: cancelAction.label ?? 'Cancel',
+                          ...actions.cancel,
+                          label: actions.cancel.label ?? 'Cancel',
                         }}
                         variant="outline"
-                        onClick={() => runAction('cancel', cancelAction)}
-                        isLoading={pending === 'cancel'}
-                        disabled={!!pending}
                       />
                     )}
                     <ActionButton
-                      action={actions.confirm}
+                      action={{ ...actions.confirm, onClick: confirmAndReport }}
                       variant={actions.confirm.variant ?? 'primary'}
-                      onClick={() => runAction('confirm', actions.confirm)}
-                      isLoading={pending === 'confirm'}
-                      disabled={!!pending}
                     />
                   </ActionsLayout>
                 ) : (

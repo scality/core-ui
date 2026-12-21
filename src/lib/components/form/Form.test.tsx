@@ -282,20 +282,8 @@ describe('Form submit telemetry', () => {
 
   const submitted = () =>
     waitFor(() => expect(events.length).toBeGreaterThan(0)).then(() =>
-      events.map(([name, attributes]) => [
-        name,
-        attributes['form.outcome'],
-        attributes['form.errors'],
-      ]),
+      events.map(([name, attributes]) => [name, attributes['form.outcome']]),
     );
-
-  it('reports invalid with the number of fields in error', async () => {
-    render(<NameForm submit={() => undefined} />);
-
-    await act(() => userEvent.click(screen.getByText('Create')));
-
-    expect(await submitted()).toEqual([['ui.form_submit', 'invalid', 1]]);
-  });
 
   it('reports submitted once the returned promise resolves', async () => {
     let resolve: () => void = () => {};
@@ -315,7 +303,7 @@ describe('Form submit telemetry', () => {
 
     await act(async () => resolve());
 
-    expect(await submitted()).toEqual([['ui.form_submit', 'submitted', 0]]);
+    expect(await submitted()).toEqual([['ui.form_submit', 'submitted']]);
     expect(events[0][1]).toEqual(
       expect.objectContaining({
         'form.duration_ms': expect.any(Number),
@@ -331,7 +319,7 @@ describe('Form submit telemetry', () => {
     await act(() => userEvent.type(screen.getByRole('textbox'), 'b'));
     await act(() => userEvent.click(screen.getByText('Create')));
 
-    expect(await submitted()).toEqual([['ui.form_submit', 'failed', 0]]);
+    expect(await submitted()).toEqual([['ui.form_submit', 'failed']]);
   });
 
   it('times each attempt from the end of the previous one', async () => {

@@ -45,14 +45,14 @@ telemetry is configured), every submit reports a `ui.form_submit` event:
 | Attribute | Value |
 |---|---|
 | `url.template` | the route pattern of the form, such as `/buckets/create` |
-| `form.outcome` | `invalid` when a `FormGroup` shows an error after the submit; `failed` when the promise returned by `onSubmit` rejects; `submitted` otherwise |
-| `form.errors` | number of `FormGroup`s showing an error after the submit |
+| `form.outcome` | `failed` when the promise returned by `onSubmit` rejects; `submitted` otherwise |
 | `form.duration_ms` | time from the first change in a field (or the form's display) to the submit |
 | `form.settle_ms` | time from the submit to the promise settling |
 
 Nothing else is sent: no field id, value, label or error text, and not the
-title, which can name a resource. Until `onSubmit` returns the server call's
-promise, `submitted` only means the form passed validation.
+title, which can name a resource. `submitted` means the promise resolved: until
+`onSubmit` returns the server call's promise, it only means the submit was
+handled.
 
 ## Responsive forms
 

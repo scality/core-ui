@@ -176,21 +176,15 @@ describe('Modal actions', () => {
   const confirmButton = () => screen.getByRole('button', { name: /delete/i });
   const cancelButton = () => screen.getByRole('button', { name: /cancel/i });
 
-  it('shows the confirm button loading and blocks closing until the promise settles', async () => {
+  it('leaves the buttons as they are while the promise runs', async () => {
     const call = deferred();
     render(<ConfirmModal onConfirm={() => call.promise} />);
 
     await userEvent.click(confirmButton());
 
-    expect(confirmButton()).toBeDisabled();
-    expect(cancelButton()).toBeDisabled();
-    await userEvent.keyboard('{Escape}');
-    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
-
-    await act(async () => call.resolve());
-
     expect(confirmButton()).toBeEnabled();
     expect(cancelButton()).toBeEnabled();
+    await act(async () => call.resolve());
   });
 
   it('reports a success when the confirm promise resolves', async () => {
@@ -231,18 +225,6 @@ describe('Modal actions', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
     expect(outcomes()).toEqual([['ui.modal_action', 'Delete', 'success']]);
-  });
-
-  it('keeps a reopened modal usable while the previous call is still running', async () => {
-    const call = deferred();
-    render(<ConfirmModal onConfirm={() => call.promise} closeOnConfirm />);
-
-    await userEvent.click(confirmButton());
-    await userEvent.click(screen.getByText('Open'));
-
-    expect(confirmButton()).toBeEnabled();
-    await act(async () => call.resolve());
-    expect(confirmButton()).toBeEnabled();
   });
 
   it('reports only closed when the confirm handler returns no promise', async () => {

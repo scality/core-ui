@@ -337,8 +337,6 @@ type SectionLabelConfig = {
 const FormSectionContext = createContext<SectionLabelConfig | null>(null);
 
 const RequireModeContext = createContext<'all' | 'partial'>('partial');
-/** Whether each FormGroup of the Form currently shows an error. */
-const FieldErrorsContext = createContext<Map<symbol, boolean> | null>(null);
 
 const FormResponsiveContext = createContext<{
   responsive: boolean;
@@ -382,18 +380,6 @@ const FormGroup = ({
   const sectionLabel = useContext(FormSectionContext);
   const requireMode = useContext(RequireModeContext);
   const { responsive } = useContext(FormResponsiveContext);
-  const fieldErrors = useContext(FieldErrorsContext);
-  const hasError = !!error;
-  useLayoutEffect(() => {
-    if (!fieldErrors) {
-      return;
-    }
-    const key = Symbol();
-    fieldErrors.set(key, hasError);
-    return () => {
-      fieldErrors.delete(key);
-    };
-  }, [fieldErrors, hasError]);
   if (!sectionLabel) {
     throw new Error('FormGroup cannot be used outside of FormSection');
   }
@@ -721,7 +707,6 @@ const Form = forwardRef<HTMLFormElement, TabFormProps | PageFormProps>(
     { layout, requireMode, responsive, onSubmit, onChange, ...formProps },
     ref,
   ) => {
-    const fieldErrors = useRef(new Map<symbol, boolean>());
     const shownAt = useRef(Date.now());
     const firstChangeAt = useRef<number | null>(null);
     const routePattern = useCurrentRoutePattern();
@@ -752,28 +737,12 @@ const Form = forwardRef<HTMLFormElement, TabFormProps | PageFormProps>(
           onSubmit as ((e: FormEvent<HTMLFormElement>) => unknown) | undefined
         )?.(event);
         const report = (failed: boolean) => {
-          const settledAt = Date.now();
-          // Count the fields in error once React has rendered the result of
-          // the validation that ran on submit.
-          setTimeout(() => {
-            let errors = 0;
-            fieldErrors.current.forEach((hasError) => {
-              if (hasError) {
-                errors++;
-              }
-            });
-            emitUIEvent('ui.form_submit', {
-              ...(pattern ? { 'url.template': pattern } : {}),
-              'form.outcome': failed
-                ? 'failed'
-                : errors > 0
-                  ? 'invalid'
-                  : 'submitted',
-              'form.errors': errors,
-              'form.duration_ms': submittedAt - startedAt,
-              'form.settle_ms': settledAt - submittedAt,
-            });
-          }, 0);
+          emitUIEvent('ui.form_submit', {
+            ...(pattern ? { 'url.template': pattern } : {}),
+            'form.outcome': failed ? 'failed' : 'submitted',
+            'form.duration_ms': submittedAt - startedAt,
+            'form.settle_ms': Date.now() - submittedAt,
+          });
         };
         if (isPromiseLike(result)) {
           Promise.resolve(result).then(
@@ -792,25 +761,23 @@ const Form = forwardRef<HTMLFormElement, TabFormProps | PageFormProps>(
     return (
       <RequireModeContext.Provider value={requireMode || 'partial'}>
         <FormResponsiveContext.Provider value={{ responsive: !!responsive }}>
-          <FieldErrorsContext.Provider value={fieldErrors.current}>
-            {layout.kind === 'page' ? (
-              <PageForm
-                layout={layout}
-                {...formProps}
-                onSubmit={onSubmit && handleSubmit}
-                onChange={handleChange}
-                ref={ref}
-              ></PageForm>
-            ) : (
-              <TabForm
-                layout={layout}
-                {...formProps}
-                onSubmit={onSubmit && handleSubmit}
-                onChange={handleChange}
-                ref={ref}
-              ></TabForm>
-            )}
-          </FieldErrorsContext.Provider>
+          {layout.kind === 'page' ? (
+            <PageForm
+              layout={layout}
+              {...formProps}
+              onSubmit={onSubmit && handleSubmit}
+              onChange={handleChange}
+              ref={ref}
+            ></PageForm>
+          ) : (
+            <TabForm
+              layout={layout}
+              {...formProps}
+              onSubmit={onSubmit && handleSubmit}
+              onChange={handleChange}
+              ref={ref}
+            ></TabForm>
+          )}
         </FormResponsiveContext.Provider>
       </RequireModeContext.Provider>
     );
