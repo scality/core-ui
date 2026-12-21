@@ -226,6 +226,36 @@ describe('Modal actions', () => {
     expect(outcomes()).toEqual([['ui.modal_action', 'Delete', 'success']]);
   });
 
+  it('reports one success for a double click', async () => {
+    const calls = [deferred(), deferred()];
+    let call = 0;
+    render(<ConfirmModal onConfirm={() => calls[call++].promise} />);
+
+    await userEvent.dblClick(confirmButton());
+    await act(async () => {
+      calls[0].resolve();
+      calls[1].resolve();
+    });
+
+    expect(outcomes()).toEqual([['ui.modal_action', 'Delete', 'success']]);
+  });
+
+  it('waits for every running confirm before reporting closed', async () => {
+    const calls = [deferred(), deferred()];
+    let call = 0;
+    render(<ConfirmModal onConfirm={() => calls[call++].promise} />);
+
+    await userEvent.dblClick(confirmButton());
+    await act(async () => calls[0].reject(new Error('refused')));
+    await userEvent.click(cancelButton());
+    await act(async () => calls[1].resolve());
+
+    expect(outcomes()).toEqual([
+      ['ui.modal_action', 'Delete', 'failure'],
+      ['ui.modal_action', 'Delete', 'success'],
+    ]);
+  });
+
   it('reports only closed when the confirm handler returns no promise', async () => {
     render(<ConfirmModal onConfirm={() => undefined} closeOnConfirm />);
 

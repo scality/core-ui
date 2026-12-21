@@ -211,7 +211,7 @@ const ActionButton = ({
 /** One opening of the modal, as reported in `ui.modal_action` events. */
 type Opening = {
   openedAt: number;
-  confirmRunning: boolean;
+  confirmsRunning: number;
   succeeded: boolean;
 };
 
@@ -272,14 +272,14 @@ const Modal = ({
     }
     const current: Opening = {
       openedAt: Date.now(),
-      confirmRunning: false,
+      confirmsRunning: 0,
       succeeded: false,
     };
     opening.current = current;
     return () => {
       opening.current = null;
       // A confirm still running reports its own outcome when it settles.
-      if (!current.succeeded && !current.confirmRunning) {
+      if (!current.succeeded && current.confirmsRunning === 0) {
         reportModalAction(current, context.current, 'closed');
       }
     };
@@ -295,17 +295,20 @@ const Modal = ({
     if (!current || !isPromiseLike(result)) {
       return;
     }
-    current.confirmRunning = true;
+    current.confirmsRunning++;
     Promise.resolve(result).then(
       () => {
-        current.confirmRunning = false;
-        current.succeeded = true;
-        reportModalAction(current, confirmedOn, 'success');
+        current.confirmsRunning--;
+        // A double click can run the action twice: one success per opening.
+        if (!current.succeeded) {
+          current.succeeded = true;
+          reportModalAction(current, confirmedOn, 'success');
+        }
       },
       // The app handles the error (onError, inline message): this only
       // records the outcome.
       () => {
-        current.confirmRunning = false;
+        current.confirmsRunning--;
         reportModalAction(current, confirmedOn, 'failure');
       },
     );
