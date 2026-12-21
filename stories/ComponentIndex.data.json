@@ -152,11 +152,6 @@
       "docs": "components-navigation-routes--guideline"
     },
     {
-      "export": "setUIEventSink",
-      "use": "Registers, once in the host app, the function that forwards the anonymous usage events Modal and Form report to its telemetry.",
-      "docs": "components-feedback-modal--guideline"
-    },
-    {
       "export": "ScrollbarWrapper",
       "use": "Applies the library's scrollbar styling to everything inside it.",
       "docs": "components-navigation-scrollbarwrapper--guideline"
@@ -556,6 +551,11 @@
       "export": "getDateDaysDiff",
       "use": "The distance between two dates in months, days, hours or minutes.",
       "docs": null
+    },
+    {
+      "export": "setUIEventSink",
+      "use": "Registers, once in the host app, the function that forwards the anonymous usage events Modal and Form report to its telemetry.",
+      "docs": "components-feedback-modal--guideline"
     }
   ]
 }
