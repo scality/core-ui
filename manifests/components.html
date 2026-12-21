@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.5s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.1s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -15526,7 +15526,7 @@ If the action targets a named resource, that name must appear in the body. If th
 
 | Operation duration | Pattern |
 |---|---|
-| &lt; 3s | Use `isLoading` on the action button. Keep the modal open until resolved. |
+| &lt; 3s | Set `isLoading` on the action (`isLoading: mutation.isPending`), keeping its label. Keep the modal open until resolved. |
 | &gt; 3s | Add a contextual message: &quot;This may take a few moments.&quot; |
 | Minutes or more | Do not use a modal. Use a background job with status feedback elsewhere in the UI. |
 
