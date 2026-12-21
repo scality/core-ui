@@ -102,12 +102,12 @@ export const LongContent: Story = {
   ),
 };
 
-/** Opened near the bottom of the viewport, it flips above its trigger. */
 const history = Array.from({ length: 30 }, (_, i) => ({
   when: `2026-11-${String(30 - i).padStart(2, '0')} 09:00`,
   what: i % 2 ? 'Upgrade ended' : 'Upgrade started',
 }));
 
+/** Taller than the room on its side, it stops at the window's edge and scrolls inside. */
 export const TallContent: Story = {
   render: () => (
     <Popover trigger={{ label: 'History', variant: 'outline' }} label="History">
@@ -120,6 +120,7 @@ export const TallContent: Story = {
   ),
 };
 
+/** Opened near the bottom of the viewport, it flips above its trigger. */
 export const NearTheEdge: Story = {
   render: () => (
     <div

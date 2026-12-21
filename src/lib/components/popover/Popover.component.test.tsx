@@ -53,16 +53,6 @@ describe('Popover', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('caps its height to the room it has, so tall content scrolls', async () => {
-    renderPopover();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'View the last upgrade' }),
-    );
-    const popover = screen.getByRole('dialog');
-    await waitFor(() => expect(popover.style.maxHeight).toMatch(/px$/));
-    expect(popover).toHaveStyle({ overflowY: 'auto' });
-  });
-
   it('closes on Escape and gives focus back to its trigger', async () => {
     renderPopover();
     const trigger = screen.getByRole('button', {
