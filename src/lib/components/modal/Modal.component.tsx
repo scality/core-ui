@@ -211,20 +211,22 @@ const ActionButton = ({
 /** One opening of the modal, as reported in `ui.modal_action` events. */
 type Opening = {
   openedAt: number;
-  urlTemplate: string | null;
-  confirmLabel?: string;
   confirmRunning: boolean;
   succeeded: boolean;
 };
 
+/** The page and label of the modal, as last rendered. */
+type Context = { urlTemplate: string | null; confirmLabel?: string };
+
 const reportModalAction = (
   opening: Opening,
+  context: Context,
   outcome: 'success' | 'failure' | 'closed',
 ) =>
   emitUIEvent('ui.modal_action', {
-    ...(opening.urlTemplate ? { 'url.template': opening.urlTemplate } : {}),
-    ...(opening.confirmLabel !== undefined
-      ? { 'modal.confirm_label': opening.confirmLabel }
+    ...(context.urlTemplate ? { 'url.template': context.urlTemplate } : {}),
+    ...(context.confirmLabel !== undefined
+      ? { 'modal.confirm_label': context.confirmLabel }
       : {}),
     'modal.outcome': outcome,
     'modal.duration_ms': Date.now() - opening.openedAt,
@@ -253,19 +255,23 @@ const Modal = ({
   const descId = useId();
   const opening = useRef<Opening | null>(null);
   const routePattern = useCurrentRoutePattern();
-  const confirmLabel = actions?.confirm.label;
+  // A modal opening with its own route renders once before that route
+  // registers its pattern: read the context when the user acts, not on open.
+  // A modal unmounted by a navigation keeps the context of its own page.
+  const context = useRef<Context>({ urlTemplate: routePattern });
+  useLayoutEffect(() => {
+    context.current = {
+      urlTemplate: routePattern,
+      confirmLabel: actions?.confirm.label,
+    };
+  });
 
-  // The route and label are read when the modal opens, not on later renders:
-  // a success that navigates away belongs to the page the user confirmed on.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per opening
   useEffect(() => {
     if (!isOpen) {
       return;
     }
     const current: Opening = {
       openedAt: Date.now(),
-      urlTemplate: routePattern,
-      confirmLabel,
       confirmRunning: false,
       succeeded: false,
     };
@@ -274,13 +280,16 @@ const Modal = ({
       opening.current = null;
       // A confirm still running reports its own outcome when it settles.
       if (!current.succeeded && !current.confirmRunning) {
-        reportModalAction(current, 'closed');
+        reportModalAction(current, context.current, 'closed');
       }
     };
   }, [isOpen]);
 
   const onConfirm = actions?.confirm.onClick;
   const confirmAndReport = useCallback(() => {
+    // Taken at the click: a success that navigates away belongs to the page
+    // the user confirmed on.
+    const confirmedOn = context.current;
     const result = onConfirm?.();
     const current = opening.current;
     if (!current || !isPromiseLike(result)) {
@@ -291,13 +300,13 @@ const Modal = ({
       () => {
         current.confirmRunning = false;
         current.succeeded = true;
-        reportModalAction(current, 'success');
+        reportModalAction(current, confirmedOn, 'success');
       },
       // The app handles the error (onError, inline message): this only
       // records the outcome.
       () => {
         current.confirmRunning = false;
-        reportModalAction(current, 'failure');
+        reportModalAction(current, confirmedOn, 'failure');
       },
     );
   }, [onConfirm]);

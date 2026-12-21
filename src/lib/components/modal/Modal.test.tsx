@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { MemoryRouter, Route, useNavigate } from 'react-router';
+import { Link, MemoryRouter, Route, useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { setUIEventSink } from '../../telemetry';
 import { getWrapper } from '../../testUtils';
@@ -264,6 +264,57 @@ describe('Modal actions', () => {
 
     await waitFor(() => expect(events).toHaveLength(1));
     expect(events[0][1]['url.template']).toBe('/groups/:name');
+  });
+
+  const RoutedModal = () => {
+    const navigate = useNavigate();
+    return (
+      <Modal
+        isOpen
+        title="Delete group?"
+        actions={{
+          confirm: { label: 'Delete', onClick: () => navigate('/groups') },
+          cancel: { onClick: () => navigate('/groups') },
+        }}
+      >
+        body
+      </Modal>
+    );
+  };
+
+  const GroupsApp = ({ initialEntry }: { initialEntry: string }) => (
+    <Wrapper>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <RoutePatternProvider>
+          <Routes>
+            <Route
+              path="/groups"
+              element={<Link to="/groups/admins/delete">Delete admins</Link>}
+            />
+            <Route path="/groups/:name/delete" element={<RoutedModal />} />
+          </Routes>
+        </RoutePatternProvider>
+      </MemoryRouter>
+    </Wrapper>
+  );
+
+  it('reports the route of a modal that opens with its own route', async () => {
+    render(<GroupsApp initialEntry="/groups" />);
+
+    await userEvent.click(screen.getByText('Delete admins'));
+    await userEvent.click(cancelButton());
+
+    await waitFor(() => expect(events).toHaveLength(1));
+    expect(events[0][1]['url.template']).toBe('/groups/:name/delete');
+  });
+
+  it('reports the route of a modal open on a direct load of its route', async () => {
+    render(<GroupsApp initialEntry="/groups/admins/delete" />);
+
+    await userEvent.click(cancelButton());
+
+    await waitFor(() => expect(events).toHaveLength(1));
+    expect(events[0][1]['url.template']).toBe('/groups/:name/delete');
   });
 
   it('reports closed without a label for a modal using footer', async () => {
