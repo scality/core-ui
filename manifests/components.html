@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>4.9s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.5s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -9494,7 +9494,7 @@ supportLink?: string = undefined</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Form</h2>
       <div class="badges">
-        <label for="c-26-templates-form-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-26-templates-form-props" class="badge ok as-toggle">7 prop types</label>
         
         <label for="c-26-templates-form-stories" class="badge ok as-toggle">13 stories</label>
         <label for="c-26-templates-form-docs" class="badge ok as-toggle">1 doc</label>
@@ -9524,7 +9524,7 @@ fixed around them, either as a whole page or inside a tab.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen-typescript)</small></span>
-              <span class="badge ok">6 prop types</span>
+              <span class="badge ok">7 prop types</span>
             </div>
             <pre><code>Component: src/lib/components/form/Form.component.tsx::Form</code></pre>
             <pre><code>Props:</code></pre>
@@ -9533,6 +9533,16 @@ fixed around them, either as a whole page or inside a tab.</div>
 layout: { kind: &quot;tab&quot;; } | { kind: &quot;page&quot;; title: string; subTitle?: string | undefined; icon?: string | undefined; }
 
 leftActions?: ReactNode
+
+/**
+ * When the submit calls the server, return the promise of that call
+ * (`return mutateAsync(...)`, not `mutate(...)`; with react-hook-form, from
+ * the function given to `handleSubmit`): the Form reports in usage telemetry
+ * whether the submit failed. It changes nothing on screen. A promise that
+ * resolves counts as submitted, so don&#39;t catch an error without rethrowing
+ * it.
+ */
+onSubmit?: ((event: FormEvent&lt;HTMLFormElement&gt;) =&gt; unknown)
 
 requireMode?: &quot;all&quot; | &quot;partial&quot;
 
@@ -11059,6 +11069,47 @@ import * as FormStories from &#39;./form.stories&#39;;
 `Form` lays out a titled set of fields with consistent label placement, help and
 error text, and a shared actions bar. Fields are grouped with `FormSection` and
 `FormGroup`.
+
+## Submitting
+
+Return the promise of the server call from `onSubmit`. With react-hook-form,
+return it from the function given to `handleSubmit`, which then returns it in
+turn and rethrows its error:
+
+```tsx
+const { mutateAsync: createBucket } = useCreateBucket();
+
+&lt;Form
+  layout={{ kind: &#39;page&#39;, title: &#39;Create bucket&#39; }}
+  onSubmit={handleSubmit((values) =&gt;
+    createBucket(values, { onSuccess: () =&gt; navigate(&#39;..&#39;) }),
+  )}
+&gt;
+```
+
+Use `mutateAsync`, not `mutate`, which returns nothing. A promise that resolves
+counts as a success, so don&#39;t catch an error without rethrowing it. Handle the
+error with the mutation&#39;s `onError` option: the Form records the rejection as a
+failure and doesn&#39;t surface it again.
+
+### Usage telemetry
+
+When the host app registers a sink with `setUIEventSink` (shell-ui does when
+telemetry is configured), every submit reports a `ui.form_submit` event:
+
+| Attribute | Value |
+|---|---|
+| `url.template` | the route pattern of the form, such as `/buckets/create` |
+| `form.outcome` | `failed` when the promise returned by `onSubmit` rejects; `submitted` otherwise |
+| `form.duration_ms` | time from the form&#39;s display, or from the previous submit, to this submit |
+| `form.settle_ms` | time from the submit to the promise settling |
+
+Nothing else is sent: no field id, value, label or error text, and not the
+title, which can name a resource. `submitted` means the promise resolved, which
+includes a submit blocked by validation: react-hook-form&#39;s `handleSubmit`
+resolves without calling your function when a field is invalid. Until
+`onSubmit` returns the server call&#39;s promise, it only means the submit was
+handled.
 
 ## Responsive forms
 
@@ -15458,6 +15509,8 @@ Use a read-only modal to surface the details of a specific resource without allo
 - **2 buttons** is the norm. **3 buttons** is acceptable. **4 buttons** should be avoided.
 - Footer is reserved for actions only — no links in the footer.
 - Destructive action: `variant=&quot;danger&quot;` — it replaces `primary`, never coexists with it.
+- Pass the buttons through `actions`, not `footer`: the Modal then renders them and reports their outcome (see [Usage telemetry](#usage-telemetry)).
+- **Action labels are constants.** Write a verb in code (&quot;Delete&quot;, &quot;Start restoration&quot;), or a translation of one. Never put a resource name, a count, a user&#39;s input or any other runtime value in a label: put it in the body.
 
 &lt;Canvas of={ModalStories.SimpleModal} layout=&quot;fullscreen&quot; /&gt;
 
@@ -15478,6 +15531,38 @@ If the action targets a named resource, that name must appear in the body. If th
 | Minutes or more | Do not use a modal. Use a background job with status feedback elsewhere in the UI. |
 
 On error: stay in the modal and display the error inline. Do not close the modal silently. Do not rely on a toast as the only error signal.
+
+Return the promise of the server call from the `confirm` action&#39;s `onClick`, so the Modal can report whether the action succeeded (see [Usage telemetry](#usage-telemetry)). It changes nothing on screen. Return the call itself: `return mutateAsync(...)`, not `mutate(...)`, which returns nothing. A promise that resolves counts as a success, so don&#39;t catch an error inside the handler without rethrowing it. Handle the error with the mutation&#39;s `onError` option, which keeps working with `mutateAsync`: the Modal records the rejection as a failure and doesn&#39;t surface it again.
+
+```tsx
+const { mutateAsync: deleteNode } = useDeleteNode();
+
+&lt;Modal
+  role=&quot;alertdialog&quot;
+  title=&quot;Delete node?&quot;
+  actions={{
+    confirm: {
+      label: &#39;Delete node&#39;,
+      variant: &#39;danger&#39;,
+      onClick: () =&gt; deleteNode(name, { onSuccess: close, onError: showInlineError }),
+    },
+    cancel: { onClick: close },
+  }}
+&gt;
+```
+
+## Usage telemetry
+
+When the host app registers a sink with `setUIEventSink` (shell-ui does when telemetry is configured), every Modal reports a `ui.modal_action` event:
+
+| Attribute | Value |
+|---|---|
+| `url.template` | the route pattern the modal was on, such as `/buckets/:bucketName` |
+| `modal.confirm_label` | the label of the `confirm` action, which tells modals apart on a page |
+| `modal.outcome` | `success` or `failure` when the promise returned by `confirm` settles; `closed` when the modal closes without a success |
+| `modal.duration_ms` | time since the modal opened |
+
+Nothing else is sent: not the title, which often names a resource, nor the body. That is why labels must be constants. A modal using `footer`, or whose `confirm` returns no promise, can only report `closed`.
 
 ## Forbidden patterns
 
@@ -26222,20 +26307,21 @@ The presets below `Text` are `Text` with its props already set. Reach for a pres
 
 ## Theme, values and helpers
 
-| Export                      | Use it for                                                                                                      | Import from                                       | Docs                                         |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------- |
-| `CoreUiThemeProvider`       | Installs a theme. Wrap the application in it once.                                                              | `@scality/core-ui` · `@scality/core-ui/dist/next` | [Stories](?path=/docs/style-colors--stories) |
-| `STATUS_HEALTHY`            | `&#39;healthy&#39;`                                                                                                     | `@scality/core-ui`                                | —                                            |
-| `STATUS_WARNING`            | `&#39;warning&#39;`                                                                                                     | `@scality/core-ui`                                | —                                            |
-| `STATUS_CRITICAL`           | `&#39;critical&#39;`                                                                                                    | `@scality/core-ui`                                | —                                            |
-| `STATUS_SUCCESS`            | `&#39;success&#39;`                                                                                                     | `@scality/core-ui`                                | —                                            |
-| `STATUS_INFO`               | `&#39;info&#39;`                                                                                                        | `@scality/core-ui`                                | —                                            |
-| `STATUS_UNKNOWN`            | `&#39;unknown&#39;`                                                                                                     | `@scality/core-ui`                                | —                                            |
-| `STATUS_NONE`               | `&#39;none&#39;`                                                                                                        | `@scality/core-ui`                                | —                                            |
-| `formatISONumber`           | A number written to ISO 80000-1: space-separated thousands, and enough decimals to keep two significant digits. | `@scality/core-ui`                                | [Stories](?path=/docs/style-format--stories) |
-| `formatDayMonthAbbreviated` | A date as `06 Oct`, for a long-range axis or a tight column.                                                    | `@scality/core-ui`                                | [Stories](?path=/docs/style-format--stories) |
-| `TIME_FORMATER`             | The 24-hour `HH:mm` formatter the date components use.                                                          | `@scality/core-ui`                                | [Stories](?path=/docs/style-format--stories) |
-| `getDateDaysDiff`           | The distance between two dates in months, days, hours or minutes.                                               | `@scality/core-ui`                                | —                                            |
+| Export                      | Use it for                                                                                                                     | Import from                                       | Docs                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------- |
+| `CoreUiThemeProvider`       | Installs a theme. Wrap the application in it once.                                                                             | `@scality/core-ui` · `@scality/core-ui/dist/next` | [Stories](?path=/docs/style-colors--stories)                  |
+| `STATUS_HEALTHY`            | `&#39;healthy&#39;`                                                                                                                    | `@scality/core-ui`                                | —                                                             |
+| `STATUS_WARNING`            | `&#39;warning&#39;`                                                                                                                    | `@scality/core-ui`                                | —                                                             |
+| `STATUS_CRITICAL`           | `&#39;critical&#39;`                                                                                                                   | `@scality/core-ui`                                | —                                                             |
+| `STATUS_SUCCESS`            | `&#39;success&#39;`                                                                                                                    | `@scality/core-ui`                                | —                                                             |
+| `STATUS_INFO`               | `&#39;info&#39;`                                                                                                                       | `@scality/core-ui`                                | —                                                             |
+| `STATUS_UNKNOWN`            | `&#39;unknown&#39;`                                                                                                                    | `@scality/core-ui`                                | —                                                             |
+| `STATUS_NONE`               | `&#39;none&#39;`                                                                                                                       | `@scality/core-ui`                                | —                                                             |
+| `formatISONumber`           | A number written to ISO 80000-1: space-separated thousands, and enough decimals to keep two significant digits.                | `@scality/core-ui`                                | [Stories](?path=/docs/style-format--stories)                  |
+| `formatDayMonthAbbreviated` | A date as `06 Oct`, for a long-range axis or a tight column.                                                                   | `@scality/core-ui`                                | [Stories](?path=/docs/style-format--stories)                  |
+| `TIME_FORMATER`             | The 24-hour `HH:mm` formatter the date components use.                                                                         | `@scality/core-ui`                                | [Stories](?path=/docs/style-format--stories)                  |
+| `getDateDaysDiff`           | The distance between two dates in months, days, hours or minutes.                                                              | `@scality/core-ui`                                | —                                                             |
+| `setUIEventSink`            | Registers, once in the host app, the function that forwards the anonymous usage events Modal and Form report to its telemetry. | `@scality/core-ui`                                | [Guideline](?path=/docs/components-feedback-modal--guideline) |
 
 ## Documented but not exported
 
