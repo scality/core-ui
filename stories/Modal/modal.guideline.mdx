@@ -88,7 +88,7 @@ If the action targets a named resource, that name must appear in the body. If th
 
 | Operation duration | Pattern |
 |---|---|
-| < 3s | Use `isLoading` on the action button. Keep the modal open until resolved. |
+| < 3s | Set `isLoading` on the action (`isLoading: mutation.isPending`), keeping its label. Keep the modal open until resolved. |
 | > 3s | Add a contextual message: "This may take a few moments." |
 | Minutes or more | Do not use a modal. Use a background job with status feedback elsewhere in the UI. |
 
