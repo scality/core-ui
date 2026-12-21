@@ -324,8 +324,7 @@ describe('Form submit telemetry', () => {
     );
   });
 
-  it('reports failed and surfaces the error when the returned promise rejects', async () => {
-    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+  it('reports failed when the returned promise rejects', async () => {
     const error = new Error('refused');
     render(<NameForm submit={() => Promise.reject(error)} />);
 
@@ -333,8 +332,6 @@ describe('Form submit telemetry', () => {
     await act(() => userEvent.click(screen.getByText('Create')));
 
     expect(await submitted()).toEqual([['ui.form_submit', 'failed', 0]]);
-    expect(consoleError).toHaveBeenCalledWith(error);
-    consoleError.mockRestore();
   });
 
   it('times each attempt from the end of the previous one', async () => {

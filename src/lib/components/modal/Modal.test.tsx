@@ -205,8 +205,7 @@ describe('Modal actions', () => {
     expect(outcomes()).toEqual([['ui.modal_action', 'Delete', 'success']]);
   });
 
-  it('reports a failure, surfaces the error, then reports closed when the user gives up', async () => {
-    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+  it('reports a failure, then closed when the user gives up', async () => {
     const call = deferred();
     const error = new Error('refused');
     render(<ConfirmModal onConfirm={() => call.promise} />);
@@ -221,8 +220,6 @@ describe('Modal actions', () => {
         ['ui.modal_action', 'Delete', 'closed'],
       ]),
     );
-    expect(consoleError).toHaveBeenCalledWith(error);
-    consoleError.mockRestore();
   });
 
   it('reports the settled promise when the app closes the modal before it settles', async () => {

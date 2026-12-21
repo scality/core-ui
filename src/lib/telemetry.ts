@@ -45,15 +45,3 @@ export const emitUIEvent: UIEventSink = (name, attributes) => {
 
 export const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
   typeof (value as PromiseLike<unknown> | null)?.then === 'function';
-
-/**
- * Surfaces an error a component caught only to observe it, the way an
- * uncaught error is: error trackers listening to `error` events still see it.
- */
-export const surfaceError = (error: unknown) => {
-  if (typeof globalThis.reportError === 'function') {
-    globalThis.reportError(error);
-  } else {
-    console.error(error);
-  }
-};

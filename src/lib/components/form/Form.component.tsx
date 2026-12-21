@@ -25,7 +25,7 @@ import { ScrollbarWrapper } from '../scrollbarwrapper/ScrollbarWrapper.component
 import { HelperText, Text } from '../text/Text.component';
 import { PAGE_FORM_WIDTH } from './Form.constants';
 import { useCurrentRoutePattern } from '../routes/Routes.component';
-import { emitUIEvent, isPromiseLike, surfaceError } from '../../telemetry';
+import { emitUIEvent, isPromiseLike } from '../../telemetry';
 
 const DESCRIPTION_PREFIX = 'describe-';
 const LABEL_PREFIX = 'label-';
@@ -778,10 +778,9 @@ const Form = forwardRef<HTMLFormElement, TabFormProps | PageFormProps>(
         if (isPromiseLike(result)) {
           Promise.resolve(result).then(
             () => report(false),
-            (error) => {
-              report(true);
-              surfaceError(error);
-            },
+            // The app handles the error (onError, inline message): this only
+            // records the outcome.
+            () => report(true),
           );
         } else {
           report(false);

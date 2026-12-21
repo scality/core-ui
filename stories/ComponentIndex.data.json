@@ -153,7 +153,7 @@
     },
     {
       "export": "setUIEventSink",
-      "use": "Receives the anonymous usage events Modal and Form report, for the host app to forward to its telemetry.",
+      "use": "Registers, once in the host app, the function that forwards the anonymous usage events Modal and Form report to its telemetry.",
       "docs": "components-feedback-modal--guideline"
     },
     {

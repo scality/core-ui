@@ -17,7 +17,7 @@ import { Icon, IconName } from '../icon/Icon.component';
 import { Props as TooltipProps } from '../tooltip/Tooltip.component';
 import { Text } from '../text/Text.component';
 import { useCurrentRoutePattern } from '../routes/Routes.component';
-import { emitUIEvent, isPromiseLike, surfaceError } from '../../telemetry';
+import { emitUIEvent, isPromiseLike } from '../../telemetry';
 
 /** A single footer action. The Modal renders the button and owns its variant. */
 export type ModalAction = {
@@ -361,10 +361,10 @@ const Modal = ({
       };
       Promise.resolve(result).then(
         () => settle('success'),
-        (error) => {
-          settle('failure');
-          surfaceError(error);
-        },
+        // The app handles the error (onError, inline message): settling here
+        // only records the outcome and keeps it from being an unhandled
+        // rejection.
+        () => settle('failure'),
       );
     },
     [report],

@@ -94,7 +94,7 @@ If the action targets a named resource, that name must appear in the body. If th
 
 On error: stay in the modal and display the error inline. Do not close the modal silently. Do not rely on a toast as the only error signal.
 
-Return the promise of the server call itself: `return mutateAsync(...)`, not `mutate(...)`, which returns nothing. A promise that resolves counts as a success, so don't catch an error inside the handler without rethrowing it. The `onSuccess` and `onError` options of the mutation keep working with `mutateAsync`.
+Return the promise of the server call itself: `return mutateAsync(...)`, not `mutate(...)`, which returns nothing. A promise that resolves counts as a success, so don't catch an error inside the handler without rethrowing it. Handle the error with the mutation's `onError` option, which keeps working with `mutateAsync`: the Modal records the rejection as a failure and doesn't surface it again.
 
 ```tsx
 const { mutateAsync: deleteNode } = useDeleteNode();
