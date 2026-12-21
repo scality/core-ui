@@ -152,6 +152,11 @@
       "docs": "components-navigation-routes--guideline"
     },
     {
+      "export": "setUIEventSink",
+      "use": "Receives the anonymous usage events Modal and Form report, for the host app to forward to its telemetry.",
+      "docs": "components-feedback-modal--guideline"
+    },
+    {
       "export": "ScrollbarWrapper",
       "use": "Applies the library's scrollbar styling to everything inside it.",
       "docs": "components-navigation-scrollbarwrapper--guideline"

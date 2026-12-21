@@ -15,6 +15,43 @@ import * as FormStories from './form.stories';
 error text, and a shared actions bar. Fields are grouped with `FormSection` and
 `FormGroup`.
 
+## Submitting
+
+Return the promise of the server call from `onSubmit`. With react-hook-form,
+return it from the function given to `handleSubmit`, which then returns it in
+turn and rethrows its error:
+
+```tsx
+const { mutateAsync: createBucket } = useCreateBucket();
+
+<Form
+  layout={{ kind: 'page', title: 'Create bucket' }}
+  onSubmit={handleSubmit((values) =>
+    createBucket(values, { onSuccess: () => navigate('..') }),
+  )}
+>
+```
+
+Use `mutateAsync`, not `mutate`, which returns nothing. A promise that resolves
+counts as a success, so don't catch an error without rethrowing it.
+
+### Usage telemetry
+
+When the host app registers a sink with `setUIEventSink` (shell-ui does when
+telemetry is configured), every submit reports a `ui.form_submit` event:
+
+| Attribute | Value |
+|---|---|
+| `url.template` | the route pattern of the form, such as `/buckets/create` |
+| `form.outcome` | `invalid` when a `FormGroup` shows an error after the submit; `failed` when the promise returned by `onSubmit` rejects; `submitted` otherwise |
+| `form.errors` | number of `FormGroup`s showing an error after the submit |
+| `form.duration_ms` | time from the first change in a field (or the form's display) to the submit |
+| `form.settle_ms` | time from the submit to the promise settling |
+
+Nothing else is sent: no field id, value, label or error text, and not the
+title, which can name a resource. Until `onSubmit` returns the server call's
+promise, `submitted` only means the form passed validation.
+
 ## Responsive forms
 
 Set `responsive` on the `Form` to make it adapt to the width it is given. It is

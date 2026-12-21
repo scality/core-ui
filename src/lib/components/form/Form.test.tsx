@@ -1,6 +1,9 @@
-import { act, screen, render } from '@testing-library/react';
+import { act, screen, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import React from 'react';
+import React, { useState } from 'react';
+import { MemoryRouter, Route } from 'react-router';
+import { setUIEventSink } from '../../telemetry';
+import { RoutePatternProvider, Routes } from '../routes/Routes.component';
 import { Form, FormSection, FormGroup } from './Form.component';
 
 describe('Form', () => {
@@ -227,5 +230,151 @@ describe('Form', () => {
     const input = screen.getByRole('textbox');
     await act(() => userEvent.type(input, 'x@y.z'));
     expect(input).toHaveValue('x@y.z');
+  });
+});
+
+describe('Form submit telemetry', () => {
+  let events: [string, Record<string, unknown>][];
+  let unregister: () => void;
+
+  beforeEach(() => {
+    events = [];
+    unregister = setUIEventSink((name, attributes) => {
+      events.push([name, attributes]);
+    });
+  });
+  afterEach(() => unregister());
+
+  const NameForm = ({ submit }: { submit: (name: string) => unknown }) => {
+    const [name, setName] = useState('');
+    const [error, setError] = useState<string>();
+    return (
+      <Form
+        layout={{ kind: 'page', title: 'Create bucket' }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!name) {
+            setError('Name is required');
+            return;
+          }
+          setError(undefined);
+          return submit(name);
+        }}
+        rightActions={<button type="submit">Create</button>}
+      >
+        <FormSection>
+          <FormGroup
+            id="name"
+            label="Name"
+            error={error}
+            content={
+              <input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            }
+          />
+        </FormSection>
+      </Form>
+    );
+  };
+
+  const submitted = () =>
+    waitFor(() => expect(events.length).toBeGreaterThan(0)).then(() =>
+      events.map(([name, attributes]) => [
+        name,
+        attributes['form.outcome'],
+        attributes['form.errors'],
+      ]),
+    );
+
+  it('reports invalid with the number of fields in error', async () => {
+    render(<NameForm submit={() => undefined} />);
+
+    await act(() => userEvent.click(screen.getByText('Create')));
+
+    expect(await submitted()).toEqual([['ui.form_submit', 'invalid', 1]]);
+  });
+
+  it('reports submitted once the returned promise resolves', async () => {
+    let resolve: () => void = () => {};
+    render(
+      <NameForm
+        submit={() =>
+          new Promise<void>((res) => {
+            resolve = res;
+          })
+        }
+      />,
+    );
+
+    await act(() => userEvent.type(screen.getByRole('textbox'), 'b'));
+    await act(() => userEvent.click(screen.getByText('Create')));
+    expect(events).toEqual([]);
+
+    await act(async () => resolve());
+
+    expect(await submitted()).toEqual([['ui.form_submit', 'submitted', 0]]);
+    expect(events[0][1]).toEqual(
+      expect.objectContaining({
+        'form.duration_ms': expect.any(Number),
+        'form.settle_ms': expect.any(Number),
+      }),
+    );
+  });
+
+  it('reports failed and surfaces the error when the returned promise rejects', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+    const error = new Error('refused');
+    render(<NameForm submit={() => Promise.reject(error)} />);
+
+    await act(() => userEvent.type(screen.getByRole('textbox'), 'b'));
+    await act(() => userEvent.click(screen.getByText('Create')));
+
+    expect(await submitted()).toEqual([['ui.form_submit', 'failed', 0]]);
+    expect(consoleError).toHaveBeenCalledWith(error);
+    consoleError.mockRestore();
+  });
+
+  it('times each attempt from the end of the previous one', async () => {
+    const now = jest.spyOn(Date, 'now');
+    now.mockReturnValue(1_000);
+    render(<NameForm submit={() => undefined} />);
+
+    now.mockReturnValue(5_000);
+    await act(() => userEvent.click(screen.getByText('Create')));
+    await submitted();
+    now.mockReturnValue(7_000);
+    await act(() => userEvent.type(screen.getByRole('textbox'), 'b'));
+    now.mockReturnValue(8_000);
+    await act(() => userEvent.click(screen.getByText('Create')));
+    await waitFor(() => expect(events).toHaveLength(2));
+
+    expect(events.map(([, a]) => a['form.duration_ms'])).toEqual([
+      4_000, 1_000,
+    ]);
+    now.mockRestore();
+  });
+
+  it('reports the route pattern the form was submitted on', async () => {
+    render(
+      <MemoryRouter initialEntries={['/buckets/create']}>
+        <RoutePatternProvider>
+          <Routes>
+            <Route
+              path="/buckets/create"
+              element={<NameForm submit={() => Promise.resolve()} />}
+            />
+          </Routes>
+        </RoutePatternProvider>
+      </MemoryRouter>,
+    );
+
+    await act(() => userEvent.type(screen.getByRole('textbox'), 'b'));
+    await act(() => userEvent.click(screen.getByText('Create')));
+
+    await submitted();
+    expect(events[0][1]['url.template']).toBe('/buckets/create');
   });
 });

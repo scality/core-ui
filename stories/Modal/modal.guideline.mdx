@@ -71,6 +71,8 @@ Use a read-only modal to surface the details of a specific resource without allo
 - **2 buttons** is the norm. **3 buttons** is acceptable. **4 buttons** should be avoided.
 - Footer is reserved for actions only — no links in the footer.
 - Destructive action: `variant="danger"` — it replaces `primary`, never coexists with it.
+- Pass the buttons through `actions`, not `footer`: the Modal then renders them, handles their loading state and reports their outcome (see [Usage telemetry](#usage-telemetry)).
+- **Action labels are constants.** Write a verb in code ("Delete", "Start restoration"), or a translation of one. Never put a resource name, a count, a user's input or any other runtime value in a label: put it in the body.
 
 <Canvas of={ModalStories.SimpleModal} layout="fullscreen" />
 
@@ -86,11 +88,45 @@ If the action targets a named resource, that name must appear in the body. If th
 
 | Operation duration | Pattern |
 |---|---|
-| < 3s | Use `isLoading` on the action button. Keep the modal open until resolved. |
+| < 3s | Return the promise of the call from the action's `onClick`. The Modal shows the button loading, disables the other actions and the close button, and keeps the modal open until it settles. |
 | > 3s | Add a contextual message: "This may take a few moments." |
 | Minutes or more | Do not use a modal. Use a background job with status feedback elsewhere in the UI. |
 
 On error: stay in the modal and display the error inline. Do not close the modal silently. Do not rely on a toast as the only error signal.
+
+Return the promise of the server call itself: `return mutateAsync(...)`, not `mutate(...)`, which returns nothing. A promise that resolves counts as a success, so don't catch an error inside the handler without rethrowing it. The `onSuccess` and `onError` options of the mutation keep working with `mutateAsync`.
+
+```tsx
+const { mutateAsync: deleteNode } = useDeleteNode();
+
+<Modal
+  role="alertdialog"
+  title="Delete node?"
+  actions={{
+    confirm: {
+      label: 'Delete node',
+      variant: 'danger',
+      onClick: () => deleteNode(name, { onSuccess: close, onError: showInlineError }),
+    },
+    cancel: { onClick: close },
+  }}
+>
+```
+
+<Canvas of={ModalStories.AsyncAction} layout="fullscreen" />
+
+## Usage telemetry
+
+When the host app registers a sink with `setUIEventSink` (shell-ui does when telemetry is configured), every Modal reports a `ui.modal_action` event:
+
+| Attribute | Value |
+|---|---|
+| `url.template` | the route pattern the modal was on, such as `/buckets/:bucketName` |
+| `modal.confirm_label` | the label of the `confirm` action, which tells modals apart on a page |
+| `modal.outcome` | `success` or `failure` when the promise returned by `confirm` settles; `closed` when the modal closes without a success |
+| `modal.duration_ms` | time since the modal opened |
+
+Nothing else is sent: not the title, which often names a resource, nor the body. That is why labels must be constants. A modal using `footer`, or whose `confirm` returns no promise, can only report `closed`.
 
 ## Forbidden patterns
 

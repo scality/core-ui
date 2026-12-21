@@ -111,6 +111,53 @@ export const DestructiveModal = {
 };
 
 /**
+ * The `confirm` action returns the promise of its call: the Modal shows the
+ * button loading and disables the other actions until it settles.
+ */
+export const AsyncAction = {
+  render: (args) => {
+    const [{ isOpen }, updateArgs] = useArgs();
+    const close = () => updateArgs({ isOpen: false });
+    return (
+      <>
+        <Button
+          onClick={() => updateArgs({ isOpen: true })}
+          label={'Delete node'}
+          variant="danger"
+          icon={<Icon name="Delete" />}
+        />
+        <Modal
+          role="alertdialog"
+          isOpen={isOpen}
+          actions={{
+            cancel: { onClick: close },
+            confirm: {
+              label: 'Delete node',
+              variant: 'danger',
+              icon: 'Delete',
+              onClick: () =>
+                new Promise<void>((resolve) => setTimeout(resolve, 2000)).then(
+                  close,
+                ),
+            },
+          }}
+          {...args}
+        />
+      </>
+    );
+  },
+  args: {
+    title: 'Delete node?',
+    children: (
+      <span>
+        <strong>my-node-name</strong> will be permanently deleted, this action
+        is irreversible.
+      </span>
+    ),
+  },
+};
+
+/**
  * A destructive modal whose `confirm` stays disabled until the user
  * acknowledges the risk. The disabled `confirm` carries a `tooltip` explaining
  * why it can't be used yet — the main reason a `ModalAction` accepts a tooltip.
