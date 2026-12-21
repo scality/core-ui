@@ -175,6 +175,39 @@ describe('Modal actions', () => {
   const confirmButton = () => screen.getByRole('button', { name: /delete/i });
   const cancelButton = () => screen.getByRole('button', { name: /cancel/i });
 
+  it.each([
+    'confirm',
+    'cancel',
+  ] as const)('shows the spinner of the %s action marked as loading, and only on it', (loading) => {
+    render(
+      <Wrapper>
+        <Modal
+          isOpen
+          title="Delete group?"
+          actions={{
+            confirm: {
+              label: 'Delete',
+              isLoading: loading === 'confirm',
+              onClick: () => {},
+            },
+            cancel: { isLoading: loading === 'cancel', onClick: () => {} },
+          }}
+        >
+          body
+        </Modal>
+      </Wrapper>,
+    );
+
+    const [loadingButton, otherButton] =
+      loading === 'confirm'
+        ? [confirmButton(), cancelButton()]
+        : [cancelButton(), confirmButton()];
+    expect(loadingButton).toBeDisabled();
+    expect(loadingButton.querySelector('svg')).not.toBeNull();
+    expect(otherButton).toBeEnabled();
+    expect(otherButton.querySelector('svg')).toBeNull();
+  });
+
   it('leaves the buttons as they are while the promise runs', async () => {
     const call = deferred();
     render(<ConfirmModal onConfirm={() => call.promise} />);

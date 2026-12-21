@@ -39,6 +39,11 @@ export type ModalAction = {
   /** Icon name (the Modal renders the `<Icon />`), shown before the label. */
   icon?: IconName;
   disabled?: boolean;
+  /**
+   * Shows the button's spinner and disables it, while the action's call runs
+   * (`isLoading: mutation.isPending`). Keep the label as it is: no "Deleting…".
+   */
+  isLoading?: boolean;
   /** Tooltip, e.g. to explain why a disabled `confirm` can't be used yet. */
   tooltip?: Omit<TooltipProps, 'children'>;
 };
@@ -203,6 +208,7 @@ const ActionButton = ({
     variant={variant}
     icon={action.icon ? <Icon name={action.icon} /> : undefined}
     disabled={action.disabled}
+    isLoading={action.isLoading}
     tooltip={action.tooltip}
     onClick={action.onClick}
   />
