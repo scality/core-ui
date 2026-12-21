@@ -50,7 +50,9 @@ telemetry is configured), every submit reports a `ui.form_submit` event:
 | `form.settle_ms` | time from the submit to the promise settling |
 
 Nothing else is sent: no field id, value, label or error text, and not the
-title, which can name a resource. `submitted` means the promise resolved: until
+title, which can name a resource. `submitted` means the promise resolved, which
+includes a submit blocked by validation: react-hook-form's `handleSubmit`
+resolves without calling your function when a field is invalid. Until
 `onSubmit` returns the server call's promise, it only means the submit was
 handled.
 
