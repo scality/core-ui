@@ -55,6 +55,11 @@ renders over the page, so it is never clipped by a scrolling container such as a
 
 <Canvas of={Stories.NearTheEdge} sourceState="none" />
 
+It also opens above a Modal or a Drawer. There, Escape closes only the popover and leaves the
+Modal open; a second Escape closes the Modal.
+
+<Canvas of={Stories.InsideModal} sourceState="none" />
+
 ## Open state
 
 Leave `open` out and the popover holds its own state. Pass `open` and `onOpenChange` when the
@@ -69,7 +74,7 @@ page must keep it, for example to keep it open while the content behind it re-re
 
 ## States
 
-Stories: Default, WithForm, LongContent, TallContent, NearTheEdge.
+Stories: Default, WithForm, LongContent, TallContent, NearTheEdge, InsideModal.
 
 Not applicable:
 

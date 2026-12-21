@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '../../src/lib/components/buttonv2/Buttonv2.component';
 import { Icon } from '../../src/lib/components/icon/Icon.component';
 import { Input } from '../../src/lib/components/inputv2/inputv2';
+import { Modal } from '../../src/lib/components/modal/Modal.component';
 import { Popover } from '../../src/lib/components/popover/Popover.component';
 import { Text } from '../../src/lib/components/text/Text.component';
 import { Stack } from '../../src/lib/spacing';
@@ -118,6 +119,41 @@ export const TallContent: Story = {
       </Stack>
     </Popover>
   ),
+};
+
+/** Opened from a Modal: Escape should close the popover and leave the Modal open. */
+export const InsideModal: Story = {
+  render: () => {
+    const [modalOpen, setModalOpen] = useState(false);
+    return (
+      <>
+        <Button
+          variant="outline"
+          label="Open modal"
+          onClick={() => setModalOpen(true)}
+        />
+        <Modal
+          isOpen={modalOpen}
+          close={() => setModalOpen(false)}
+          title="Storage nodes"
+        >
+          <Stack gap="r8">
+            <Text>node-1: 3 disks</Text>
+            <Popover
+              trigger={{
+                icon: <Icon name="History" color="buttonSecondary" />,
+                tooltip: { overlay: 'View details', placement: 'top' },
+              }}
+              label="Last upgrade of node-1"
+            >
+              <Detail when="2026-11-30 09:00" what="Upgrade started" />
+              <Detail when="2026-11-30 09:40" what="Upgrade ended" />
+            </Popover>
+          </Stack>
+        </Modal>
+      </>
+    );
+  },
 };
 
 /** Opened near the bottom of the viewport, it flips above its trigger. */
