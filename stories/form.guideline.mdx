@@ -15,6 +15,47 @@ import * as FormStories from './form.stories';
 error text, and a shared actions bar. Fields are grouped with `FormSection` and
 `FormGroup`.
 
+## Submitting
+
+Return the promise of the server call from `onSubmit`. With react-hook-form,
+return it from the function given to `handleSubmit`, which then returns it in
+turn and rethrows its error:
+
+```tsx
+const { mutateAsync: createBucket } = useCreateBucket();
+
+<Form
+  layout={{ kind: 'page', title: 'Create bucket' }}
+  onSubmit={handleSubmit((values) =>
+    createBucket(values, { onSuccess: () => navigate('..') }),
+  )}
+>
+```
+
+Use `mutateAsync`, not `mutate`, which returns nothing. A promise that resolves
+counts as a success, so don't catch an error without rethrowing it. Handle the
+error with the mutation's `onError` option: the Form records the rejection as a
+failure and doesn't surface it again.
+
+### Usage telemetry
+
+When the host app registers a sink with `setUIEventSink` (shell-ui does when
+telemetry is configured), every submit reports a `ui.form_submit` event:
+
+| Attribute | Value |
+|---|---|
+| `url.template` | the route pattern of the form, such as `/buckets/create` |
+| `form.outcome` | `failed` when the promise returned by `onSubmit` rejects; `submitted` otherwise |
+| `form.duration_ms` | time from the form's display, or from the previous submit, to this submit |
+| `form.settle_ms` | time from the submit to the promise settling |
+
+Nothing else is sent: no field id, value, label or error text, and not the
+title, which can name a resource. `submitted` means the promise resolved, which
+includes a submit blocked by validation: react-hook-form's `handleSubmit`
+resolves without calling your function when a field is invalid. Until
+`onSubmit` returns the server call's promise, it only means the submit was
+handled.
+
 ## Responsive forms
 
 Set `responsive` on the `Form` to make it adapt to the width it is given. It is

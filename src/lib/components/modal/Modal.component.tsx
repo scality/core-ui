@@ -1,4 +1,11 @@
-import { ReactNode, useEffect, useId, useLayoutEffect, useRef } from 'react';
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 import { createPortal } from 'react-dom';
 import styled, { css } from 'styled-components';
 import { Wrap, spacing } from '../../spacing';
@@ -8,11 +15,27 @@ import { Button } from '../buttonv2/Buttonv2.component';
 import { Icon, IconName } from '../icon/Icon.component';
 import { Props as TooltipProps } from '../tooltip/Tooltip.component';
 import { Text } from '../text/Text.component';
+import { useCurrentRoutePattern } from '../routes/Routes.component';
+import { emitUIEvent, isPromiseLike } from '../../telemetry';
 
 /** A single footer action. The Modal renders the button and owns its variant. */
 export type ModalAction = {
+  /**
+   * Button text, also reported in anonymous usage telemetry. Must be a
+   * constant string written in code (a verb such as "Delete" or "Start
+   * restoration"), or a translation of one. Never interpolate a resource name,
+   * a count, a user's input or any other runtime value: put those in the
+   * modal body.
+   */
   label: string;
-  onClick: () => void;
+  /**
+   * When the action calls the server, return the promise of that call
+   * (`return mutateAsync(...)`, not `mutate(...)`): the Modal reports in
+   * usage telemetry whether the `confirm` action succeeded. It changes
+   * nothing on screen. A promise that resolves counts as a success, so don't
+   * catch an error without rethrowing it.
+   */
+  onClick: () => unknown;
   /** Icon name (the Modal renders the `<Icon />`), shown before the label. */
   icon?: IconName;
   disabled?: boolean;
@@ -185,6 +208,30 @@ const ActionButton = ({
   />
 );
 
+/** One opening of the modal, as reported in `ui.modal_action` events. */
+type Opening = {
+  openedAt: number;
+  confirmsRunning: number;
+  succeeded: boolean;
+};
+
+/** The page and label of the modal, as last rendered. */
+type Context = { urlTemplate: string | null; confirmLabel?: string };
+
+const reportModalAction = (
+  opening: Opening,
+  context: Context,
+  outcome: 'success' | 'failure' | 'closed',
+) =>
+  emitUIEvent('ui.modal_action', {
+    ...(context.urlTemplate ? { 'url.template': context.urlTemplate } : {}),
+    ...(context.confirmLabel !== undefined
+      ? { 'modal.confirm_label': context.confirmLabel }
+      : {}),
+    'modal.outcome': outcome,
+    'modal.duration_ms': Date.now() - opening.openedAt,
+  });
+
 /**
  * A dialog centered over the page that takes focus and blocks the content
  * behind it, for a decision the user has to settle before going on. Reserve it
@@ -206,6 +253,66 @@ const Modal = ({
   const modalContainer = useRef(document.createElement('div'));
   const labelId = useId();
   const descId = useId();
+  const opening = useRef<Opening | null>(null);
+  const routePattern = useCurrentRoutePattern();
+  // A modal opening with its own route renders once before that route
+  // registers its pattern: read the context when the user acts, not on open.
+  // A modal unmounted by a navigation keeps the context of its own page.
+  const context = useRef<Context>({ urlTemplate: routePattern });
+  useLayoutEffect(() => {
+    context.current = {
+      urlTemplate: routePattern,
+      confirmLabel: actions?.confirm.label,
+    };
+  });
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const current: Opening = {
+      openedAt: Date.now(),
+      confirmsRunning: 0,
+      succeeded: false,
+    };
+    opening.current = current;
+    return () => {
+      opening.current = null;
+      // A confirm still running reports its own outcome when it settles.
+      if (!current.succeeded && current.confirmsRunning === 0) {
+        reportModalAction(current, context.current, 'closed');
+      }
+    };
+  }, [isOpen]);
+
+  const onConfirm = actions?.confirm.onClick;
+  const confirmAndReport = useCallback(() => {
+    // Taken at the click: a success that navigates away belongs to the page
+    // the user confirmed on.
+    const confirmedOn = context.current;
+    const result = onConfirm?.();
+    const current = opening.current;
+    if (!current || !isPromiseLike(result)) {
+      return;
+    }
+    current.confirmsRunning++;
+    Promise.resolve(result).then(
+      () => {
+        current.confirmsRunning--;
+        // A double click can run the action twice: one success per opening.
+        if (!current.succeeded) {
+          current.succeeded = true;
+          reportModalAction(current, confirmedOn, 'success');
+        }
+      },
+      // The app handles the error (onError, inline message): this only
+      // records the outcome.
+      () => {
+        current.confirmsRunning--;
+        reportModalAction(current, confirmedOn, 'failure');
+      },
+    );
+  }, [onConfirm]);
 
   // Host the portal only while open, and append rather than prepend: every
   // ModalContainer shares one z-index, so `<body>` order alone decides which
@@ -298,7 +405,7 @@ const Modal = ({
                       />
                     )}
                     <ActionButton
-                      action={actions.confirm}
+                      action={{ ...actions.confirm, onClick: confirmAndReport }}
                       variant={actions.confirm.variant ?? 'primary'}
                     />
                   </ActionsLayout>

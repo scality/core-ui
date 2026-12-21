@@ -556,6 +556,11 @@
       "export": "getDateDaysDiff",
       "use": "The distance between two dates in months, days, hours or minutes.",
       "docs": null
+    },
+    {
+      "export": "setUIEventSink",
+      "use": "Registers, once in the host app, the function that forwards the anonymous usage events Modal and Form report to its telemetry.",
+      "docs": "components-feedback-modal--guideline"
     }
   ]
 }

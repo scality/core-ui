@@ -1,12 +1,16 @@
 import {
   Children,
   createContext,
+  FormEvent,
   FormHTMLAttributes,
   forwardRef,
   isValidElement,
   ReactElement,
   ReactNode,
+  useCallback,
   useContext,
+  useLayoutEffect,
+  useRef,
 } from 'react';
 import styled, { css } from 'styled-components';
 import { spacing, Stack, Wrap } from '../../spacing';
@@ -20,6 +24,8 @@ import {
 import { ScrollbarWrapper } from '../scrollbarwrapper/ScrollbarWrapper.component';
 import { HelperText, Text } from '../text/Text.component';
 import { PAGE_FORM_WIDTH } from './Form.constants';
+import { useCurrentRoutePattern } from '../routes/Routes.component';
+import { emitUIEvent, isPromiseLike } from '../../telemetry';
 
 const DESCRIPTION_PREFIX = 'describe-';
 const LABEL_PREFIX = 'label-';
@@ -27,8 +33,17 @@ const maxWidthTooltip = { maxWidth: '20rem' };
 
 type FormProps = Omit<
   FormHTMLAttributes<HTMLFormElement>,
-  'noValidate' | 'formNoValidate'
+  'noValidate' | 'formNoValidate' | 'onSubmit'
 > & {
+  /**
+   * When the submit calls the server, return the promise of that call
+   * (`return mutateAsync(...)`, not `mutate(...)`; with react-hook-form, from
+   * the function given to `handleSubmit`): the Form reports in usage telemetry
+   * whether the submit failed. It changes nothing on screen. A promise that
+   * resolves counts as submitted, so don't catch an error without rethrowing
+   * it.
+   */
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => unknown;
   children: ReactNode | ReactNode[];
   requireMode?: 'all' | 'partial';
   leftActions?: ReactNode;
@@ -697,14 +712,61 @@ const TabForm = forwardRef<HTMLFormElement, TabFormProps>(
  * fixed around them, either as a whole page or inside a tab.
  */
 const Form = forwardRef<HTMLFormElement, TabFormProps | PageFormProps>(
-  ({ layout, requireMode, responsive, ...formProps }, ref) => {
+  ({ layout, requireMode, responsive, onSubmit, ...formProps }, ref) => {
+    const shownAt = useRef(Date.now());
+    const routePattern = useCurrentRoutePattern();
+    const urlTemplate = useRef(routePattern);
+    useLayoutEffect(() => {
+      urlTemplate.current = routePattern;
+    });
+
+    const handleSubmit = useCallback(
+      (event: FormEvent<HTMLFormElement>) => {
+        const submittedAt = Date.now();
+        const startedAt = shownAt.current;
+        // Each attempt is timed from the previous one.
+        shownAt.current = submittedAt;
+        const pattern = urlTemplate.current;
+        const result = onSubmit?.(event);
+        const report = (success: boolean) => {
+          emitUIEvent('ui.form_submit', {
+            ...(pattern ? { 'url.template': pattern } : {}),
+            'form.outcome': success ? 'submitted' : 'failed',
+            'form.duration_ms': submittedAt - startedAt,
+            'form.settle_ms': Date.now() - submittedAt,
+          });
+        };
+        if (isPromiseLike(result)) {
+          Promise.resolve(result).then(
+            () => report(true),
+            // The app handles the error (onError, inline message): this only
+            // records the outcome.
+            () => report(false),
+          );
+        } else {
+          report(true);
+        }
+      },
+      [onSubmit],
+    );
+
     return (
       <RequireModeContext.Provider value={requireMode || 'partial'}>
         <FormResponsiveContext.Provider value={{ responsive: !!responsive }}>
           {layout.kind === 'page' ? (
-            <PageForm layout={layout} {...formProps} ref={ref}></PageForm>
+            <PageForm
+              layout={layout}
+              {...formProps}
+              onSubmit={onSubmit && handleSubmit}
+              ref={ref}
+            ></PageForm>
           ) : (
-            <TabForm layout={layout} {...formProps} ref={ref}></TabForm>
+            <TabForm
+              layout={layout}
+              {...formProps}
+              onSubmit={onSubmit && handleSubmit}
+              ref={ref}
+            ></TabForm>
           )}
         </FormResponsiveContext.Provider>
       </RequireModeContext.Provider>

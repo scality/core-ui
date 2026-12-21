@@ -1,7 +1,12 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { Link, MemoryRouter, Route, useNavigate } from 'react-router';
 import styled from 'styled-components';
+import { setUIEventSink } from '../../telemetry';
 import { getWrapper } from '../../testUtils';
+import { RoutePatternProvider, Routes } from '../routes/Routes.component';
 import { Modal } from './Modal.component';
 
 /**
@@ -90,5 +95,277 @@ describe('Modal hook class', () => {
     expect(
       Array.from(dialog.classList).filter((c) => c !== 'sc-modal').length,
     ).toBeGreaterThan(0);
+  });
+});
+
+describe('Modal actions', () => {
+  const { Wrapper } = getWrapper();
+  let events: [string, Record<string, unknown>][];
+  let unregister: () => void;
+
+  beforeEach(() => {
+    events = [];
+    unregister = setUIEventSink((name, attributes) => {
+      events.push([name, attributes]);
+    });
+  });
+  afterEach(() => {
+    // Unmount while this test's sink is registered: an open modal reports
+    // `closed` as it unmounts.
+    cleanup();
+    unregister();
+  });
+
+  const deferred = () => {
+    let resolve: () => void = () => {};
+    let reject: (error: Error) => void = () => {};
+    const promise = new Promise<void>((res, rej) => {
+      resolve = res;
+      reject = rej;
+    });
+    return { promise, resolve, reject };
+  };
+
+  const ConfirmModal = ({
+    onConfirm,
+    closeOnConfirm = false,
+    initiallyOpen = true,
+  }: {
+    onConfirm: () => unknown;
+    closeOnConfirm?: boolean;
+    initiallyOpen?: boolean;
+  }) => {
+    const [isOpen, setIsOpen] = useState(initiallyOpen);
+    return (
+      <Wrapper>
+        <button type="button" onClick={() => setIsOpen(true)}>
+          Open
+        </button>
+        <Modal
+          isOpen={isOpen}
+          title="Delete group?"
+          role="alertdialog"
+          actions={{
+            confirm: {
+              label: 'Delete',
+              variant: 'danger',
+              onClick: () => {
+                if (closeOnConfirm) {
+                  setIsOpen(false);
+                }
+                return onConfirm();
+              },
+            },
+            cancel: { onClick: () => setIsOpen(false) },
+          }}
+        >
+          body
+        </Modal>
+      </Wrapper>
+    );
+  };
+
+  const outcomes = () =>
+    events.map(([name, attributes]) => [
+      name,
+      attributes['modal.confirm_label'],
+      attributes['modal.outcome'],
+    ]);
+
+  const confirmButton = () => screen.getByRole('button', { name: /delete/i });
+  const cancelButton = () => screen.getByRole('button', { name: /cancel/i });
+
+  it('leaves the buttons as they are while the promise runs', async () => {
+    const call = deferred();
+    render(<ConfirmModal onConfirm={() => call.promise} />);
+
+    await userEvent.click(confirmButton());
+
+    expect(confirmButton()).toBeEnabled();
+    expect(cancelButton()).toBeEnabled();
+    await act(async () => call.resolve());
+  });
+
+  it('reports a success when the confirm promise resolves', async () => {
+    const call = deferred();
+    render(<ConfirmModal onConfirm={() => call.promise} />);
+
+    await userEvent.click(confirmButton());
+    await act(async () => call.resolve());
+    await userEvent.click(cancelButton());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    expect(outcomes()).toEqual([['ui.modal_action', 'Delete', 'success']]);
+  });
+
+  it('reports a failure, then closed when the user gives up', async () => {
+    const call = deferred();
+    const error = new Error('refused');
+    render(<ConfirmModal onConfirm={() => call.promise} />);
+
+    await userEvent.click(confirmButton());
+    await act(async () => call.reject(error));
+    await userEvent.click(cancelButton());
+
+    await waitFor(() =>
+      expect(outcomes()).toEqual([
+        ['ui.modal_action', 'Delete', 'failure'],
+        ['ui.modal_action', 'Delete', 'closed'],
+      ]),
+    );
+  });
+
+  it('reports the settled promise when the app closes the modal before it settles', async () => {
+    const call = deferred();
+    render(<ConfirmModal onConfirm={() => call.promise} closeOnConfirm />);
+
+    await userEvent.click(confirmButton());
+    await act(async () => call.resolve());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    expect(outcomes()).toEqual([['ui.modal_action', 'Delete', 'success']]);
+  });
+
+  it('reports one success for a double click', async () => {
+    const calls = [deferred(), deferred()];
+    let call = 0;
+    render(<ConfirmModal onConfirm={() => calls[call++].promise} />);
+
+    await userEvent.dblClick(confirmButton());
+    await act(async () => {
+      calls[0].resolve();
+      calls[1].resolve();
+    });
+
+    expect(outcomes()).toEqual([['ui.modal_action', 'Delete', 'success']]);
+  });
+
+  it('waits for every running confirm before reporting closed', async () => {
+    const calls = [deferred(), deferred()];
+    let call = 0;
+    render(<ConfirmModal onConfirm={() => calls[call++].promise} />);
+
+    await userEvent.dblClick(confirmButton());
+    await act(async () => calls[0].reject(new Error('refused')));
+    await userEvent.click(cancelButton());
+    await act(async () => calls[1].resolve());
+
+    expect(outcomes()).toEqual([
+      ['ui.modal_action', 'Delete', 'failure'],
+      ['ui.modal_action', 'Delete', 'success'],
+    ]);
+  });
+
+  it('reports only closed when the confirm handler returns no promise', async () => {
+    render(<ConfirmModal onConfirm={() => undefined} closeOnConfirm />);
+
+    await userEvent.click(confirmButton());
+
+    await waitFor(() =>
+      expect(outcomes()).toEqual([['ui.modal_action', 'Delete', 'closed']]),
+    );
+  });
+
+  it('reports the route the modal was opened on, even after navigating away', async () => {
+    const call = deferred();
+    const Page = () => {
+      const navigate = useNavigate();
+      return (
+        <ConfirmModal
+          initiallyOpen={false}
+          onConfirm={() => call.promise.then(() => navigate('/groups'))}
+        />
+      );
+    };
+    render(
+      <MemoryRouter initialEntries={['/groups/admins']}>
+        <RoutePatternProvider>
+          <Routes>
+            <Route path="/groups/:name" element={<Page />} />
+            <Route path="/groups" element={<p>groups</p>} />
+          </Routes>
+        </RoutePatternProvider>
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByText('Open'));
+    await userEvent.click(confirmButton());
+    await act(async () => call.resolve());
+
+    await waitFor(() => expect(events).toHaveLength(1));
+    expect(events[0][1]['url.template']).toBe('/groups/:name');
+  });
+
+  const RoutedModal = () => {
+    const navigate = useNavigate();
+    return (
+      <Modal
+        isOpen
+        title="Delete group?"
+        actions={{
+          confirm: { label: 'Delete', onClick: () => navigate('/groups') },
+          cancel: { onClick: () => navigate('/groups') },
+        }}
+      >
+        body
+      </Modal>
+    );
+  };
+
+  const GroupsApp = ({ initialEntry }: { initialEntry: string }) => (
+    <Wrapper>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <RoutePatternProvider>
+          <Routes>
+            <Route
+              path="/groups"
+              element={<Link to="/groups/admins/delete">Delete admins</Link>}
+            />
+            <Route path="/groups/:name/delete" element={<RoutedModal />} />
+          </Routes>
+        </RoutePatternProvider>
+      </MemoryRouter>
+    </Wrapper>
+  );
+
+  it('reports the route of a modal that opens with its own route', async () => {
+    render(<GroupsApp initialEntry="/groups" />);
+
+    await userEvent.click(screen.getByText('Delete admins'));
+    await userEvent.click(cancelButton());
+
+    await waitFor(() => expect(events).toHaveLength(1));
+    expect(events[0][1]['url.template']).toBe('/groups/:name/delete');
+  });
+
+  it('reports the route of a modal open on a direct load of its route', async () => {
+    render(<GroupsApp initialEntry="/groups/admins/delete" />);
+
+    await userEvent.click(cancelButton());
+
+    await waitFor(() => expect(events).toHaveLength(1));
+    expect(events[0][1]['url.template']).toBe('/groups/:name/delete');
+  });
+
+  it('reports closed without a label for a modal using footer', async () => {
+    const { rerender } = render(
+      <Wrapper>
+        <Modal isOpen title="Legacy" footer={null}>
+          body
+        </Modal>
+      </Wrapper>,
+    );
+    rerender(
+      <Wrapper>
+        <Modal isOpen={false} title="Legacy" footer={null}>
+          body
+        </Modal>
+      </Wrapper>,
+    );
+
+    await waitFor(() =>
+      expect(outcomes()).toEqual([['ui.modal_action', undefined, 'closed']]),
+    );
+    expect(events[0][1]['modal.duration_ms']).toEqual(expect.any(Number));
   });
 });

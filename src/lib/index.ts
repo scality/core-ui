@@ -84,6 +84,8 @@ export {
   RoutePatternProvider,
   useCurrentRoutePattern,
 } from './components/routes/Routes.component';
+export { setUIEventSink } from './telemetry';
+export type { UIEventAttributes, UIEventSink } from './telemetry';
 export { StatusWrapper } from './components/statuswrapper/Statuswrapper.component';
 export { Stack, Wrap, spacing } from './spacing';
 export { Form, FormSection, FormGroup } from './components/form/Form.component';
