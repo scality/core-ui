@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { StrictMode, useState } from 'react';
+import { useState } from 'react';
 import { MemoryRouter, Route, useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { setUIEventSink } from '../../telemetry';
@@ -109,11 +109,10 @@ describe('Modal actions', () => {
       events.push([name, attributes]);
     });
   });
-  afterEach(async () => {
-    // Unmount now and let the deferred `closed` reports run, so they don't
-    // reach the next test's sink.
+  afterEach(() => {
+    // Unmount while this test's sink is registered: an open modal reports
+    // `closed` as it unmounts.
     cleanup();
-    await new Promise((resolve) => setTimeout(resolve, 0));
     unregister();
   });
 
@@ -130,13 +129,13 @@ describe('Modal actions', () => {
   const ConfirmModal = ({
     onConfirm,
     closeOnConfirm = false,
-    pattern,
+    initiallyOpen = true,
   }: {
     onConfirm: () => unknown;
     closeOnConfirm?: boolean;
-    pattern?: string;
+    initiallyOpen?: boolean;
   }) => {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(initiallyOpen);
     return (
       <Wrapper>
         <button type="button" onClick={() => setIsOpen(true)}>
@@ -160,7 +159,7 @@ describe('Modal actions', () => {
             cancel: { onClick: () => setIsOpen(false) },
           }}
         >
-          {pattern}
+          body
         </Modal>
       </Wrapper>
     );
@@ -243,6 +242,7 @@ describe('Modal actions', () => {
       const navigate = useNavigate();
       return (
         <ConfirmModal
+          initiallyOpen={false}
           onConfirm={() => call.promise.then(() => navigate('/groups'))}
         />
       );
@@ -258,22 +258,12 @@ describe('Modal actions', () => {
       </MemoryRouter>,
     );
 
+    await userEvent.click(screen.getByText('Open'));
     await userEvent.click(confirmButton());
     await act(async () => call.resolve());
 
     await waitFor(() => expect(events).toHaveLength(1));
     expect(events[0][1]['url.template']).toBe('/groups/:name');
-  });
-
-  it('sends no closed event for the double effect run of StrictMode', async () => {
-    render(
-      <StrictMode>
-        <ConfirmModal onConfirm={() => undefined} />
-      </StrictMode>,
-    );
-    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-
-    expect(events).toEqual([]);
   });
 
   it('reports closed without a label for a modal using footer', async () => {

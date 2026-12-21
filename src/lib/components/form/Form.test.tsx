@@ -322,7 +322,7 @@ describe('Form submit telemetry', () => {
     expect(await submitted()).toEqual([['ui.form_submit', 'failed']]);
   });
 
-  it('times each attempt from the end of the previous one', async () => {
+  it('times each attempt from the form being shown, then from the previous attempt', async () => {
     const now = jest.spyOn(Date, 'now');
     now.mockReturnValue(1_000);
     render(<NameForm submit={() => undefined} />);
@@ -337,7 +337,7 @@ describe('Form submit telemetry', () => {
     await waitFor(() => expect(events).toHaveLength(2));
 
     expect(events.map(([, a]) => a['form.duration_ms'])).toEqual([
-      4_000, 1_000,
+      4_000, 3_000,
     ]);
     now.mockRestore();
   });

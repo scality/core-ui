@@ -712,52 +712,39 @@ const TabForm = forwardRef<HTMLFormElement, TabFormProps>(
  * fixed around them, either as a whole page or inside a tab.
  */
 const Form = forwardRef<HTMLFormElement, TabFormProps | PageFormProps>(
-  (
-    { layout, requireMode, responsive, onSubmit, onChange, ...formProps },
-    ref,
-  ) => {
+  ({ layout, requireMode, responsive, onSubmit, ...formProps }, ref) => {
     const shownAt = useRef(Date.now());
-    const firstChangeAt = useRef<number | null>(null);
     const routePattern = useCurrentRoutePattern();
     const urlTemplate = useRef(routePattern);
     useLayoutEffect(() => {
       urlTemplate.current = routePattern;
     });
 
-    const handleChange = useCallback(
-      (event: FormEvent<HTMLFormElement>) => {
-        firstChangeAt.current ??= Date.now();
-        onChange?.(event);
-      },
-      [onChange],
-    );
-
     const handleSubmit = useCallback(
       (event: FormEvent<HTMLFormElement>) => {
         const submittedAt = Date.now();
-        const startedAt = firstChangeAt.current ?? shownAt.current;
-        // Each attempt is timed from the end of the previous one.
-        firstChangeAt.current = null;
+        const startedAt = shownAt.current;
+        // Each attempt is timed from the previous one.
         shownAt.current = submittedAt;
         const pattern = urlTemplate.current;
         const result = onSubmit?.(event);
-        const report = (failed: boolean) => {
+        const report = (success: boolean) => {
           emitUIEvent('ui.form_submit', {
             ...(pattern ? { 'url.template': pattern } : {}),
-            'form.outcome': failed ? 'failed' : 'submitted',
+            'form.outcome': success ? 'submitted' : 'failed',
             'form.duration_ms': submittedAt - startedAt,
             'form.settle_ms': Date.now() - submittedAt,
           });
         };
         if (isPromiseLike(result)) {
           Promise.resolve(result).then(
-            () => report(false),
+            () => report(true),
             // The app handles the error (onError, inline message): this only
             // records the outcome.
-            () => report(true),
+            () => report(false),
           );
         } else {
-          report(false);
+          report(true);
         }
       },
       [onSubmit],
@@ -771,7 +758,6 @@ const Form = forwardRef<HTMLFormElement, TabFormProps | PageFormProps>(
               layout={layout}
               {...formProps}
               onSubmit={onSubmit && handleSubmit}
-              onChange={handleChange}
               ref={ref}
             ></PageForm>
           ) : (
@@ -779,7 +765,6 @@ const Form = forwardRef<HTMLFormElement, TabFormProps | PageFormProps>(
               layout={layout}
               {...formProps}
               onSubmit={onSubmit && handleSubmit}
-              onChange={handleChange}
               ref={ref}
             ></TabForm>
           )}

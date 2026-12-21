@@ -46,7 +46,7 @@ telemetry is configured), every submit reports a `ui.form_submit` event:
 |---|---|
 | `url.template` | the route pattern of the form, such as `/buckets/create` |
 | `form.outcome` | `failed` when the promise returned by `onSubmit` rejects; `submitted` otherwise |
-| `form.duration_ms` | time from the first change in a field (or the form's display) to the submit |
+| `form.duration_ms` | time from the form's display, or from the previous submit, to this submit |
 | `form.settle_ms` | time from the submit to the promise settling |
 
 Nothing else is sent: no field id, value, label or error text, and not the

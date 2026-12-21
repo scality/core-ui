@@ -209,14 +209,26 @@ const ActionButton = ({
 );
 
 /** One opening of the modal, as reported in `ui.modal_action` events. */
-type Session = {
+type Opening = {
   openedAt: number;
   urlTemplate: string | null;
   confirmLabel?: string;
+  confirmRunning: boolean;
   succeeded: boolean;
-  confirmInFlight: boolean;
-  closedWhileInFlight: boolean;
 };
+
+const reportModalAction = (
+  opening: Opening,
+  outcome: 'success' | 'failure' | 'closed',
+) =>
+  emitUIEvent('ui.modal_action', {
+    ...(opening.urlTemplate ? { 'url.template': opening.urlTemplate } : {}),
+    ...(opening.confirmLabel !== undefined
+      ? { 'modal.confirm_label': opening.confirmLabel }
+      : {}),
+    'modal.outcome': outcome,
+    'modal.duration_ms': Date.now() - opening.openedAt,
+  });
 
 /**
  * A dialog centered over the page that takes focus and blocks the content
@@ -239,112 +251,56 @@ const Modal = ({
   const modalContainer = useRef(document.createElement('div'));
   const labelId = useId();
   const descId = useId();
-  const session = useRef<Session | null>(null);
-  const deferredClose = useRef<{
-    timer: ReturnType<typeof setTimeout>;
-    opening: Session;
-  } | null>(null);
+  const opening = useRef<Opening | null>(null);
   const routePattern = useCurrentRoutePattern();
-  const current = useRef({
-    urlTemplate: routePattern,
-    confirmLabel: actions?.confirm.label,
-  });
+  const confirmLabel = actions?.confirm.label;
 
-  useLayoutEffect(() => {
-    current.current = {
-      urlTemplate: routePattern,
-      confirmLabel: actions?.confirm.label,
-    };
-    // A modal open from the first render opens before the route provider
-    // knows the pattern: take the first one it reports.
-    if (session.current && !session.current.urlTemplate) {
-      session.current.urlTemplate = routePattern;
-    }
-  });
-
-  const report = useCallback(
-    (opening: Session, outcome: 'success' | 'failure' | 'closed') => {
-      const { urlTemplate, confirmLabel } = opening;
-      emitUIEvent('ui.modal_action', {
-        ...(urlTemplate ? { 'url.template': urlTemplate } : {}),
-        ...(confirmLabel !== undefined
-          ? { 'modal.confirm_label': confirmLabel }
-          : {}),
-        'modal.outcome': outcome,
-        'modal.duration_ms': Math.round(Date.now() - opening.openedAt),
-      });
-    },
-    [],
-  );
-
+  // The route and label are read when the modal opens, not on later renders:
+  // a success that navigates away belongs to the page the user confirmed on.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per opening
   useEffect(() => {
     if (!isOpen) {
       return;
     }
-    // StrictMode runs this effect twice for one opening: carry on with the
-    // opening whose `closed` the first cleanup was about to report.
-    const resumed = deferredClose.current;
-    if (resumed) {
-      clearTimeout(resumed.timer);
-      deferredClose.current = null;
-    }
-    const opening: Session = resumed?.opening ?? {
+    const current: Opening = {
       openedAt: Date.now(),
-      urlTemplate: current.current.urlTemplate,
-      confirmLabel: current.current.confirmLabel,
+      urlTemplate: routePattern,
+      confirmLabel,
+      confirmRunning: false,
       succeeded: false,
-      confirmInFlight: false,
-      closedWhileInFlight: false,
     };
-    session.current = opening;
+    opening.current = current;
     return () => {
-      session.current = null;
-      // The app often closes the modal from the call's own onSuccess, before
-      // the promise settles: let the settled promise report instead.
-      if (opening.confirmInFlight) {
-        opening.closedWhileInFlight = true;
-        return;
+      opening.current = null;
+      // A confirm still running reports its own outcome when it settles.
+      if (!current.succeeded && !current.confirmRunning) {
+        reportModalAction(current, 'closed');
       }
-      if (opening.succeeded) {
-        return;
-      }
-      const timer = setTimeout(() => {
-        deferredClose.current = null;
-        report(opening, 'closed');
-      }, 0);
-      deferredClose.current = { timer, opening };
     };
-  }, [isOpen, report]);
+  }, [isOpen]);
 
   const onConfirm = actions?.confirm.onClick;
   const confirmAndReport = useCallback(() => {
-    const opening = session.current;
-    if (opening) {
-      opening.confirmLabel = current.current.confirmLabel;
-    }
     const result = onConfirm?.();
-    if (!opening || !isPromiseLike(result)) {
+    const current = opening.current;
+    if (!current || !isPromiseLike(result)) {
       return;
     }
-    opening.confirmInFlight = true;
-    const settle = (outcome: 'success' | 'failure') => {
-      opening.confirmInFlight = false;
-      if (outcome === 'success') {
-        opening.succeeded = true;
-      }
-      report(opening, outcome);
-      if (opening.closedWhileInFlight && outcome === 'failure') {
-        report(opening, 'closed');
-      }
-    };
+    current.confirmRunning = true;
     Promise.resolve(result).then(
-      () => settle('success'),
-      // The app handles the error (onError, inline message): settling here
-      // only records the outcome and keeps it from being an unhandled
-      // rejection.
-      () => settle('failure'),
+      () => {
+        current.confirmRunning = false;
+        current.succeeded = true;
+        reportModalAction(current, 'success');
+      },
+      // The app handles the error (onError, inline message): this only
+      // records the outcome.
+      () => {
+        current.confirmRunning = false;
+        reportModalAction(current, 'failure');
+      },
     );
-  }, [onConfirm, report]);
+  }, [onConfirm]);
 
   // Host the portal only while open, and append rather than prepend: every
   // ModalContainer shares one z-index, so `<body>` order alone decides which
