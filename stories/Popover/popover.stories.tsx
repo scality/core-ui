@@ -65,21 +65,25 @@ export const WithForm: Story = {
         open={open}
         onOpenChange={setOpen}
       >
-        <Stack direction="vertical" gap="r12">
-          <Input id="new-label" aria-label="Label" placeholder="site:paris" />
-          <Stack gap="r8">
-            <Button
-              variant="primary"
-              label="Add"
-              onClick={() => setOpen(false)}
-            />
-            <Button
-              variant="outline"
-              label="Cancel"
-              onClick={() => setOpen(false)}
-            />
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setOpen(false);
+          }}
+        >
+          <Stack direction="vertical" gap="r12">
+            <Input id="new-label" aria-label="Label" placeholder="site:paris" />
+            <Stack gap="r8">
+              <Button type="submit" variant="primary" label="Add" />
+              <Button
+                type="button"
+                variant="outline"
+                label="Cancel"
+                onClick={() => setOpen(false)}
+              />
+            </Stack>
           </Stack>
-        </Stack>
+        </form>
       </Popover>
     );
   },
@@ -99,6 +103,23 @@ export const LongContent: Story = {
 };
 
 /** Opened near the bottom of the viewport, it flips above its trigger. */
+const history = Array.from({ length: 30 }, (_, i) => ({
+  when: `2026-11-${String(30 - i).padStart(2, '0')} 09:00`,
+  what: i % 2 ? 'Upgrade ended' : 'Upgrade started',
+}));
+
+export const TallContent: Story = {
+  render: () => (
+    <Popover trigger={{ label: 'History', variant: 'outline' }} label="History">
+      <Stack direction="vertical" gap="r8">
+        {history.map(({ when, what }) => (
+          <Detail key={`${when} ${what}`} when={when} what={what} />
+        ))}
+      </Stack>
+    </Popover>
+  ),
+};
+
 export const NearTheEdge: Story = {
   render: () => (
     <div

@@ -6,6 +6,7 @@ import {
   offset,
   type Placement,
   shift,
+  size,
   useClick,
   useDismiss,
   useFloating,
@@ -36,6 +37,7 @@ const Panel = styled.div`
   border-radius: 4px;
   color: ${getThemePropSelector('textPrimary')};
   z-index: ${zIndex.popover};
+  overflow-y: auto;
   &:focus-visible {
     outline: none;
   }
@@ -111,7 +113,19 @@ export const PopoverBase = ({
     open: isOpen,
     onOpenChange: setOpen,
     placement,
-    middleware: [offset(4), flip(), shift({ padding: 8 })],
+    middleware: [
+      offset(4),
+      flip(),
+      shift({ padding: 8 }),
+      // Caps the panel to the room left on its side, so tall content scrolls
+      // inside it instead of running past the viewport.
+      size({
+        padding: 8,
+        apply({ availableHeight, elements }) {
+          elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+        },
+      }),
+    ],
     whileElementsMounted: autoUpdate,
   });
   const { getReferenceProps, getFloatingProps } = useInteractions([

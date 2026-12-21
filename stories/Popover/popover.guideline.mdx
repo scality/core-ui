@@ -38,7 +38,13 @@ Keep it short: a few lines, under 24rem wide. It wraps at that width.
 
 <Canvas of={Stories.LongContent} sourceState="none" />
 
+Taller than the room on its side, it stops at the edge of the window and scrolls inside.
+
+<Canvas of={Stories.TallContent} sourceState="none" />
+
 A form moves the focus into the popover; Escape closes it and gives the focus back to the trigger.
+Put its fields in a `<form>` so Enter submits, with `type="submit"` on the confirming button and
+`type="button"` on Cancel: `Button` sets no `type`, so Cancel would submit too.
 
 <Canvas of={Stories.WithForm} sourceState="none" />
 
@@ -63,7 +69,7 @@ page must keep it, for example to keep it open while the content behind it re-re
 
 ## States
 
-Stories: Default, WithForm, LongContent, NearTheEdge.
+Stories: Default, WithForm, LongContent, TallContent, NearTheEdge.
 
 Not applicable:
 
