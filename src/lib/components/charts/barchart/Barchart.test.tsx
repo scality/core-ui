@@ -134,7 +134,7 @@ describe('Barchart', () => {
       );
       expect(screen.getByText('Loading Chart Data...')).toBeInTheDocument();
     });
-    it('should render the Barchart component with undefined bars', async () => {
+    it('should not report an error when bars is undefined', async () => {
       const { Wrapper } = getWrapper();
       render(
         <Wrapper>
@@ -148,8 +148,11 @@ describe('Barchart', () => {
         </Wrapper>,
       );
       expect(
-        screen.getByText('Chart data is not available'),
-      ).toBeInTheDocument();
+        screen.queryByText('Chart data is not available'),
+      ).not.toBeInTheDocument();
+      // recharts forwards no data-testid to the DOM, so the mock's
+      // `responsive-container` is unreachable; the chart svg has the role.
+      expect(screen.getByRole('application')).toBeInTheDocument();
     });
   });
 
