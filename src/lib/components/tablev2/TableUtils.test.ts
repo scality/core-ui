@@ -5,6 +5,7 @@ import {
   resolveLegacyTableView,
   resolveShownRowCount,
   resolveTableView,
+  translatedMessages,
 } from './TableUtils';
 it('should return 0 for the equal status', () => {
   const result = compareHealth('healthy', 'healthy');
@@ -174,5 +175,90 @@ describe('resolveShownRowCount', () => {
     expect(resolveShownRowCount({ view, rowCount: 500, visibleRows: 50 })).toBe(
       1,
     );
+  });
+});
+
+describe('translatedMessages', () => {
+  describe('the French "no result" message', () => {
+    it('agrees with a feminine entity', () => {
+      expect(
+        translatedMessages(
+          'noResult',
+          {
+            en: { singular: 'archive', plural: 'archives' },
+            fr: {
+              singular: 'archive',
+              plural: 'archives',
+              gender: 'feminine',
+            },
+          },
+          'fr',
+        ),
+      ).toBe('Aucune archive trouvée');
+    });
+
+    it('agrees with a masculine entity', () => {
+      expect(
+        translatedMessages(
+          'noResult',
+          {
+            en: { singular: 'object', plural: 'objects' },
+            fr: {
+              singular: 'objet',
+              plural: 'objets',
+              gender: 'masculine',
+            },
+          },
+          'fr',
+        ),
+      ).toBe('Aucun objet trouvé');
+    });
+
+    it('reads as masculine when the entity declares no gender', () => {
+      expect(
+        translatedMessages(
+          'noResult',
+          {
+            en: { singular: 'object', plural: 'objects' },
+            fr: { singular: 'objet', plural: 'objets' },
+          },
+          'fr',
+        ),
+      ).toBe('Aucun objet trouvé');
+    });
+
+    it('stays masculine on the fallback noun, whatever gender was declared', () => {
+      expect(
+        translatedMessages(
+          'noResult',
+          {
+            en: { singular: 'archive', plural: 'archives' },
+            // A caller outside TypeScript can leave the French name out while
+            // still declaring a gender; the message then names "résultat".
+            fr: { gender: 'feminine' } as never,
+          },
+          'fr',
+        ),
+      ).toBe('Aucun résultat trouvé');
+    });
+
+    it('names no entity when none is given', () => {
+      expect(translatedMessages('noResult', undefined, 'fr')).toBe(
+        'Aucun résultat trouvé',
+      );
+    });
+  });
+
+  it('leaves the English message naming the plural', () => {
+    expect(
+      translatedMessages(
+        'noResult',
+        {
+          en: { singular: 'archive', plural: 'archives' },
+          fr: { singular: 'archive', plural: 'archives', gender: 'feminine' },
+        },
+        'en',
+      ),
+    ).toBe('No archives found');
   });
 });
