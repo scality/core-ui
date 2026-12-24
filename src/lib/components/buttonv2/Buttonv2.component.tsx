@@ -276,13 +276,13 @@ export const ButtonIcon = styled.span<{
   $collapseAt?: number;
   $alwaysCollapsed?: boolean;
 }>`
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
   ${(props) =>
     props.$label &&
     css`
       padding-right: ${spacing.r8};
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
     `}
   ${({ $alwaysCollapsed }) =>
     $alwaysCollapsed &&
