@@ -1,12 +1,17 @@
-// @ts-nocheck
-import { CSSProperties, useCallback, useRef } from 'react';
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from 'react';
 import styled, { css } from 'styled-components';
 import { zIndex } from '../../style/theme';
 import { spacing } from '../../spacing';
 import { fontSize, fontWeight } from '../../style/theme';
 import { getPopoverPortalRoot, getThemePropSelector } from '../../utils';
 import { Icon } from '../icon/Icon.component';
-import { useSelect } from 'downshift';
 import { FocusVisibleStyle } from '../buttonv2/Buttonv2.component';
 import {
   flip,
@@ -16,17 +21,26 @@ import {
   size as sizeMiddleware,
 } from '@floating-ui/dom';
 import {
+  autoUpdate,
+  FloatingFocusManager,
+  FloatingPortal,
+  useClick,
+  useDismiss,
   useFloating,
   useInteractions,
-  autoUpdate,
-  FloatingPortal,
+  useListNavigation,
+  useRole,
+  useTypeahead,
 } from '@floating-ui/react';
 
 export type Item = {
-  label: string;
+  /** May hold an icon next to the text; the rendered text names the item and drives typeahead. */
+  label: ReactNode;
+  /** Identifies the item among its siblings; must be unique when given. */
   name?: string;
+  /** The current view in a navigation menu, exposed as `aria-current="page"`. */
   selected?: boolean;
-  onClick: (arg0: any) => void;
+  onClick: (event: MouseEvent<HTMLElement>) => void;
 };
 type Items = Array<Item>;
 type Props = {
@@ -41,7 +55,7 @@ type Props = {
   /**
    * Accessible name for the trigger. Set this when the trigger is icon-only
    * (no visible `text`) so it still has a name; falls back to `title` in that
-   * case. Overrides the label reference the underlying select would set.
+   * case.
    */
   'aria-label'?: string;
   /**
@@ -63,7 +77,9 @@ const DropdownStyled = styled.div.withConfig({
   }
 `;
 
-const DropdownMenuStyled = styled.ul`
+const DropdownMenuStyled = styled.ul<{
+  $maxHeight: CSSProperties['maxHeight'];
+}>`
   position: absolute;
   margin: 0;
   padding: 0;
@@ -71,18 +87,20 @@ const DropdownMenuStyled = styled.ul`
   z-index: ${zIndex.dropdown};
   max-height: ${(props) => props.$maxHeight};
   overflow: auto;
-  display: ${(props) => (props.$isOpen ? 'block' : 'none')};
+  list-style: none;
+  &:focus {
+    outline: none;
+  }
 `;
 
-const DropdownMenuItemStyled = styled.li`
+const DropdownMenuItemStyled = styled.li<{ $isActive: boolean }>`
   display: flex;
   align-items: center;
-  padding: ${spacing.r16};
   white-space: nowrap;
   cursor: pointer;
   font-size: ${fontSize.base};
   ${(props) => {
-    return props.$isSelected
+    return props.$isActive
       ? `background-color: ${props.theme.highlight};`
       : `background-color: ${props.theme.backgroundLevel1};`;
   }}
@@ -102,11 +120,28 @@ const DropdownMenuItemStyled = styled.li`
     border-bottom: 0.3px solid ${getThemePropSelector('border')};
   }
 `;
+
+const MenuItemButton = styled.button`
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: ${spacing.r16};
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: inherit;
+  &:focus {
+    outline: none;
+  }
+`;
 const Caret = styled.span`
   margin-left: ${spacing.r16};
 `;
 
-const ButtonStyled = styled.button`
+const ButtonStyled = styled.button<{ $size: string; $variant: string }>`
   -webkit-appearance: none;
   -moz-appearance: none;
   position: relative;
@@ -118,6 +153,8 @@ const ButtonStyled = styled.button`
   box-sizing: border-box;
   text-decoration: none;
   border: none;
+  font-family: inherit;
+  text-align: start;
   font-weight: ${fontWeight.base};
 
   &:hover,
@@ -228,7 +265,7 @@ const ButtonStyled = styled.button`
   }}
 `;
 
-const ButtonIcon = styled.span`
+const ButtonIcon = styled.span<{ $text?: string; $size?: string }>`
   ${(props) =>
     props.$text &&
     css`
@@ -245,14 +282,21 @@ const ButtonText = styled.span`
   align-items: center;
 `;
 
-const Trigger = styled(ButtonStyled).attrs({ as: 'div' })``;
-const TriggerStyled = styled(Trigger)`
+const TriggerStyled = styled(ButtonStyled)`
   // :focus-visible is the keyboard-only version of :focus
   &:focus-visible {
     ${FocusVisibleStyle}
     color: ${(props) => props.theme.textPrimary};
   }
 `;
+
+// A held Enter clicks whatever has focus on each repeat: the item runs and gives focus back to the
+// trigger, which then reopens the menu, so the action would run again on every other repeat.
+const ignoreHeldEnter = (event: KeyboardEvent<HTMLElement>) => {
+  if (event.key === 'Enter' && event.repeat) {
+    event.preventDefault();
+  }
+};
 
 /**
  * A trigger that opens a short list of `items`, each carrying its own `onClick`
@@ -275,21 +319,14 @@ function Dropdown({
   // Fall back to the tooltip text for an icon-only trigger so it still has an
   // accessible name when the visible label is hidden.
   const triggerAriaLabel = ariaLabel ?? (icon && !text ? title : undefined);
-  const {
-    isOpen,
-    getToggleButtonProps,
-    getMenuProps,
-    getItemProps,
-    highlightedIndex,
-    inputValue,
-  } = useSelect({
-    items,
-    itemToString: (item) => item?.label || '',
-    // Items are actions, not a value: reopening the menu must not highlight the last one run.
-    selectedItem: null,
-  });
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const listRef = useRef<Array<HTMLElement | null>>([]);
+  const labelsRef = useRef<Array<string | null>>([]);
 
-  const { refs, floatingStyles, elements } = useFloating({
+  const { refs, floatingStyles, elements, context } = useFloating({
+    open: isOpen,
+    onOpenChange: setIsOpen,
     middleware: [
       offset(10),
       flip(),
@@ -305,50 +342,36 @@ function Dropdown({
     whileElementsMounted: autoUpdate,
   });
 
-  const { getReferenceProps, getFloatingProps } = useInteractions();
-
-  // The portal mounts the menu after downshift's mount-time ref check, which would log a false error.
-  const menuProps = getMenuProps({}, { suppressRefError: true });
-  // One stable ref: downshift's merged ref is new on every render, and on React 18 each reattach
-  // sets floating-ui state, which loops when a click lands before the hover update is flushed.
-  const latestDownshiftMenuRef = useRef(menuProps.ref);
-  latestDownshiftMenuRef.current = menuProps.ref;
-  const setFloating = refs.setFloating;
-  const menuRef = useCallback(
-    (node: HTMLUListElement | null) => {
-      latestDownshiftMenuRef.current(node);
-      setFloating(node);
-    },
-    [setFloating],
+  const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions(
+    [
+      useClick(context),
+      useDismiss(context),
+      useRole(context, { role: 'menu' }),
+      useListNavigation(context, {
+        listRef,
+        activeIndex,
+        onNavigate: setActiveIndex,
+        loop: true,
+      }),
+      useTypeahead(context, {
+        listRef: labelsRef,
+        activeIndex,
+        onMatch: setActiveIndex,
+      }),
+    ],
   );
 
   return (
-    <DropdownStyled {...rest} ref={refs.setReference}>
+    <DropdownStyled {...rest}>
       <TriggerStyled
+        type="button"
         $variant={variant}
         $size={size}
         className="trigger"
         title={title}
-        {...getToggleButtonProps({
-          // downshift selects the highlighted item on these keys but never calls its onClick.
-          // During a typeahead search, downshift reads Space as a character, not a choice.
-          onKeyDown: (event) => {
-            const choosesItem =
-              event.key === 'Enter' || (event.key === ' ' && !inputValue);
-            if (
-              isOpen &&
-              highlightedIndex >= 0 &&
-              choosesItem &&
-              !event.repeat
-            ) {
-              items[highlightedIndex]?.onClick(event);
-            }
-          },
-        })}
-        {...getReferenceProps()}
-        {...(triggerAriaLabel
-          ? { 'aria-label': triggerAriaLabel, 'aria-labelledby': undefined }
-          : {})}
+        ref={refs.setReference}
+        aria-label={triggerAriaLabel}
+        {...getReferenceProps({ onKeyDown: ignoreHeldEnter })}
       >
         {icon && (
           <ButtonIcon $text={text} $size={size}>
@@ -362,34 +385,53 @@ function Dropdown({
           </Caret>
         )}
       </TriggerStyled>
-      <FloatingPortal root={getPopoverPortalRoot(elements.domReference)}>
-        <DropdownMenuStyled
-          className="menu-item"
-          $isOpen={isOpen}
-          $maxHeight={menuMaxHeight}
-          style={floatingStyles}
-          {...getFloatingProps()}
-          {...menuProps}
-          ref={menuRef}
-        >
-          {items.map((item, index) => {
-            return (
-              <DropdownMenuItemStyled
-                className="menu-item-label"
-                key={item.label}
-                {...getItemProps({
-                  item,
-                  index,
-                  onClick: item.onClick,
-                })}
-                $isSelected={index === highlightedIndex}
-              >
-                {item.label}
-              </DropdownMenuItemStyled>
-            );
-          })}
-        </DropdownMenuStyled>
-      </FloatingPortal>
+      {isOpen && (
+        <FloatingPortal root={getPopoverPortalRoot(elements.domReference)}>
+          <FloatingFocusManager
+            context={context}
+            modal={false}
+            initialFocus={-1}
+          >
+            <DropdownMenuStyled
+              className="menu-item"
+              $maxHeight={menuMaxHeight}
+              ref={refs.setFloating}
+              style={floatingStyles}
+              {...getFloatingProps()}
+            >
+              {items.map((item, index) => (
+                <DropdownMenuItemStyled
+                  role="none"
+                  className="menu-item-label"
+                  key={item.name ?? index}
+                  $isActive={index === activeIndex}
+                >
+                  <MenuItemButton
+                    type="button"
+                    role="menuitem"
+                    tabIndex={index === activeIndex ? 0 : -1}
+                    aria-current={item.selected ? 'page' : undefined}
+                    ref={(node) => {
+                      listRef.current[index] = node;
+                      labelsRef.current[index] =
+                        node?.textContent?.trim() ?? null;
+                    }}
+                    {...getItemProps({
+                      onKeyDown: ignoreHeldEnter,
+                      onClick(event) {
+                        item.onClick(event);
+                        setIsOpen(false);
+                      },
+                    })}
+                  >
+                    {item.label}
+                  </MenuItemButton>
+                </DropdownMenuItemStyled>
+              ))}
+            </DropdownMenuStyled>
+          </FloatingFocusManager>
+        </FloatingPortal>
+      )}
     </DropdownStyled>
   );
 }

@@ -207,3 +207,25 @@ export const DropdownInDrawer = {
     text: 'Help',
   },
 };
+
+export const NavigationMenu = {
+  args: {
+    text: 'Views',
+    items: [
+      {
+        label: 'Overview',
+        selected: true,
+        onClick: action('Overview clicked'),
+      },
+      { label: 'Settings', onClick: action('Settings clicked') },
+      {
+        label: (
+          <>
+            <Icon name="Log-out" /> Sign out
+          </>
+        ),
+        onClick: action('Sign out clicked'),
+      },
+    ],
+  },
+};
