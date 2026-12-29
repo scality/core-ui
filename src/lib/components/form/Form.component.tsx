@@ -462,9 +462,9 @@ const FormGroup = ({
             {help}
           </HelperText>
         </div>
-      ) : (
+      ) : helpErrorPosition === 'right' ? (
         <HelperText>&nbsp;</HelperText>
-      )}
+      ) : null}
     </Stack>
   );
 

@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import React, { useState } from 'react';
 import { MemoryRouter, Route } from 'react-router';
 import { setUIEventSink } from '../../telemetry';
+import { getWrapper } from '../../testUtils';
+import { Input } from '../inputv2/inputv2';
 import { RoutePatternProvider, Routes } from '../routes/Routes.component';
 import { Form, FormSection, FormGroup } from './Form.component';
 
@@ -131,6 +133,51 @@ describe('Form', () => {
     expect(
       screen.getByText('Enable LDAP Over TLS').closest('label'),
     ).toContainElement(help);
+  });
+
+  describe('helper text position', () => {
+    const { Wrapper } = getWrapper();
+    const field = (
+      helpErrorPosition?: 'right' | 'bottom',
+      help?: string,
+      error?: string,
+    ) => (
+      <FormSection>
+        <FormGroup
+          id="name"
+          label="Name"
+          content={<Input id="name" />}
+          helpErrorPosition={helpErrorPosition}
+          help={help}
+          error={error}
+        />
+      </FormSection>
+    );
+
+    // The default text normalizer trims the non-breaking space in the placeholder.
+    const placeholder = () =>
+      screen.queryByText('\u00a0', { normalizer: (text) => text });
+
+    it('keeps the placeholder beside the field by default', () => {
+      render(field(), { wrapper: Wrapper });
+      expect(placeholder()).toBeInTheDocument();
+    });
+
+    it('only shows a row below the field while there is a message', () => {
+      const { rerender } = render(field('bottom'), { wrapper: Wrapper });
+      const input = screen.getByRole('textbox', { name: 'Name' });
+      expect(placeholder()).not.toBeInTheDocument();
+
+      rerender(field('bottom', 'Use a unique name'));
+      expect(input).toHaveAccessibleDescription('Use a unique name');
+
+      rerender(field('bottom', 'Use a unique name', 'Name already taken'));
+      expect(input).toHaveAccessibleDescription('Name already taken');
+
+      rerender(field('bottom', '', ''));
+      expect(input).not.toHaveAccessibleDescription();
+      expect(placeholder()).not.toBeInTheDocument();
+    });
   });
 
   describe('help button name', () => {
