@@ -10,7 +10,7 @@ import { getWrapper } from '../../testUtils';
 import { Drawer } from '../drawer/Drawer.component';
 import { Icon } from '../icon/Icon.component';
 import { Modal } from '../modal/Modal.component';
-import { Dropdown } from './Dropdown.component';
+import { Dropdown, type Items } from './Dropdown.component';
 
 describe('Dropdown', () => {
   it('runs the chosen item action once and closes the menu', async () => {
@@ -228,7 +228,7 @@ describe('Dropdown', () => {
     error.mockRestore();
   });
   const renderActions = (
-    items = [
+    items: Items = [
       { label: 'Rename', onClick: jest.fn() },
       { label: 'Duplicate', onClick: jest.fn() },
       { label: 'Delete', onClick: jest.fn() },

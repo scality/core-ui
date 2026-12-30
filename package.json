@@ -37,7 +37,7 @@
     "format": "biome format --write",
     "format:check": "biome format",
     "lint": "biome check",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.test.json",
     "generate:component-index": "node scripts/component-index.mjs --write",
     "check:component-index": "node scripts/component-index.mjs",
     "prepare": "npm run build",

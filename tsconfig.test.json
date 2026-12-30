@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*", ".storybook/**/*.test.ts"],
+  // Replaces the base exclude rather than adding to it.
+  "exclude": [],
+  "compilerOptions": {
+    "noEmit": true
+  }
+}

@@ -71,7 +71,12 @@ describe('Popover', () => {
     const closeModal = jest.fn();
     render(
       <Wrapper>
-        <Modal isOpen close={closeModal} title="Storage nodes">
+        <Modal
+          isOpen
+          close={closeModal}
+          title="Storage nodes"
+          actions={{ confirm: { label: 'Done', onClick: jest.fn() } }}
+        >
           <Popover trigger={{ label: 'Details' }} label="Node details">
             <p>Content</p>
           </Popover>

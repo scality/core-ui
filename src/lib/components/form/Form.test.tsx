@@ -186,7 +186,7 @@ describe('Form', () => {
         }),
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole('button', { name: 'More information', exact: true }),
+        screen.queryByRole('button', { name: 'More information' }),
       ).not.toBeInTheDocument();
     });
 
@@ -208,7 +208,6 @@ describe('Form', () => {
       expect(
         screen.getByRole('button', {
           name: 'More information about User name',
-          exact: true,
         }),
       ).toBeInTheDocument();
     });

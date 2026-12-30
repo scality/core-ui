@@ -9,7 +9,7 @@ jest.mock('./components/editor', () => ({}));
 const theme = coreUIAvailableThemes.darkRebrand;
 
 const renderWithTheme = (element: JSX.Element) =>
-  render(createElement(CoreUiThemeProvider, { theme }, element));
+  render(<CoreUiThemeProvider theme={theme}>{element}</CoreUiThemeProvider>);
 
 describe('next entry point', () => {
   it('exports EmptyCell and TableItemCount as components', () => {
