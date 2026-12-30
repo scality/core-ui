@@ -59,6 +59,7 @@ describe('Box container', () => {
     render(
       <Stack container>
         <span>panel content</span>
+        <span>panel actions</span>
       </Stack>,
     );
     expect(screen.getByText('panel content')).toBeVisible();

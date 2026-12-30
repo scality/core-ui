@@ -1,6 +1,11 @@
-import { Children, HTMLAttributes, HTMLProps, ReactNode } from 'react';
+import {
+  Children,
+  type HTMLAttributes,
+  type HTMLProps,
+  type ReactNode,
+} from 'react';
 import styled, { css } from 'styled-components';
-import { Box, BoxComponentProps } from './components/box/Box';
+import { Box, type BoxComponentProps } from './components/box/Box';
 import type { ThemeColor } from './style/theme';
 
 /**
@@ -110,6 +115,7 @@ const StackBox = styled(Box)<{
  * them, optionally separated by a rule, and can flip a row to a column below a
  * given container width. Prefer it to a bare Box whenever the children are
  * siblings at the same level, since the gap is named rather than measured.
+ * It is meant for two children or more; a single element goes in a Box.
  */
 export const Stack = ({
   gap,
