@@ -71,6 +71,8 @@ export const WithIcons = {
           placeholder="With a right icon"
           {...args}
         />
+        <InputV2 id="idate" type="date" {...args} />
+        <InputV2 id="itime" type="time" {...args} />
       </InputWrapper>
     );
   },
