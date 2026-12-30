@@ -4,6 +4,7 @@ import { spacing } from '../../spacing';
 import { DESCRIPTION_PREFIX, useFieldContext } from '../form/Form.component';
 import { Icon, IconName } from '../icon/Icon.component';
 import { CoreUITheme, fontFamily } from '../../style/theme';
+import { getColorScheme } from '../../utils';
 
 export const convertSizeToRem = (size?: '1' | '2/3' | '1/2' | '1/3') => {
   if (size === '2/3') return '14rem';
@@ -25,6 +26,7 @@ const StyledInput = styled.input<{ $hasIcon: boolean }>`
   background: ${(props) => props.theme.backgroundLevel1};
   font-size: 1rem;
   color: ${(props) => props.theme.textPrimary};
+  color-scheme: ${(props) => getColorScheme(props.theme)};
   border: 0;
   flex: 1;
   border-radius: ${spacing.r4};
