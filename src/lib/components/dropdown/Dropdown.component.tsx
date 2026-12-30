@@ -339,6 +339,7 @@ function Dropdown({
   // Fall back to the tooltip text for an icon-only trigger so it still has an
   // accessible name when the visible label is hidden.
   const triggerAriaLabel = ariaLabel ?? (icon && !text ? title : undefined);
+  const isChoiceMenu = items.some((item) => item.checked !== undefined);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const listRef = useRef<Array<HTMLElement | null>>([]);
@@ -428,9 +429,7 @@ function Dropdown({
                 >
                   <MenuItemButton
                     type="button"
-                    role={
-                      item.checked === undefined ? 'menuitem' : 'menuitemradio'
-                    }
+                    role={isChoiceMenu ? 'menuitemradio' : 'menuitem'}
                     aria-checked={item.checked}
                     tabIndex={index === activeIndex ? 0 : -1}
                     aria-current={item.selected ? 'page' : undefined}
@@ -447,7 +446,7 @@ function Dropdown({
                       },
                     })}
                   >
-                    {item.checked !== undefined && (
+                    {isChoiceMenu && (
                       <CheckSlot>
                         {item.checked && <Icon name="Check" />}
                       </CheckSlot>
