@@ -236,12 +236,9 @@ describe('Navbar responsiveness', () => {
   });
 
   it('gives the condensed name precedence over an aria-label on the action', () => {
-    // The action type is porous — a consumer can pass extra props. A stray
-    // aria-label must not clobber the condensed accessible name.
     stubNavbarWidth(360);
     renderNavbar({
       tabs,
-      // @ts-ignore - exercising the porous action-prop boundary on purpose
       rightActions: [{ ...userAction, 'aria-label': 'wrong name' }],
     });
 

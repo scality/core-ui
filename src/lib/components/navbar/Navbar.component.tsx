@@ -27,7 +27,11 @@ import {
   zIndex,
 } from '../../style/theme';
 import { getContrastText, getThemePropSelector } from '../../utils';
-import { Dropdown, type Items } from '../dropdown/Dropdown.component';
+import {
+  Dropdown,
+  type DropdownTriggerName,
+  type Items,
+} from '../dropdown/Dropdown.component';
 import { Icon } from '../icon/Icon.component';
 import {
   Button,
@@ -162,10 +166,9 @@ export function selectVisibleTabs(
 type ButtonAction = {
   type: 'button';
 } & ButtonProps;
-type DropdownAction = {
+type DropdownAction = DropdownTriggerName & {
   type: 'dropdown';
   items: Items;
-  text?: string;
   icon?: JSX.Element;
 };
 
@@ -679,13 +682,20 @@ const getActionRenderer = (
 ) => {
   switch (action.type) {
     case 'dropdown': {
-      const { type, items, text, ...rest } = action;
-      const condenseToIcon = condensed && Boolean(action.icon);
+      const { type, items, ...trigger } = action;
       // When condensed to an icon, abbreviate a text label to its initials
       // (e.g. "Carlito Gonzalez" → "CG"); the full text stays the accessible
       // name below. Icon-only actions (no text) simply stay icon-only.
-      const condensedText =
-        condenseToIcon && text ? getInitials(text) : undefined;
+      const labelToCondense =
+        condensed && action.icon ? action.text : undefined;
+      const shownTrigger = labelToCondense
+        ? {
+            ...trigger,
+            text: getInitials(labelToCondense),
+            title: labelToCondense,
+            'aria-label': labelToCondense,
+          }
+        : trigger;
       return (
         <Dropdown
           key={`navbar_right_action_${index}`}
@@ -694,14 +704,7 @@ const getActionRenderer = (
           items={items}
           caret={false}
           menuMaxHeight="none"
-          text={condenseToIcon ? condensedText : text}
-          {...rest}
-          // Applied after `...rest` so the condense-mode name always wins over a
-          // stray title/aria-label on the action; only when there is a label to
-          // preserve, so an icon-only action's own title/aria-label passes through.
-          {...(condenseToIcon && text
-            ? { title: text, 'aria-label': text }
-            : {})}
+          {...shownTrigger}
         />
       );
     }

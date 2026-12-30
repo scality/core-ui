@@ -51,8 +51,15 @@ export type ChoiceItem = ItemBase & {
   selected?: never;
 };
 export type Items = Array<Item> | Array<ChoiceItem>;
-type Props = {
-  text?: string;
+/**
+ * A trigger that may show no text needs a `title` or an `aria-label`, or it
+ * renders as a button with no accessible name.
+ */
+export type DropdownTriggerName =
+  | { text: string }
+  | { text?: string; title: string }
+  | { text?: string; 'aria-label': string };
+type Props = DropdownTriggerName & {
   size?: string;
   variant?: string;
   title?: string;

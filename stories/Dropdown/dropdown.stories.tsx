@@ -91,6 +91,7 @@ export const DropdownWithText = {
 export const DropdownWithIcon = {
   args: {
     icon: 'Folder',
+    'aria-label': 'Help',
     caret: false,
   },
 };
