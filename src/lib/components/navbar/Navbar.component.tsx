@@ -27,7 +27,7 @@ import {
   zIndex,
 } from '../../style/theme';
 import { getContrastText, getThemePropSelector } from '../../utils';
-import { Dropdown, type Item } from '../dropdown/Dropdown.component';
+import { Dropdown, type Items } from '../dropdown/Dropdown.component';
 import { Icon } from '../icon/Icon.component';
 import {
   Button,
@@ -164,7 +164,7 @@ type ButtonAction = {
 } & ButtonProps;
 type DropdownAction = {
   type: 'dropdown';
-  items: Array<Item>;
+  items: Items;
   text?: string;
   icon?: JSX.Element;
 };
