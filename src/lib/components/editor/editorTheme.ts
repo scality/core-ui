@@ -6,8 +6,6 @@ import type { CoreUITheme } from '../../style/theme';
 import { fontFamilyMonospace, lineColor5 } from '../../style/theme';
 import { isDarkBackground } from '../../utils';
 
-export { isDarkBackground };
-
 function getSyntaxColors(theme: CoreUITheme, isDark: boolean) {
   if (isDark) {
     return {

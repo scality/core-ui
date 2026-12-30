@@ -3,7 +3,8 @@ import { CoreUiThemeProvider } from '../coreuithemeprovider/CoreUiThemeProvider'
 import { EditorView } from '@codemirror/view';
 import { EditorState } from '@codemirror/state';
 import { coreUIAvailableThemes } from '../../style/theme';
-import { createEditorTheme, isDarkBackground } from './editorTheme';
+import { createEditorTheme } from './editorTheme';
+import { isDarkBackground } from '../../utils';
 import {
   Editor,
   isEditAttempt,
