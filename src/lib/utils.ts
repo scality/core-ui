@@ -1,4 +1,5 @@
 import { getLuminance } from 'polished';
+import type { CoreUITheme } from './style/theme';
 
 const RGB_HEX = /^#?(?:([\da-f]{3})[\da-f]?|([\da-f]{6})(?:[\da-f]{2})?)$/i;
 
@@ -80,6 +81,21 @@ export const getContrastText = (
     return null;
   }
 };
+
+/** Tells whether the theme's main background is dark, to pick colors that stay readable on it. */
+export function isDarkBackground(theme: CoreUITheme, fallback = true): boolean {
+  try {
+    return getLuminance(theme.backgroundLevel1) < 0.5;
+  } catch {
+    return fallback;
+  }
+}
+
+/** Gives the CSS `color-scheme` matching the theme, so that browser-drawn controls stay visible on it. */
+export function getColorScheme(theme: CoreUITheme): 'dark' | 'light' {
+  // An unparsable background keeps 'light', the browser default.
+  return isDarkBackground(theme, false) ? 'dark' : 'light';
+}
 
 export const convertRemToPixels = (rem: number): number => {
   if (
