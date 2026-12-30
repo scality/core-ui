@@ -3,6 +3,7 @@ import * as CheckboxStories from '../Checkbox/checkbox.stories';
 import * as ToggleStories from '../Toggle/toggle.stories';
 import * as RadioStories from '../Radio/radio.stories';
 import * as SelectStories from '../Select/selectv2.stories';
+import * as DropdownStories from '../Dropdown/dropdown.stories';
 import * as OverviewStories from './selection-controls-overview.stories';
 
 <Meta title="Guidelines/Selection Controls" />
@@ -20,7 +21,7 @@ The key decision is when the change takes effect and how many options can be sel
 
 <Canvas of={OverviewStories.Overview} sourceState="none" />
 
-## Checkbox vs Toggle vs Radio vs Select
+## Checkbox vs Toggle vs Radio vs Select vs Dropdown
 
 ### Checkbox: on submit, one or more
 
@@ -60,14 +61,22 @@ A scrollbar appears automatically when options exceed 4. A search bar appears au
 
 See [Components/Inputs/Select](?path=/docs/components-inputs-select--guideline) for the full guideline.
 
+### Dropdown: a value applied at once, outside a form
+
+Use a Dropdown with `checked` items when the user picks a value in a toolbar or a page header and the choice applies at once, such as a time span for charts or the interface language. The trigger shows the current value, and the menu shows it checked. Inside a form, use a Select instead.
+
+<Canvas of={DropdownStories.ValueChoice} sourceState="none" />
+
+See [Components/Navigation/Dropdown](?path=/docs/components-navigation-dropdown--guideline) for the full guideline.
+
 ## Summary
 
-| | Checkbox | Toggle | Radio | Select |
-| --- | :--- | :--- | :--- | :--- |
-| Effect | On form submit | Immediately | On form submit | On form submit |
-| Number of selections | One or more | Single on/off | One from a group | One from a list |
-| Best for | Form options, multi-select lists | Instant settings | 2–4 mutually exclusive choices | Long or dynamic option lists |
-| Used alone | No, always in a form or list | Yes | No, always in a group | Yes |
+| | Checkbox | Toggle | Radio | Select | Dropdown |
+| --- | :--- | :--- | :--- | :--- | :--- |
+| Effect | On form submit | Immediately | On form submit | On form submit | Immediately |
+| Number of selections | One or more | Single on/off | One from a group | One from a list | One from a short list |
+| Best for | Form options, multi-select lists | Instant settings | 2–4 mutually exclusive choices | Long or dynamic option lists | A value in a toolbar or page header |
+| Used alone | No, always in a form or list | Yes | No, always in a group | Yes | Yes |
 
 ## Label conventions
 
