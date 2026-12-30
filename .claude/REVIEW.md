@@ -31,9 +31,9 @@ These are worth more attention than anything the build already enforces.
 `@ts-ignore` added to new code therefore passes lint *and* removes the line from `tsc`'s reach.
 Flag every new suppression and ask what it hides.
 
-**Stories are never type-checked.** `npm run typecheck` runs against `tsconfig.test.json`, which
-covers `src/` with its tests and the tests under `.storybook/`, but not the `stories/` tree nor the
-rest of `.storybook/`. Storybook transforms through SWC, which strips types without checking them.
+**Stories are never type-checked.** `npm run typecheck` runs against `tsconfig.json`, which covers
+`src/` with its tests and the tests under `.storybook/`, but not the `stories/` tree nor the rest of
+`.storybook/`. Storybook transforms through SWC, which strips types without checking them.
 So a type error in a story reaches the branch unnoticed.
 
 **The Biome warn list is a backlog, not a preference.** The rules set to `warn` under
