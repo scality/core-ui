@@ -840,13 +840,13 @@
     "components-navigation-dropdown": {
       "id": "components-navigation-dropdown",
       "name": "Dropdown",
-      "path": "./stories/dropdown.stories.tsx",
+      "path": "./stories/Dropdown/dropdown.stories.tsx",
       "jsDocTags": {},
-      "description": "A trigger that opens a short list of `items`, each carrying its own `onClick`\n— a menu of actions, not a form field. Reach for `Select` when the user is\nchoosing a value rather than doing something.",
+      "description": "A trigger that opens a short menu of actions or links, each item carrying its\nown `onClick`. Items can also be value choices (`checked`) for a toolbar or\nheader choice that applies at once; a value submitted with a form is a `Select`.",
       "reactDocgenTypescript": {
         "tags": {},
         "filePath": "/home/runner/work/core-ui/core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
-        "description": "A trigger that opens a short list of `items`, each carrying its own `onClick`\n— a menu of actions, not a form field. Reach for `Select` when the user is\nchoosing a value rather than doing something.",
+        "description": "A trigger that opens a short menu of actions or links, each item carrying its\nown `onClick`. Items can also be value choices (`checked`) for a toolbar or\nheader choice that applies at once; a value submitted with a form is a `Select`.",
         "displayName": "Dropdown",
         "methods": [],
         "props": {
@@ -1112,9 +1112,24 @@
           "id": "components-navigation-dropdown--navigation-menu",
           "name": "Navigation Menu",
           "snippet": "const NavigationMenu = () => <Dropdown items={items} icon={icon && <Icon name={icon}></Icon>} text=\"Views\" />;"
+        },
+        {
+          "id": "components-navigation-dropdown--value-choice",
+          "name": "Value Choice",
+          "snippet": "const ValueChoice = () => {\n  const [timespan, setTimespan] = useState('Last 24 hours');\n  return (\n    <Dropdown\n      icon={<Icon name=\"History\" />}\n      text={timespan}\n      aria-label={`Time span: ${timespan}`}\n      items={timespans.map((label) => ({\n        label,\n        checked: label === timespan,\n        onClick: () => setTimespan(label),\n      }))}\n    />\n  );\n};"
         }
       ],
-      "import": "import { Button, Drawer, Dropdown, Icon, Modal, Wrapper } from '@scality/core-ui';\nimport { action } from 'storybook/actions';\nimport { Icon } from '../src/lib';"
+      "import": "import { Button, Drawer, Dropdown, Icon, Modal, Wrapper } from '@scality/core-ui';\nimport { action } from 'storybook/actions';\nimport { Icon } from '../../src/lib';",
+      "docs": {
+        "components-navigation-dropdown--guideline": {
+          "id": "components-navigation-dropdown--guideline",
+          "name": "Guideline",
+          "path": "./stories/Dropdown/dropdown.guideline.mdx",
+          "title": "Components/Navigation/Dropdown",
+          "content": "import { Meta, Canvas } from '@storybook/addon-docs/blocks';\nimport * as DropdownStories from './dropdown.stories';\n\n<Meta name=\"Guideline\" of={DropdownStories} />\n\n<style>{`\n  .sbdocs-content h2 { margin-top: 5rem; }\n  .sbdocs-content h3 { margin-top: 3rem; }\n  .sbdocs-content .sb-story { margin-bottom: 0.5rem; }\n  .sbdocs-content .sbdocs-preview { margin-bottom: 1.5rem; }\n  .sbdocs-wrapper { padding-bottom: 5rem; }\n`}</style>\n\n# Dropdown\n\nA Dropdown is a button that opens a short menu. Each item does something when chosen: it runs an action, opens another view, or applies a value at once.\n\nFor guidance on choosing between selection controls, see [Guidelines/Selection Controls](?path=/docs/guidelines-selection-controls--stories).\n\n<div style={{ height: '3rem' }} />\n\n## Usage\n\n### Actions and navigation\n\nUse a Dropdown to group actions or links that do not deserve a button each, such as a user menu with its links and Sign out.\n\n<Canvas of={DropdownStories.DropdownWithText} sourceState=\"none\" />\n\nIn a navigation menu, mark the item of the current view with `selected`. Assistive technologies announce it as the current page.\n\n<Canvas of={DropdownStories.NavigationMenu} sourceState=\"none\" />\n\n### Value choices\n\nUse a Dropdown with `checked` items when the user picks a value in a toolbar or a page header and the choice applies at once, such as a time span for charts or the interface language. The trigger shows the current value, and the menu shows it checked.\n\n<Canvas of={DropdownStories.ValueChoice} sourceState=\"none\" />\n\nWhen the value is part of a form and is submitted with it, use a Select instead. A Select reads as a form field, sits under its label and takes the width of the form.\n\n## Do and don't\n\n- Do keep the current value in the list, checked. Removing it hides what is selected and shifts the other items every time.\n- Do put the current value in the trigger text, so the choice is readable without opening the menu.\n- Don't mix value choices and actions in one menu. A menu is either a list of things to do or a list of values to pick from.\n- Don't use a Dropdown for a single action: a Button is one click shorter.\n\n<div style={{ height: '5rem' }} />\n",
+          "summary": "# Dropdown A Dropdown is a button that opens a short menu. Each item does something when c..."
+        }
+      }
     },
     "components-navigation-error-pages-401": {
       "id": "components-navigation-error-pages-401",
@@ -13479,6 +13494,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 4170
+    "durationMs": 5513
   }
 }

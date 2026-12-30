@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/71 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/71 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/71 without API description</a><span class="filter-pill ok" aria-disabled="true">425 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/425 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">37 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/71 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/71 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/71 without API description</a><span class="filter-pill ok" aria-disabled="true">426 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/426 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">38 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>4.2s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.5s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -8133,16 +8133,16 @@ title: ReactNode</code></pre>
       <div class="badges">
         <label for="c-18-components-navigation-dropdown-props" class="badge ok as-toggle">11 prop types</label>
         
-        <label for="c-18-components-navigation-dropdown-stories" class="badge ok as-toggle">9 stories</label>
-        
+        <label for="c-18-components-navigation-dropdown-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-18-components-navigation-dropdown-docs" class="badge ok as-toggle">1 doc</label>
         
       </div>
     </div>
-    <div class="meta" title="./stories/dropdown.stories.tsx">components-navigation-dropdown · ./stories/dropdown.stories.tsx</div>
+    <div class="meta" title="./stories/Dropdown/dropdown.stories.tsx">components-navigation-dropdown · ./stories/Dropdown/dropdown.stories.tsx</div>
     
-    <div class="hint">A trigger that opens a short list of `items`, each carrying its own `onClick`
-— a menu of actions, not a form field. Reach for `Select` when the user is
-choosing a value rather than doing something.</div>
+    <div class="hint">A trigger that opens a short menu of actions or links, each item carrying its
+own `onClick`. Items can also be value choices (`checked`) for a toolbar or
+header choice that applies at once; a value submitted with a form is a `Select`.</div>
     
   </div>
 
@@ -8150,7 +8150,7 @@ choosing a value rather than doing something.</div>
   
   
   <input id="c-18-components-navigation-dropdown-stories" class="tg tg-stories" type="checkbox" hidden />
-  
+  <input id="c-18-components-navigation-dropdown-docs" class="tg tg-docs" type="checkbox" hidden />
   
   <input id="c-18-components-navigation-dropdown-props" class="tg tg-props" type="checkbox" hidden />
 
@@ -8209,7 +8209,7 @@ variant?: string = buttonSecondary</code></pre>
                 </div>
                 <pre><code>import { Button, Drawer, Dropdown, Icon, Modal, Wrapper } from '@scality/core-ui';
 import { action } from 'storybook/actions';
-import { Icon } from '../src/lib';</code></pre>
+import { Icon } from '../../src/lib';</code></pre>
               </div>
           
           
@@ -8368,8 +8368,94 @@ import { Icon } from '../src/lib';</code></pre>
               <pre><code>const NavigationMenu = () =&gt; &lt;Dropdown items={items} icon={icon &amp;&amp; &lt;Icon name={icon}&gt;&lt;/Icon&gt;} text=&quot;Views&quot; /&gt;;</code></pre>
               
             </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Value Choice</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ValueChoice = () =&gt; {
+  const [timespan, setTimespan] = useState(&#39;Last 24 hours&#39;);
+  return (
+    &lt;Dropdown
+      icon={&lt;Icon name=&quot;History&quot; /&gt;}
+      text={timespan}
+      aria-label={`Time span: ${timespan}`}
+      items={timespans.map((label) =&gt; ({
+        label,
+        checked: label === timespan,
+        onClick: () =&gt; setTimespan(label),
+      }))}
+    /&gt;
+  );
+};</code></pre>
+              
+            </div>
         </div>
     
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Guideline</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./stories/Dropdown/dropdown.guideline.mdx</div>
+              <div># Dropdown A Dropdown is a button that opens a short menu. Each item does something when c...</div>
+              <div class="mdx-content"><pre><code>import { Meta, Canvas } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as DropdownStories from &#39;./dropdown.stories&#39;;
+
+&lt;Meta name=&quot;Guideline&quot; of={DropdownStories} /&gt;
+
+&lt;style&gt;{`
+  .sbdocs-content h2 { margin-top: 5rem; }
+  .sbdocs-content h3 { margin-top: 3rem; }
+  .sbdocs-content .sb-story { margin-bottom: 0.5rem; }
+  .sbdocs-content .sbdocs-preview { margin-bottom: 1.5rem; }
+  .sbdocs-wrapper { padding-bottom: 5rem; }
+`}&lt;/style&gt;
+
+# Dropdown
+
+A Dropdown is a button that opens a short menu. Each item does something when chosen: it runs an action, opens another view, or applies a value at once.
+
+For guidance on choosing between selection controls, see [Guidelines/Selection Controls](?path=/docs/guidelines-selection-controls--stories).
+
+&lt;div style={{ height: &#39;3rem&#39; }} /&gt;
+
+## Usage
+
+### Actions and navigation
+
+Use a Dropdown to group actions or links that do not deserve a button each, such as a user menu with its links and Sign out.
+
+&lt;Canvas of={DropdownStories.DropdownWithText} sourceState=&quot;none&quot; /&gt;
+
+In a navigation menu, mark the item of the current view with `selected`. Assistive technologies announce it as the current page.
+
+&lt;Canvas of={DropdownStories.NavigationMenu} sourceState=&quot;none&quot; /&gt;
+
+### Value choices
+
+Use a Dropdown with `checked` items when the user picks a value in a toolbar or a page header and the choice applies at once, such as a time span for charts or the interface language. The trigger shows the current value, and the menu shows it checked.
+
+&lt;Canvas of={DropdownStories.ValueChoice} sourceState=&quot;none&quot; /&gt;
+
+When the value is part of a form and is submitted with it, use a Select instead. A Select reads as a form field, sits under its label and takes the width of the form.
+
+## Do and don&#39;t
+
+- Do keep the current value in the list, checked. Removing it hides what is selected and shifts the other items every time.
+- Do put the current value in the trigger text, so the choice is readable without opening the menu.
+- Don&#39;t mix value choices and actions in one menu. A menu is either a list of things to do or a list of values to pick from.
+- Don&#39;t use a Dropdown for a single action: a Button is one click shorter.
+
+&lt;div style={{ height: &#39;5rem&#39; }} /&gt;
+</code></pre></div>
+            </div>
+        </div>
     
   </div>
 </article>
@@ -26155,12 +26241,12 @@ the export is obsolete.
 
 ## Buttons
 
-| Export        | Use it for                                                                                               | Import from                  | Docs                                                           |
-| ------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------- |
-| `Button`      | Runs an action. The variant says how prominent that action is on the page.                               | `@scality/core-ui/dist/next` | [Guideline](?path=/docs/components-button--guideline)          |
-| `CopyButton`  | Copies a string to the clipboard and confirms the copy in place.                                         | `@scality/core-ui/dist/next` | [Stories](?path=/docs/components-copybutton--stories)          |
-| `ButtonGroup` | Groups related buttons, and becomes a single-choice segmented control when given `value` and `onChange`. | `@scality/core-ui/dist/next` | [Stories](?path=/docs/components-buttongroup--stories)         |
-| `Dropdown`    | A button that opens a menu of actions.                                                                   | `@scality/core-ui`           | [Stories](?path=/docs/components-navigation-dropdown--stories) |
+| Export        | Use it for                                                                                               | Import from                  | Docs                                                               |
+| ------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------ |
+| `Button`      | Runs an action. The variant says how prominent that action is on the page.                               | `@scality/core-ui/dist/next` | [Guideline](?path=/docs/components-button--guideline)              |
+| `CopyButton`  | Copies a string to the clipboard and confirms the copy in place.                                         | `@scality/core-ui/dist/next` | [Stories](?path=/docs/components-copybutton--stories)              |
+| `ButtonGroup` | Groups related buttons, and becomes a single-choice segmented control when given `value` and `onChange`. | `@scality/core-ui/dist/next` | [Stories](?path=/docs/components-buttongroup--stories)             |
+| `Dropdown`    | A button that opens a menu of actions or links, or of values that apply at once.                         | `@scality/core-ui`           | [Guideline](?path=/docs/components-navigation-dropdown--guideline) |
 
 ## Inputs
 
