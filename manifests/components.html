@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/71 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/71 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/71 without API description</a><span class="filter-pill ok" aria-disabled="true">424 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/424 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">37 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">4/71 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/71 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/71 without API description</a><span class="filter-pill ok" aria-disabled="true">425 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">51/425 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">37 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.3s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>4.2s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -8133,7 +8133,7 @@ title: ReactNode</code></pre>
       <div class="badges">
         <label for="c-18-components-navigation-dropdown-props" class="badge ok as-toggle">11 prop types</label>
         
-        <label for="c-18-components-navigation-dropdown-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-18-components-navigation-dropdown-stories" class="badge ok as-toggle">9 stories</label>
         
         
       </div>
@@ -8169,7 +8169,7 @@ choosing a value rather than doing something.</div>
             <pre><code>/**
  * Accessible name for the trigger. Set this when the trigger is icon-only
  * (no visible `text`) so it still has a name; falls back to `title` in that
- * case. Overrides the label reference the underlying select would set.
+ * case.
  */
 aria-label?: string
 
@@ -8208,7 +8208,8 @@ variant?: string = buttonSecondary</code></pre>
                   <span class="ex-name">Imports</span>
                 </div>
                 <pre><code>import { Button, Drawer, Dropdown, Icon, Modal, Wrapper } from '@scality/core-ui';
-import { action } from 'storybook/actions';</code></pre>
+import { action } from 'storybook/actions';
+import { Icon } from '../src/lib';</code></pre>
               </div>
           
           
@@ -8355,6 +8356,16 @@ import { action } from 'storybook/actions';</code></pre>
         &lt;/&gt;
     );
 };</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Navigation Menu</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const NavigationMenu = () =&gt; &lt;Dropdown items={items} icon={icon &amp;&amp; &lt;Icon name={icon}&gt;&lt;/Icon&gt;} text=&quot;Views&quot; /&gt;;</code></pre>
               
             </div>
         </div>

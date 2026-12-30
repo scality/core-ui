@@ -1019,7 +1019,7 @@
           },
           "aria-label": {
             "defaultValue": null,
-            "description": "Accessible name for the trigger. Set this when the trigger is icon-only\n(no visible `text`) so it still has a name; falls back to `title` in that\ncase. Overrides the label reference the underlying select would set.",
+            "description": "Accessible name for the trigger. Set this when the trigger is icon-only\n(no visible `text`) so it still has a name; falls back to `title` in that\ncase.",
             "name": "aria-label",
             "declarations": [
               {
@@ -1107,9 +1107,14 @@
           "id": "components-navigation-dropdown--dropdown-in-drawer",
           "name": "Dropdown In Drawer",
           "snippet": "const DropdownInDrawer = () => {\n    const [isOpen, setIsOpen] = useState(false);\n    const close = () => setIsOpen(false);\n\n    return (\n        <>\n            <Button label=\"Open drawer\" variant=\"primary\" onClick={() => setIsOpen(true)} />\n            <Drawer isOpen={isOpen} close={close} title=\"Settings\" overlay={false}>\n                <Dropdown items={items} icon={icon && <Icon name={icon}></Icon>} text=\"Help\" />\n            </Drawer>\n        </>\n    );\n};"
+        },
+        {
+          "id": "components-navigation-dropdown--navigation-menu",
+          "name": "Navigation Menu",
+          "snippet": "const NavigationMenu = () => <Dropdown items={items} icon={icon && <Icon name={icon}></Icon>} text=\"Views\" />;"
         }
       ],
-      "import": "import { Button, Drawer, Dropdown, Icon, Modal, Wrapper } from '@scality/core-ui';\nimport { action } from 'storybook/actions';"
+      "import": "import { Button, Drawer, Dropdown, Icon, Modal, Wrapper } from '@scality/core-ui';\nimport { action } from 'storybook/actions';\nimport { Icon } from '../src/lib';"
     },
     "components-navigation-error-pages-401": {
       "id": "components-navigation-error-pages-401",
@@ -13474,6 +13479,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5325
+    "durationMs": 4170
   }
 }
