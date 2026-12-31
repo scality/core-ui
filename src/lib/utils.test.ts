@@ -1,4 +1,10 @@
-import { formatISONumber, getContrastText } from './utils';
+import { coreUIAvailableThemes } from './style/theme';
+import {
+  formatISONumber,
+  getColorScheme,
+  getContrastText,
+  isDarkBackground,
+} from './utils';
 
 const LIGHT_TEXT = '#EAEAEA';
 const DARK_TEXT = '#000000';
@@ -111,5 +117,33 @@ describe('formatISONumber', () => {
     expect(formatISONumber(0.1 + 0.2 - 0.3, { decimals: 4 })).toBe(
       '5.5511e-17',
     );
+  });
+});
+
+const unparsableBackgroundTheme = {
+  ...coreUIAvailableThemes.darkRebrand,
+  backgroundLevel1: 'linear-gradient(#000000, #111111)',
+};
+
+describe('isDarkBackground', () => {
+  it('returns the given fallback when the background cannot be parsed', () => {
+    expect(isDarkBackground(unparsableBackgroundTheme)).toBe(true);
+    expect(isDarkBackground(unparsableBackgroundTheme, false)).toBe(false);
+  });
+});
+
+describe('getColorScheme', () => {
+  it('returns dark for the dark themes', () => {
+    expect(getColorScheme(coreUIAvailableThemes.darkRebrand)).toBe('dark');
+    expect(getColorScheme(coreUIAvailableThemes.ring9dark)).toBe('dark');
+    expect(getColorScheme(coreUIAvailableThemes['G-Dark'])).toBe('dark');
+  });
+
+  it('returns light for the light theme', () => {
+    expect(getColorScheme(coreUIAvailableThemes.artescaLight)).toBe('light');
+  });
+
+  it('returns light, the browser default, when the background cannot be parsed', () => {
+    expect(getColorScheme(unparsableBackgroundTheme)).toBe('light');
   });
 });

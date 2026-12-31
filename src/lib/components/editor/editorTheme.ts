@@ -1,18 +1,10 @@
 import { EditorView } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
-import { getLuminance } from 'polished';
 import type { Extension } from '@codemirror/state';
 import type { CoreUITheme } from '../../style/theme';
 import { fontFamilyMonospace, lineColor5 } from '../../style/theme';
-
-export function isDarkBackground(theme: CoreUITheme): boolean {
-  try {
-    return getLuminance(theme.backgroundLevel1) < 0.5;
-  } catch {
-    return true;
-  }
-}
+import { isDarkBackground } from '../../utils';
 
 function getSyntaxColors(theme: CoreUITheme, isDark: boolean) {
   if (isDark) {
