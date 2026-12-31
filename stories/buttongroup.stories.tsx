@@ -1,7 +1,7 @@
 import { action } from 'storybook/actions';
 import React, { useState } from 'react';
-import { Icon, Stack } from '../src/lib';
-import { Button, ButtonGroup } from '../src/lib/next';
+import { Icon } from '../src/lib';
+import { Box, Button, ButtonGroup } from '../src/lib/next';
 import { Wrapper, Title } from './common';
 
 export default {
@@ -137,7 +137,7 @@ export const Playground = () => {
   const [value, setValue] = useState<string>('name');
   return (
     <Wrapper>
-      <Stack direction="vertical" gap="r16">
+      <Box display="flex" flexDirection="column">
         <ButtonGroup value={value} onChange={setValue}>
           {SORT_OPTIONS.map((option) => (
             <Button
@@ -147,7 +147,7 @@ export const Playground = () => {
             />
           ))}
         </ButtonGroup>
-      </Stack>
+      </Box>
     </Wrapper>
   );
 };

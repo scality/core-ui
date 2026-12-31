@@ -830,13 +830,13 @@ export const TableWithViewAction = {
           title={`View Entry details`}
           role="dialog"
           footer={
-            <Stack gap="r8" style={{ justifyContent: 'flex-end' }}>
+            <Box display="flex" justifyContent="flex-end">
               <Button
                 variant="primary"
                 label="Close"
                 onClick={() => setSelectedEntry(null)}
               />
-            </Stack>
+            </Box>
           }
         >
           {selectedEntry && (
