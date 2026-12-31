@@ -45,6 +45,7 @@ import {
   resolveLegacyTableView,
   resolveTableView,
   TABLE_STATUSES,
+  TableEntityName,
   TableHeightKeyType,
   TableStatus,
   TableView,
@@ -157,10 +158,7 @@ type TableBaseProps<
   onBottom?: (rowLength: number) => void;
   onBottomOffset?: number;
   allFilters?: { id: string; value: string }[];
-  entityName?: {
-    en: { singular: string; plural: string };
-    fr?: { singular: string; plural: string };
-  };
+  entityName?: TableEntityName;
   initiallySelectedRowsIds?: Set<string | number>;
   /**
    * When `true`, a trailing column is shown while one or more `dropAt` columns
@@ -223,10 +221,7 @@ type TableContextType<
   toggleAllRowsSelected: (value?: boolean) => void;
   /** What the body shows, resolved from the fetch state props or `status`. */
   view: TableView;
-  entityName?: {
-    en: { singular: string; plural: string };
-    fr?: { singular: string; plural: string };
-  };
+  entityName?: TableEntityName;
   syncScrollListener: ((event: Event) => void) | null;
   setSyncScrollListener: (listener: (event: Event) => void) => void;
   setHasScrollbar: React.Dispatch<React.SetStateAction<boolean>>;

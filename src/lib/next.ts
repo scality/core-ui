@@ -8,6 +8,7 @@ export type {
   CellProps,
   Column,
 } from './components/tablev2/Tablev2.component';
+export type { TableEntityName } from './components/tablev2/TableUtils';
 export { TableItemCount } from './components/tablev2/Search';
 
 // Keep MetricsTimeSpanProvider for backward compatibility (still used in external projects)

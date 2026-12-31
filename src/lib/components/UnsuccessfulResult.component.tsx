@@ -2,6 +2,7 @@ import styled from 'styled-components';
 import { Icon } from './icon/Icon.component';
 import { Loader } from './loader/Loader.component';
 import {
+  TableEntityName,
   TableHeightKeyType,
   TableLocalType,
   tableRowHeight,
@@ -21,10 +22,7 @@ export const NoResult = styled(Box)<{ height: number | string }>`
 `;
 
 export type UnsuccessfulResultProps = {
-  name?: {
-    en: { singular: string; plural: string };
-    fr?: { singular: string; plural: string };
-  };
+  name?: TableEntityName;
   locale?: TableLocalType;
   status: 'error' | 'loading' | 'idle' | 'noResult';
 } & (
