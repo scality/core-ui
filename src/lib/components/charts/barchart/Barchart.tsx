@@ -309,7 +309,7 @@ export const Barchart = <T extends BarchartBars>(props: BarchartProps<T>) => {
   const xAxisHeight = TICK_BASE_HEIGHT + (maxTickLines - 1) * TICK_LINE_HEIGHT;
 
   const renderChartContent = () => {
-    if (isError || (!bars && !isLoading)) {
+    if (isError) {
       return <ChartError height={height} />;
     }
     if (isLoading) {
