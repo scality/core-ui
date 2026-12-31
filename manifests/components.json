@@ -4187,7 +4187,7 @@
             ],
             "required": false,
             "type": {
-              "name": "{ en: { singular: string; plural: string; }; fr?: { singular: string; plural: string; }; }"
+              "name": "TableEntityName"
             }
           },
           "initiallySelectedRowsIds": {
@@ -13359,7 +13359,7 @@
             ],
             "required": false,
             "type": {
-              "name": "{ en: { singular: string; plural: string; }; fr?: { singular: string; plural: string; }; }"
+              "name": "TableEntityName"
             }
           },
           "locale": {
@@ -13494,6 +13494,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5529
+    "durationMs": 5136
   }
 }

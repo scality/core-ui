@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.5s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.1s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -21354,7 +21354,7 @@ data: DATA_ROW[] | undefined
 
 defaultSortingKey?: string
 
-entityName?: { en: { singular: string; plural: string; }; fr?: { singular: string; plural: string; }; }
+entityName?: TableEntityName
 
 /**
  * The last request&#39;s error: react-query&#39;s `error`. Any truthy value means the
@@ -24625,7 +24625,7 @@ placement?: Position = top</code></pre>
 
 locale?: TableLocalType
 
-name?: { en: { singular: string; plural: string; }; fr?: { singular: string; plural: string; }; }
+name?: TableEntityName
 
 rowHeight?: TableHeightKeyType
 
