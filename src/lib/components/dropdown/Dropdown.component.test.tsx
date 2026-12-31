@@ -358,6 +358,44 @@ describe('Dropdown', () => {
     ).toBeInTheDocument();
   });
 
+  it('requires a title or an aria-label at the type level when the trigger may have no visible text', () => {
+    const items = [{ label: 'Rename', onClick: jest.fn() }];
+    const userName = undefined as string | undefined;
+    const unnamed = () => (
+      // @ts-expect-error
+      <Dropdown icon={<Icon name="More" />} items={items} />
+    );
+    const unnamedWhenTextMissing = () => (
+      // @ts-expect-error
+      <Dropdown icon={<Icon name="User" />} text={userName} items={items} />
+    );
+    const namedByTitle = () => (
+      <Dropdown icon={<Icon name="More" />} title="More" items={items} />
+    );
+    const namedByAriaLabel = () => (
+      <Dropdown
+        icon={<Icon name="More" />}
+        aria-label="More actions"
+        items={items}
+      />
+    );
+    const optionalTextNamedByTitle = () => (
+      <Dropdown
+        icon={<Icon name="User" />}
+        text={userName}
+        title="Account"
+        items={items}
+      />
+    );
+    expect([
+      unnamed,
+      unnamedWhenTextMissing,
+      namedByTitle,
+      namedByAriaLabel,
+      optionalTextNamedByTitle,
+    ]).toHaveLength(5);
+  });
+
   it('returns focus to the trigger inside a Modal after an item is chosen', async () => {
     const { Wrapper } = getWrapper();
     render(

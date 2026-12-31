@@ -226,23 +226,22 @@ describe('Navbar responsiveness', () => {
         {
           type: 'dropdown' as const,
           icon: <Icon name="Cubes" />,
+          'aria-label': 'Apps',
           items: [{ label: 'App 1', onClick: () => {} }],
         },
       ],
     });
 
-    // No text label was provided, so nothing is abbreviated and no stray
+    // Only an aria-label, no text: nothing is abbreviated and no stray
     // initial chip appears next to the icon.
     expect(screen.queryByText(/^[A-Z]{1,2}$/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apps' })).toBeInTheDocument();
   });
 
   it('gives the condensed name precedence over an aria-label on the action', () => {
-    // The action type is porous — a consumer can pass extra props. A stray
-    // aria-label must not clobber the condensed accessible name.
     stubNavbarWidth(360);
     renderNavbar({
       tabs,
-      // @ts-ignore - exercising the porous action-prop boundary on purpose
       rightActions: [{ ...userAction, 'aria-label': 'wrong name' }],
     });
 
