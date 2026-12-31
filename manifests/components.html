@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>5.7s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>4.3s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -4043,7 +4043,7 @@ value?: string | null</code></pre>
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Button, ButtonGroup, Icon, Stack, Title, Wrapper } from '@scality/core-ui';</code></pre>
+                <pre><code>import { Box, Button, ButtonGroup, Icon, Title, Wrapper } from '@scality/core-ui';</code></pre>
               </div>
           
           
@@ -4192,7 +4192,7 @@ each child keeps its own `onClick`.</div>
   const [value, setValue] = useState&lt;string&gt;(&#39;name&#39;);
   return (
     &lt;Wrapper&gt;
-      &lt;Stack direction=&quot;vertical&quot; gap=&quot;r16&quot;&gt;
+      &lt;Box display=&quot;flex&quot; flexDirection=&quot;column&quot;&gt;
         &lt;ButtonGroup value={value} onChange={setValue}&gt;
           {SORT_OPTIONS.map((option) =&gt; (
             &lt;Button
@@ -4202,7 +4202,7 @@ each child keeps its own `onClick`.</div>
             /&gt;
           ))}
         &lt;/ButtonGroup&gt;
-      &lt;/Stack&gt;
+      &lt;/Box&gt;
     &lt;/Wrapper&gt;
   );
 };</code></pre>
@@ -22160,13 +22160,13 @@ import { BrowserRouter, BrowserRouter as Router } from 'react-router';</code></p
         title={`View Entry details`}
         role=&quot;dialog&quot;
         footer={
-          &lt;Stack gap=&quot;r8&quot; style={{ justifyContent: &#39;flex-end&#39; }}&gt;
+          &lt;Box display=&quot;flex&quot; justifyContent=&quot;flex-end&quot;&gt;
             &lt;Button
               variant=&quot;primary&quot;
               label=&quot;Close&quot;
               onClick={() =&gt; setSelectedEntry(null)}
             /&gt;
-          &lt;/Stack&gt;
+          &lt;/Box&gt;
         }
       &gt;
         {selectedEntry &amp;&amp; (
