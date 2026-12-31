@@ -39,7 +39,10 @@ const renderTableWithSearch = (
         value=""
         totalCount={totalCount}
       />
-      <Table.SingleSelectableContent rowHeight="h40" />
+      <Table.SingleSelectableContent
+        rowHeight="h40"
+        separationLineVariant="backgroundLevel3"
+      />
     </Table>,
   );
 
