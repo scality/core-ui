@@ -858,6 +858,14 @@
               {
                 "fileName": "core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
                 "name": "TypeLiteral"
+              },
+              {
+                "fileName": "core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
+                "name": "TypeLiteral"
+              },
+              {
+                "fileName": "core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
+                "name": "TypeLiteral"
               }
             ],
             "required": false,
@@ -904,6 +912,14 @@
             "description": "",
             "name": "title",
             "declarations": [
+              {
+                "fileName": "core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
+                "name": "TypeLiteral"
+              },
+              {
+                "fileName": "core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
+                "name": "TypeLiteral"
+              },
               {
                 "fileName": "core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
                 "name": "TypeLiteral"
@@ -1025,6 +1041,14 @@
               {
                 "fileName": "core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
                 "name": "TypeLiteral"
+              },
+              {
+                "fileName": "core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
+                "name": "TypeLiteral"
+              },
+              {
+                "fileName": "core-ui/src/lib/components/dropdown/Dropdown.component.tsx",
+                "name": "TypeLiteral"
               }
             ],
             "required": false,
@@ -1081,7 +1105,7 @@
         {
           "id": "components-navigation-dropdown--dropdown-with-icon",
           "name": "Dropdown With Icon",
-          "snippet": "const DropdownWithIcon = () => <Dropdown items={items} icon={icon && <Icon name={icon}></Icon>} caret={false} />;"
+          "snippet": "const DropdownWithIcon = () => <Dropdown\n    items={items}\n    icon={icon && <Icon name={icon}></Icon>}\n    aria-label=\"Help\"\n    caret={false} />;"
         },
         {
           "id": "components-navigation-dropdown--dropdown-with-text-and-icon",
@@ -13494,6 +13518,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 4371
+    "durationMs": 5739
   }
 }

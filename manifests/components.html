@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note ok" style="margin-bottom: 16px;">
-              Using <code>react-docgen-typescript</code>. Generation took <strong>4.4s</strong>.
+              Using <code>react-docgen-typescript</code>. Generation took <strong>5.7s</strong>.
             </div>
     <h2 class="section-title">Components</h2>
     <div class="grid" role="list">
@@ -8240,7 +8240,11 @@ import { Icon } from '../../src/lib';</code></pre>
               </div>
               
               
-              <pre><code>const DropdownWithIcon = () =&gt; &lt;Dropdown items={items} icon={icon &amp;&amp; &lt;Icon name={icon}&gt;&lt;/Icon&gt;} caret={false} /&gt;;</code></pre>
+              <pre><code>const DropdownWithIcon = () =&gt; &lt;Dropdown
+    items={items}
+    icon={icon &amp;&amp; &lt;Icon name={icon}&gt;&lt;/Icon&gt;}
+    aria-label=&quot;Help&quot;
+    caret={false} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -27737,6 +27741,7 @@ import * as CheckboxStories from &#39;../Checkbox/checkbox.stories&#39;;
 import * as ToggleStories from &#39;../Toggle/toggle.stories&#39;;
 import * as RadioStories from &#39;../Radio/radio.stories&#39;;
 import * as SelectStories from &#39;../Select/selectv2.stories&#39;;
+import * as DropdownStories from &#39;../Dropdown/dropdown.stories&#39;;
 import * as OverviewStories from &#39;./selection-controls-overview.stories&#39;;
 
 &lt;Meta title=&quot;Guidelines/Selection Controls&quot; /&gt;
@@ -27754,7 +27759,7 @@ The key decision is when the change takes effect and how many options can be sel
 
 &lt;Canvas of={OverviewStories.Overview} sourceState=&quot;none&quot; /&gt;
 
-## Checkbox vs Toggle vs Radio vs Select
+## Checkbox vs Toggle vs Radio vs Select vs Dropdown
 
 ### Checkbox: on submit, one or more
 
@@ -27794,14 +27799,22 @@ A scrollbar appears automatically when options exceed 4. A search bar appears au
 
 See [Components/Inputs/Select](?path=/docs/components-inputs-select--guideline) for the full guideline.
 
+### Dropdown: a value applied at once, outside a form
+
+Use a Dropdown with `checked` items when the user picks a value in a toolbar or a page header and the choice applies at once, such as a time span for charts or the interface language. The trigger shows the current value, and the menu shows it checked. Inside a form, use a Select instead.
+
+&lt;Canvas of={DropdownStories.ValueChoice} sourceState=&quot;none&quot; /&gt;
+
+See [Components/Navigation/Dropdown](?path=/docs/components-navigation-dropdown--guideline) for the full guideline.
+
 ## Summary
 
-| | Checkbox | Toggle | Radio | Select |
-| --- | :--- | :--- | :--- | :--- |
-| Effect | On form submit | Immediately | On form submit | On form submit |
-| Number of selections | One or more | Single on/off | One from a group | One from a list |
-| Best for | Form options, multi-select lists | Instant settings | 2–4 mutually exclusive choices | Long or dynamic option lists |
-| Used alone | No, always in a form or list | Yes | No, always in a group | Yes |
+| | Checkbox | Toggle | Radio | Select | Dropdown |
+| --- | :--- | :--- | :--- | :--- | :--- |
+| Effect | On form submit | Immediately | On form submit | On form submit | Immediately |
+| Number of selections | One or more | Single on/off | One from a group | One from a list | One from a short list |
+| Best for | Form options, multi-select lists | Instant settings | 2–4 mutually exclusive choices | Long or dynamic option lists | A value in a toolbar or page header |
+| Used alone | No, always in a form or list | Yes | No, always in a group | Yes | Yes |
 
 ## Label conventions
 
