@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
 import { CoreUiThemeProvider } from '../coreuithemeprovider/CoreUiThemeProvider';
 import { Icon } from '../icon/Icon.component';
 import { Navbar, selectVisibleTabs, getInitials } from './Navbar.component';
@@ -7,7 +8,7 @@ import { coreUIAvailableThemes } from '../../style/theme';
 
 const theme = coreUIAvailableThemes.darkRebrand;
 
-const renderNavbar = (props) =>
+const renderNavbar = (props: ComponentProps<typeof Navbar>) =>
   render(
     <CoreUiThemeProvider theme={theme}>
       <Navbar {...props} />

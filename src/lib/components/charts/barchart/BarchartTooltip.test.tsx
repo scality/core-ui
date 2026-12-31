@@ -15,6 +15,7 @@ const testTooltipProps = {
   coordinate: { x: 10, y: 10 },
   active: true,
   accessibilityLayer: false,
+  activeIndex: undefined,
 };
 const testTooltip = () => <div>Test Tooltip</div>;
 const date = new Date('2024-07-01T00:00:00').getTime();

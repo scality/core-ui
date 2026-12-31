@@ -1,6 +1,7 @@
 {
-  "exclude": ["src/**/*.test.*", "stories/*", "dist/**/*", "src/**/*.spec.*"],
+  "include": ["src/**/*", ".storybook/**/*.test.ts"],
   "compilerOptions": {
+    "noEmit": true,
     "module": "esnext",
     "declaration": true, // Generate d.ts files
     "allowSyntheticDefaultImports": true, // Allow import React from 'react'

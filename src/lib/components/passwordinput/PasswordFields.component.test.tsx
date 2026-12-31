@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { getWrapper } from '../../testUtils';
 import { Form, FormSection } from '../form/Form.component';
@@ -14,7 +14,7 @@ const WithForm = ({ children }: { children: ReactNode }) => {
     <Wrapper>
       <FormProvider {...methods}>
         <Form layout={{ kind: 'tab' }}>
-          <FormSection>{children}</FormSection>
+          <FormSection>{children as ReactElement}</FormSection>
         </Form>
       </FormProvider>
     </Wrapper>
@@ -127,7 +127,7 @@ describe('PasswordFields', () => {
               layout={{ kind: 'tab' }}
               onSubmit={methods.handleSubmit(onSubmit)}
             >
-              <FormSection>{children}</FormSection>
+              <FormSection>{children as ReactElement}</FormSection>
             </Form>
           </FormProvider>
         </Wrapper>
@@ -158,7 +158,7 @@ describe('PasswordFields', () => {
               layout={{ kind: 'tab' }}
               onSubmit={methods.handleSubmit(onSubmit)}
             >
-              <FormSection>{children}</FormSection>
+              <FormSection>{children as ReactElement}</FormSection>
             </Form>
           </FormProvider>
         </Wrapper>
@@ -186,7 +186,7 @@ describe('PasswordFields', () => {
               layout={{ kind: 'tab' }}
               onSubmit={methods.handleSubmit(onSubmit)}
             >
-              <FormSection>{children}</FormSection>
+              <FormSection>{children as ReactElement}</FormSection>
             </Form>
           </FormProvider>
         </Wrapper>

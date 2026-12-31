@@ -28,10 +28,10 @@ const NodeTabs = () => {
   return (
     <Tabs>
       <Tabs.Tab path={`${baseUrl}/overview`} label="Overview">
-        Overview content
+        <p>Overview content</p>
       </Tabs.Tab>
       <Tabs.Tab path={`${baseUrl}/alerts`} label="Alerts">
-        Alerts content
+        <p>Alerts content</p>
       </Tabs.Tab>
     </Tabs>
   );

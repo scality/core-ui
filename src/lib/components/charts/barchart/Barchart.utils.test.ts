@@ -696,6 +696,7 @@ describe('getCurrentPoint', () => {
         coordinate: { x: 10, y: 10 },
         active: true,
         accessibilityLayer: false,
+        activeIndex: undefined,
       },
       'Success',
     );
@@ -710,6 +711,7 @@ describe('getCurrentPoint', () => {
         coordinate: { x: 10, y: 10 },
         active: true,
         accessibilityLayer: false,
+        activeIndex: undefined,
       },
       'Failed',
     );

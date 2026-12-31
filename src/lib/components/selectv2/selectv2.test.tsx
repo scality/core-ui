@@ -6,7 +6,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { useState, useRef } from 'react';
-import { Option, Select, SelectRef } from '../selectv2/Selectv2.component';
+import { Option, Select, type SelectRef } from '../selectv2/Selectv2.component';
 import type { GroupBase } from 'react-select';
 
 const render = (args) => {
@@ -745,9 +745,9 @@ describe('SelectV2', () => {
     };
 
     const ManyGroups = () => {
-      const [value, setValue] = useState<string | null>(null);
+      const [value, setValue] = useState<string>();
       return (
-        <Select value={value} onChange={setValue}>
+        <Select id="select" value={value} onChange={setValue}>
           {Array.from(new Array(5), (_, group) => (
             <Select.Group key={group} label={`Group ${group}`}>
               {Array.from(new Array(3), (_, item) => (
@@ -845,9 +845,9 @@ describe('SelectV2', () => {
 
     it('keeps a group whole when its option values interleave with another group', async () => {
       const InterleavedValues = () => {
-        const [value, setValue] = useState<string | null>(null);
+        const [value, setValue] = useState<string>();
         return (
-          <Select value={value} onChange={setValue}>
+          <Select id="select" value={value} onChange={setValue}>
             <Select.Group label="Alpha">
               <Option value="1">One</Option>
               <Option value="3">Three</Option>

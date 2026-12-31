@@ -66,7 +66,7 @@ describe('FormatttedDateTime', () => {
   it('should display a relative date with the right format when the date occured few seconds before', async () => {
     //S
     const today = new Date('2022-10-10T12:00:00Z');
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers();
     jest.setSystemTime(today);
     render(
       <FormattedDateTime
@@ -85,7 +85,7 @@ describe('FormatttedDateTime', () => {
   it('should display a relative date with the right format when the date occured 1 minute before', async () => {
     //S
     const today = new Date('2022-10-10T12:00:00Z');
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers();
     jest.setSystemTime(today);
     render(
       <FormattedDateTime
@@ -104,7 +104,7 @@ describe('FormatttedDateTime', () => {
   it('should display a relative date with the right format when the date occured 2 minutes before', async () => {
     //S
     const today = new Date('2022-10-10T12:00:00Z');
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers();
     jest.setSystemTime(today);
     render(
       <FormattedDateTime
@@ -123,7 +123,7 @@ describe('FormatttedDateTime', () => {
   it('should display a relative date with the right format when the date occured 1 day before', async () => {
     //S
     const today = new Date('2022-10-10T12:00:00Z');
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers();
     jest.setSystemTime(today);
     render(
       <FormattedDateTime
@@ -142,7 +142,7 @@ describe('FormatttedDateTime', () => {
   it('should display a relative date with the right format when the date occured 2 days before', async () => {
     //S
     const today = new Date('2022-10-10T12:00:00Z');
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers();
     jest.setSystemTime(today);
     render(
       <FormattedDateTime
@@ -161,7 +161,7 @@ describe('FormatttedDateTime', () => {
   it('should display a relative date with the right format when the date occured 1 month before', async () => {
     //S
     const today = new Date('2022-10-10T12:00:00Z');
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers();
     jest.setSystemTime(today);
     render(
       <FormattedDateTime
@@ -180,7 +180,7 @@ describe('FormatttedDateTime', () => {
   it('should display a relative date with the right format when the date occured 2 months before', async () => {
     //S
     const today = new Date('2022-10-10T12:00:00Z');
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers();
     jest.setSystemTime(today);
     render(
       <FormattedDateTime
@@ -199,7 +199,7 @@ describe('FormatttedDateTime', () => {
   it('should display a relative date with the right format when the date occured 2 months after', async () => {
     //S
     const today = new Date('2022-10-10T12:00:00Z');
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers();
     jest.setSystemTime(today);
     render(
       <FormattedDateTime

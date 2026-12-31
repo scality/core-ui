@@ -14,16 +14,22 @@ const previewSource = fs.readFileSync(previewPath, 'utf8');
  */
 const readSortSidebar = (): ((a: Entry, b: Entry) => number) => {
   const ast = parseSync(previewSource, { filename: previewPath });
+  if (!ast) throw new Error(`${previewPath} did not parse`);
   const property = (node, key) =>
     node?.properties?.find((candidate) => candidate.key?.name === key)?.value;
 
   const parameters = ast.program.body
     .flatMap((node) =>
-      node.type === 'ExportNamedDeclaration'
-        ? (node.declaration?.declarations ?? [])
+      node.type === 'ExportNamedDeclaration' &&
+      node.declaration?.type === 'VariableDeclaration'
+        ? node.declaration.declarations
         : [],
     )
-    .find((declaration) => declaration.id.name === 'parameters')?.init;
+    .find(
+      (declaration) =>
+        declaration.id.type === 'Identifier' &&
+        declaration.id.name === 'parameters',
+    )?.init;
   const storySort = property(property(parameters, 'options'), 'storySort');
 
   if (storySort?.type !== 'ArrowFunctionExpression')

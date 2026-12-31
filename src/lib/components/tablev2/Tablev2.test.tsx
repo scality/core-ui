@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Table, TableProps } from './Tablev2.component';
+import { Table, type TableProps } from './Tablev2.component';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createPortal } from 'react-dom';
@@ -221,7 +221,7 @@ describe('TableV2', () => {
       { name: 'Alpha', createdAt: new Date('2023-01-01T00:00:00.000Z') },
       { name: 'Beta', createdAt: new Date('2023-06-15T12:30:45.123Z') },
     ];
-    const dateColumns: TableProps['columns'] = [
+    const dateColumns: TableProps<(typeof dateData)[number]>['columns'] = [
       { Header: 'Name', accessor: 'name' },
       {
         Header: 'Created At',
@@ -324,11 +324,9 @@ describe('TableV2 responsive columns', () => {
       unobserve() {}
       disconnect() {}
     }
-    // @ts-expect-error assigning a stub to the global
     global.ResizeObserver = ResizeObserverMock;
-    Element.prototype.getBoundingClientRect = function () {
-      return { width: mockWidth, height: 600 } as DOMRect;
-    };
+    Element.prototype.getBoundingClientRect = () =>
+      ({ width: mockWidth, height: 600 }) as DOMRect;
   });
 
   afterAll(() => {

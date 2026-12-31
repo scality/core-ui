@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { render, screen } from '@testing-library/react';
 import { LineTimeSerieChartTooltip } from './LineTimeSerieChartTooltip';
 
@@ -22,6 +22,7 @@ const testTooltipProps = {
   coordinate: { x: 10, y: 10 },
   active: true,
   accessibilityLayer: false,
+  activeIndex: undefined,
 };
 
 const renderTooltip = (

@@ -150,7 +150,7 @@ Biome's recommended rules are on, and the gate fails on any diagnostic Biome rai
 
 A further set reports as warnings by Biome's own defaults and so can never fail the gate — `useImportType`, `noUnusedImports` and `noExplicitAny` account for most of the output, and `noBannedTypes` and `noTsIgnore` are in it too. Read what the run prints rather than only its exit code: a `@ts-ignore` added to new code passes lint and defeats the typecheck gate below.
 
-`npm run typecheck` runs against the single `tsconfig.json`, which excludes test files and the `stories/` tree, and never sees `.storybook/` because TypeScript's default include skips dot-directories. It covers `src/` minus its tests, and nothing else type-checks the rest: Jest transforms through `babel-jest` and Storybook through SWC, both of which strip types without checking them. So a `@ts-expect-error` in a test is still inert.
+`npm run typecheck` runs against `tsconfig.json`, which covers all of `src/`, its tests included, and the tests under `.storybook/`. Jest transforms through `babel-jest`, which strips types without checking them, so this is the only check a test's types get. `npm run build` compiles with `tsconfig.build.json` instead, which extends `tsconfig.json` and leaves the tests out of `dist/`. The `stories/` tree and the rest of `.storybook/` are not type-checked at all: Storybook transforms through SWC, which strips types the same way.
 
 To keep a violation on purpose, put a `// biome-ignore lint/<group>/<rule>: <reason>` comment on the single line directly above the line Biome points at — for a hook rule that is the hook call, not its dependency array. The comment has to be one line: a second line of prose below it breaks the suppression.
 

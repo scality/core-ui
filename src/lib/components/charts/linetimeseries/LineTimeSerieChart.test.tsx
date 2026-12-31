@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import React from 'react';
-import { LineChartProps, LineTimeSerieChart } from './LineTimeSerieChart';
-import { Serie } from './LineTimeSerieChart.types';
+import type React from 'react';
+import { LineTimeSerieChart } from './LineTimeSerieChart';
+import type { LineChartProps, Serie } from './LineTimeSerieChart.types';
 import {
   ChartLegendWrapper,
   useChartLegend,
