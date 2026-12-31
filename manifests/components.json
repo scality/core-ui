@@ -9800,11 +9800,11 @@
       "name": "Stack",
       "path": "./stories/spacing.stories.tsx",
       "jsDocTags": {},
-      "description": "Lays its children out in a row or a column with one spacing token between\nthem, optionally separated by a rule, and can flip a row to a column below a\ngiven container width. Prefer it to a bare Box whenever the children are\nsiblings at the same level, since the gap is named rather than measured.",
+      "description": "Lays its children out in a row or a column with one spacing token between\nthem, optionally separated by a rule, and can flip a row to a column below a\ngiven container width. Prefer it to a bare Box whenever the children are\nsiblings at the same level, since the gap is named rather than measured.\nIt is meant for two children or more; a single element goes in a Box.",
       "reactDocgenTypescript": {
         "tags": {},
         "filePath": "/home/runner/work/core-ui/core-ui/src/lib/spacing.tsx",
-        "description": "Lays its children out in a row or a column with one spacing token between\nthem, optionally separated by a rule, and can flip a row to a column below a\ngiven container width. Prefer it to a bare Box whenever the children are\nsiblings at the same level, since the gap is named rather than measured.",
+        "description": "Lays its children out in a row or a column with one spacing token between\nthem, optionally separated by a rule, and can flip a row to a column below a\ngiven container width. Prefer it to a bare Box whenever the children are\nsiblings at the same level, since the gap is named rather than measured.\nIt is meant for two children or more; a single element goes in a Box.",
         "displayName": "Stack",
         "methods": [],
         "props": {
@@ -13494,6 +13494,6 @@
   },
   "meta": {
     "docgen": "react-docgen-typescript",
-    "durationMs": 5136
+    "durationMs": 4371
   }
 }
