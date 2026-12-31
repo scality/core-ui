@@ -89,19 +89,30 @@ export function TableSearch(props: SearchProps) {
     setGlobalFilter,
     rows,
     preGlobalFilteredRows,
+    view,
     entityName = { en: { singular: 'result', plural: 'results' } },
   } = useTableContext();
-  const totalDispayedRows = totalCount ? totalCount : rows.length;
+  // Not a truthy test: totalCount={0} must read 0, not rows.length.
+  const totalDispayedRows = totalCount ?? rows.length;
+  // Beside the body's loader, "Total: 0" would state the resource is empty
+  // before the fetch has said so.
+  const hasSettledCount = view === 'rows' || view === 'empty';
   useEffect(() => {
     setGlobalFilter(value);
   }, [value, setGlobalFilter, preGlobalFilteredRows]);
   return (
     <SearchContainer>
-      <TableItemCount
-        entity={entityName[locale] || entityName.en}
-        count={totalDispayedRows}
-        locale={locale}
-      ></TableItemCount>
+      {hasSettledCount ? (
+        <TableItemCount
+          entity={entityName[locale] || entityName.en}
+          count={totalDispayedRows}
+          locale={locale}
+        ></TableItemCount>
+      ) : (
+        // Keeps the slot the count will occupy, so the search box does not
+        // slide sideways when the fetch lands.
+        <TableItemCountContainer>{null}</TableItemCountContainer>
+      )}
 
       <SearchInput
         value={value}
