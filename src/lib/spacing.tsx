@@ -144,7 +144,11 @@ export const Stack = ({
   gap = gap || 'r8';
   direction = direction || 'horizontal';
 
-  const numberOfChildren = Children.count(children);
+  // toArray drops false, null and undefined but keeps '', so filter it too:
+  // `{label && <X />}` with an empty label must not get a separator.
+  const renderedChildren = Children.toArray(children).filter(
+    (child) => child !== '',
+  );
 
   return (
     <StackBox
@@ -153,11 +157,11 @@ export const Stack = ({
       gap={spacing[gap]}
       {...rest}
     >
-      {Children.map(children, (node, nodeIndex) => {
+      {Children.map(renderedChildren, (node, nodeIndex) => {
         return (
           <>
             {node}
-            {withSeparators && nodeIndex + 1 !== numberOfChildren && (
+            {withSeparators && nodeIndex + 1 !== renderedChildren.length && (
               <Separator $direction={direction} $stackBelow={stackBelow} />
             )}
           </>
