@@ -90,7 +90,7 @@ export const DropdownWithText = {
 
 export const DropdownWithIcon = {
   args: {
-    icon: 'Folder',
+    icon: 'Info-circle',
     'aria-label': 'Help',
     caret: false,
   },
